@@ -6,3 +6,9 @@
 
 `sign3d/` — หน้าให้ลูกค้าออกแบบป้ายตัวอักษร วางบนรูปหน้างาน เลือกสี TOA และขอภาพเสมือนจริงทาง LINE @newtr.sign
 เปิดที่ https://newrujipard.github.io/ntr-ops/sign3d/
+
+## N7 Locker Room (โชว์รูมเสื้อ 3D ของ N7 Sportwear)
+
+`n7-locker-room/` — โชว์รูมเสื้อ 3D ให้ลูกค้าเลือกแบบ ออกแบบเสื้อเอง ดูราคา บันทึกรูปสรุปแบบ และส่งแบบให้แอดมินทาง LINE ของ N7
+เปิดที่ https://newrujipard.github.io/ntr-ops/n7-locker-room/
+ซอร์สสำหรับแก้ไขอยู่ในเครื่องคุณนิว: `NEW TR/N7 UNIFORM/web-3d/src/` (`src.html` + `build.py`)
