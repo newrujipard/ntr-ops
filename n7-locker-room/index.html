@@ -368,6 +368,7 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
 <header class="top">
   <img id="wordmark" alt="N7 Sportwear Jersey Design">
   <div class="right">
+    <button class="ghost" type="button" id="go-home">หน้าหลัก</button>
     <button class="ghost" type="button" id="open-show">ตู้โชว์ผลงาน</button>
     <button class="ghost" type="button" id="open-size" hidden>ตารางไซส์</button>
     <span class="chip">LOCKER ROOM · ต้นแบบ</span>
@@ -1960,6 +1961,8 @@ $('out-copy').addEventListener('click', () => { copyText('รหัสแบบ 
 $('close-out').addEventListener('click', () => $('outbox').classList.remove('open'));
 $('outbox').addEventListener('click', e => { if (e.target === $('outbox')) $('outbox').classList.remove('open'); });
 $('btn-save').addEventListener('click', () => openOut('save'));
+// back to the start: everything closed, camera at the first rail
+$('go-home').addEventListener('click', () => { $('outbox').classList.remove('open'); if ($('sheet').classList.contains('open')) closeSize(); if (picked >= 0) pick(-1); hover = -1; setRail(KIND_LIST[0][0]); });
 $('btn-send').addEventListener('click', () => openOut('send'));
 
 /* ---------- showcase of past work (photos from the factory's catalogues) ---------- */
