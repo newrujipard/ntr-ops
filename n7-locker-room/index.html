@@ -359,6 +359,38 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
   #out-img{max-height:52vh;width:auto;max-width:100%;margin:0 auto}
   .qrwrap{display:none}
 }
+.setbox{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:12px;background:rgba(0,0,0,.025)}
+#f-shorts{display:flex;flex-direction:column;gap:12px}
+.seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 0 30%}
+.shbar{margin:10px 18px 0;padding:8px 10px 8px 12px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px}
+.shbar .mini{color:inherit;border-color:currentColor;background:transparent}
+#set-note{margin:0}
+@media (max-width:760px){ .shbar{margin:8px 14px 0} }
+.short{display:none}
+.prc .box{width:min(620px,100%);max-height:calc(100vh - 32px)}
+.prtabs{display:flex;border-bottom:1px solid var(--line);padding:0 18px}
+.prtabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:11px 6px;font-family:var(--display);font-weight:600;font-size:14.5px;color:var(--mute)}
+.prtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.prc .scroll{display:flex;flex-direction:column;gap:12px}
+.prrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.prrow.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.prrow label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--mute)}
+.prrow input,.prrow select{font:inherit;font-size:16px;color:var(--ink);padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px}.chk input{width:18px;height:18px;accent-color:var(--ink)}
+.prchks{display:flex;flex-wrap:wrap;gap:6px 18px}
+.bglist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bgi{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+.bgi:hover{border-color:rgba(0,0,0,.45)}
+.bgi img{width:64px;height:64px;border-radius:6px;background:#f1f0ec;flex:none;object-fit:contain}
+.bgi b{display:block;font-family:var(--display);font-size:14px;line-height:1.25}
+.bgi small{display:block;color:var(--mute);font-size:12px}
+.bgi em{display:block;font-style:normal;font-weight:700;font-size:14.5px;margin-top:2px;font-variant-numeric:tabular-nums}
+.prout{border:1px solid var(--line);border-radius:10px;background:#faf9f6;padding:12px 14px;font-size:14px}
+.prout table{width:100%;border-collapse:collapse}.prout td{padding:4px 0}.prout td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prout .tot td{border-top:1px solid var(--line);padding-top:9px;font-family:var(--display);font-weight:700;font-size:18px}
+@media (max-width:760px){ .full{display:none}.short{display:inline} #open-calc{display:none} .bglist{grid-template-columns:minmax(0,1fr)} .top .right{gap:6px} .top .ghost{padding:7px 10px} }
+.eg3d{margin:8px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.eg3d img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.eg3d figcaption{padding:8px 10px;font-size:12.5px;color:var(--mute);line-height:1.45}
 </style>
 </head>
 <body>
@@ -369,7 +401,9 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
   <img id="wordmark" alt="N7 Sportwear Jersey Design">
   <div class="right">
     <button class="ghost" type="button" id="go-home">หน้าหลัก</button>
-    <button class="ghost" type="button" id="open-show">ตู้โชว์ผลงาน</button>
+    <button class="ghost" type="button" id="open-budget"><span class="full">แนะนำตามงบ</span><span class="short">ราคา·งบ</span></button>
+    <button class="ghost" type="button" id="open-calc">คำนวณราคา</button>
+    <button class="ghost" type="button" id="open-show"><span class="full">ตู้โชว์ผลงาน</span><span class="short">ตู้โชว์</span></button>
     <button class="ghost" type="button" id="open-size" hidden>ตารางไซส์</button>
     <span class="chip">LOCKER ROOM · ต้นแบบ</span>
   </div>
@@ -399,6 +433,7 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
     <div><h2 id="p-title">—</h2><p class="sub" id="p-sub"></p></div>
     <div class="ph-act"><button type="button" class="mini" id="btn-mini" aria-expanded="true">ย่อ</button><button type="button" class="mini" id="btn-back">กลับไปที่ราว</button></div>
   </div>
+  <div class="shbar" id="shbar" hidden><span>กำลังออกแบบ <b>กางเกง</b> ของชุดนี้</span><button type="button" class="mini" id="sh-back">← กลับไปที่เสื้อ</button></div>
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tab-design" aria-selected="true" aria-controls="body-design">ลาย</button>
     <button type="button" role="tab" id="tab-color" aria-selected="false" aria-controls="body-color">สี</button>
@@ -409,6 +444,16 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
   </div>
 
   <div class="p-body" id="body-design" role="tabpanel" aria-labelledby="tab-design">
+    <div class="setbox" id="f-set">
+      <div class="field">
+        <span class="lab" id="l-set">กางเกง (เลือกได้ ไม่บังคับ)</span>
+        <div class="seg small" id="sets" role="group" aria-labelledby="l-set"></div>
+      </div>
+      <div id="f-shorts">
+        <p class="note" id="set-note"></p>
+        <div class="two" style="margin-top:8px"><button class="btn main" type="button" id="btn-edsh">ออกแบบกางเกงตัวนี้ →</button><button class="btn" type="button" id="btn-shlink" hidden>ให้ลายกลับมาตามเสื้อ</button></div>
+      </div>
+    </div>
     <div class="field">
       <span class="lab" id="l-tpl">ลายตัวเสื้อ</span>
       <div class="tpls" id="tpls" role="group" aria-labelledby="l-tpl"></div>
@@ -472,6 +517,10 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
         <label class="btn filebtn">อัปโหลดโลโก้<input type="file" id="in-logo" accept="image/*" aria-label="อัปโหลดโลโก้ทีม"></label>
         <button class="btn" type="button" id="btn-nologo">เอาโลโก้ออก</button>
       </div>
+      <span class="lab" id="l-logo3d" style="margin-top:10px">แบบโลโก้</span>
+      <div class="seg small" id="logo3ds" role="group" aria-labelledby="l-logo3d"></div>
+      <p class="note" id="logo3d-note" style="margin:4px 0 0">โลโก้ 3D คือโลโก้ยางนูนทำพิเศษมาติด ไม่ใช่พิมพ์ลาย คมชัด มีมิติ</p>
+      <figure class="eg3d" id="logo3d-eg" hidden><img src="logo3d.jpg" alt="ตัวอย่างงานจริง โลโก้ 3D นูนบนเสื้อ" loading="lazy"><figcaption>ตัวอย่างงานจริงของ N7: โลโก้ยางนูน ขอบคม ผิวมันเงา ทุกรายละเอียดนูนขึ้นมา · บนเสื้อ 3D ในเว็บจะแสดงเป็นลายพิมพ์ แอดมินจะผลิตเป็นโลโก้ 3D ตามที่เลือก</figcaption></figure>
     </div>
   </div>
 
@@ -481,6 +530,13 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
       <p class="note" id="neck-note" hidden></p>
       <div class="opts" id="collars" role="group" aria-labelledby="l-collar"></div>
     </div>
+    <div class="field" id="f-neckcol">
+      <span class="lab" id="l-ncol">สีคอ</span>
+      <div class="swatches" id="neck-cols" role="group" aria-labelledby="l-ncol"></div>
+      <span class="lab" id="l-nstr" style="margin-top:8px">เส้นแถบในคอ</span>
+      <div class="seg small" id="nstripes" role="group" aria-labelledby="l-nstr"></div>
+      <div id="f-ntip"><span class="lab" id="l-ntip" style="margin-top:8px">สีเส้นแถบ</span><div class="swatches" id="neck-tips" role="group" aria-labelledby="l-ntip"></div></div>
+    </div>
     <div class="field">
       <span class="lab" id="l-edge">ขอบเสื้อ เลือกได้มากกว่า 1 อย่าง (บาท/ตัว)</span>
       <div class="seg small" id="edges" role="group" aria-labelledby="l-edge"></div>
@@ -489,6 +545,7 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
   </div>
 
   <div class="p-body" id="body-fabric" role="tabpanel" aria-labelledby="tab-fabric" hidden>
+    <p class="note ok" id="sh-fabnote" hidden>กางเกงใช้ผ้าเรียบไมโครเป็นหลัก (แนะนำ) เลือกผ้าอื่นได้ถ้าต้องการ</p>
     <div class="field">
       <span class="lab" id="l-fab">เลือกเนื้อผ้า FOOTBALL TECH</span>
       <div class="fabs" id="fabs" role="group" aria-labelledby="l-fab"></div>
@@ -531,13 +588,36 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
 <aside class="pcard" id="pcard" aria-label="สรุปแบบที่เลือก" aria-live="polite">
   <p class="eyebrow" id="pc-eyebrow"></p>
   <h2 id="pc-title">—</h2>
-  <p class="from">เริ่มต้น <b id="pc-price">—</b> ต่อตัว</p>
+  <p class="from">เริ่มต้น <b id="pc-price">—</b> <span id="pc-unit">ต่อตัว</span></p>
   <ul id="pc-facts"></ul>
   <button class="btn main" type="button" id="pc-design">ออกแบบตัวนี้</button>
+  <button class="btn" type="button" id="pc-set" hidden></button>
   <button class="btn line" type="button" id="pc-line">ส่งแบบให้แอดมินทาง LINE</button>
   <div class="two"><button class="btn" type="button" id="pc-flip">ดูด้านหลัง</button><button class="btn" type="button" id="pc-back">กลับไปที่ราว</button></div>
   <p class="note" id="pc-note"></p>
 </aside>
+
+<div class="sheet prc" id="pricebox" role="dialog" aria-modal="true" aria-labelledby="pr-title">
+  <div class="box">
+    <header><h2 id="pr-title">ราคาและงบประมาณ</h2><button class="close" type="button" id="close-pr">ปิด</button></header>
+    <div class="prtabs" role="tablist"><button type="button" role="tab" id="prt-budget" aria-selected="true">แนะนำตามงบ</button><button type="button" role="tab" id="prt-calc" aria-selected="false">คำนวณราคา</button></div>
+    <div class="scroll" id="pr-budget">
+      <div class="prrow"><label>งบต่อตัว (บาท)<input type="text" id="bg-each" inputmode="numeric" maxlength="5" value="300"></label><label>จำนวน (ตัว)<input type="text" id="bg-qty" inputmode="numeric" maxlength="4" value="20"></label></div>
+      <div class="seg small wrap" id="bg-kinds" role="group" aria-label="ประเภท"></div>
+      <label class="chk"><input type="checkbox" id="bg-set"> เสื้อฟุตบอลคิดเป็นชุด (รวมกางเกง)</label>
+      <p class="note" id="bg-sum"></p>
+      <div class="bglist" id="bg-list"></div>
+    </div>
+    <div class="scroll" id="pr-calc" hidden>
+      <div class="seg small wrap" id="cx-kinds" role="group" aria-label="ประเภท"></div>
+      <div class="prrow"><label id="cxf-collar">คอเสื้อ<select id="cx-collar"></select></label><label>เนื้อผ้า<select id="cx-fabric"></select></label></div>
+      <div class="prchks"><label class="chk" id="cxf-long"><input type="checkbox" id="cx-long"> แขนยาว</label><label class="chk" id="cxf-hood"><input type="checkbox" id="cx-hood"> มีฮู้ด</label><label class="chk" id="cxf-set"><input type="checkbox" id="cx-set"> รวมกางเกง (เป็นชุด)</label></div>
+      <div class="prrow three"><label>จำนวนทั้งหมด<input type="text" id="cx-qty" inputmode="numeric" maxlength="4" value="20"></label><label>ไซส์ 2-3XL<input type="text" id="cx-x2" inputmode="numeric" maxlength="4" value="0"></label><label>ไซส์ 4-5XL<input type="text" id="cx-x4" inputmode="numeric" maxlength="4" value="0"></label></div>
+      <div class="prout" id="cx-out"></div>
+      <button class="btn main" type="button" id="cx-go">ไปออกแบบแบบนี้</button>
+    </div>
+  </div>
+</div>
 
 <div class="sheet out" id="outbox" role="dialog" aria-modal="true" aria-labelledby="out-title">
   <div class="box">
@@ -666,7 +746,7 @@ const lum = h => { const [r,g,b] = rgb(h).map(v => v/255); return .2126*r + .715
 const TPL = { solid:'ไม่มีลาย', stripes:'แถบตั้ง', wide:'ริ้วใหญ่', twin:'ริ้วคู่', tonal:'ริ้วโทนเดียว', fadestripe:'ริ้วไล่จาง', brush:'ริ้วพู่กัน', pin:'ริ้วเล็ก', center:'แถบกลาง', hoops:'แถบขวาง', band:'คาดอก', sash:'แถบเฉียง', sash2:'แถบเฉียงคู่', diag:'ลายทแยง', halves:'ครึ่งซีก', quarters:'สี่ส่วน', cross:'กากบาท', vbig:'วีใหญ่', sleeves:'แขนต่างสี', diamond:'ข้าวหลามตัด', pixel:'พิกเซลไล่', check:'ตาหมากรุก', chevron:'เชฟรอน', zig:'ซิกแซก', yoke:'ไหล่ตัดสี', sides:'แถบข้าง', fade:'ไล่เฉด', dots:'จุดไล่เฉด', shards:'เหลี่ยมเพชร', camo:'ลายพราง', waves:'คลื่น', curve:'โค้งข้าง', chevtone:'เชฟรอนโทน', racing:'ปาดเฉียงข้าง', checkfade:'หมากรุกไล่', piping:'เส้นกุ๊นหน้า', galaxy:'กาแล็กซี', brushside:'พู่กันข้าง', fadeup:'ไล่เฉดขึ้น' };
 const SLV = { plain:'ไม่มีลาย', same:'ตามตัวเสื้อ', c2:'สีรอง', raglan:'แขนแร็กแลน', hoop2:'คาด 2 เส้น', tri:'คาด 3 สี', hoops:'แถบรอบแขน', fade:'ไล่เฉด', top:'เส้นไหล่', topwide:'แถบบนแขน', half:'ครึ่งแขน', check:'หมากรุก', slash:'ปาดเฉียง' };
 const COLLARS = [
-  { id:'round', name:'คอกลม', add:0, cut:'round' }, { id:'roundx', name:'คอกลมไขว้', add:10, cut:'round' }, { id:'nike', name:'คอกลมไนกี้', add:20, cut:'round' }, { id:'raw', name:'คอกลมเปลือย', add:20, cut:'round' },
+  { id:'round', name:'คอกลม', add:0, cut:'round' }, { id:'raw', name:'คอกลมเปลือย', add:0, cut:'round' }, { id:'roundx', name:'คอกลมไขว้', add:10, cut:'rx' }, { id:'nike', name:'คอกลมไนกี้', add:20, cut:'round' },
   { id:'v', name:'คอวี', add:0, cut:'v' }, { id:'vx', name:'คอวีไขว้', add:0, cut:'v' }, { id:'vflat', name:'คอวีตัด', add:10, cut:'vflat' }, { id:'vbutt', name:'คอวีตัดชน', add:10, cut:'vbutt' },
   { id:'y', name:'คอวาย', add:10, cut:'v' }, { id:'v3', name:'คอวี 3 เหลี่ยม', add:20, cut:'round' }, { id:'v5', name:'คอวี 5 เหลี่ยม', add:20, cut:'v' }, { id:'vclosed', name:'คอวีเย็บปิด', add:20, cut:'round' },
   { id:'vpolo', name:'คอวีปก', add:40, cut:'v', polo:true }, { id:'polo', name:'คอปก', add:40, cut:'round', polo:true }, { id:'polovbutt', name:'คอปกวีตัดชน', add:40, cut:'vbutt', polo:true },
@@ -685,6 +765,7 @@ const FABRIC = {}; FABRICS.forEach(f => FABRIC[f.id] = f);
 const EDGES = [['none','ปกติ',0],['collar','ปกทอ',10],['placket','สาปทอ',10],['sleeve','แขนทอ',20]], SLEEVES = [['short','แขนสั้น',0],['long','แขนยาว',50]];
 const hasEdge = (d, k) => d.edge === k || !!(d.edges && d.edges[k]), edgeAdd = d => EDGES.reduce((a, e) => a + (e[0] !== 'none' && hasEdge(d, e[0]) ? e[2] : 0), 0), edgeNames = d => EDGES.filter(e => e[0] !== 'none' && hasEdge(d, e[0])).map(e => e[1]).join(' + ') || 'ปกติ';
 const addOf = (list, id) => (list.find(x => x[0] === id) || list[0])[2], nameOf = (list, id) => (list.find(x => x[0] === id) || list[0])[1];
+const SET_KINDS = { football:1 }, setOn = d => !!SET_KINDS[d.kind || 'football'] && d.set === 'on';
 const PRICE = { base:250, tier:q => q >= 101 ? 20 : q >= 51 ? 10 : 0, size:sizeAdd,
   // ราคาขาย 1-50 ตัว จากชีท N7 Sportwear Thailand (Product Cost): เสื้อบอล/โปโล/เสื้อยืดคิดจาก 250 + คอ, ที่เหลือราคาตายตัว
   kind:{ baseball:360, jacket:d => d.hood === 'on' ? 740 : 640, shorts:180 } };
@@ -764,6 +845,8 @@ const TEX = {}; let onTex = () => {};
 function texImg(name){ if (TEX[name] === undefined){ TEX[name] = null; loadImg(name).then(im => { TEX[name] = im || false; if (im) onTex(name); }); } return TEX[name] || null; }
 await Promise.all(KITS.filter(k => k.d.tex).map(async k => { TEX[k.d.tex] = (await loadImg(k.d.tex)) || false; }));
 KITS.forEach(k => { k.roster = [{ name:'YOUR NAME', num:'10', size:'M' }]; k.row = 0; k.logo = null; k.qty = 20; });
+// every rail runs from the lowest price to the highest
+const KIT0 = KITS[0]; KITS.sort((a, b) => unitPriceN(a, 'M', 1) - unitPriceN(b, 'M', 1));
 
 /* ---------- pattern painters: drawn once for the front (1024 x 1024); the back is the same art mirrored,
    so the print lines up across the shoulder, sleeve and side seams ---------- */
@@ -844,6 +927,7 @@ function cutPath(c, side, cut){
   if (side === 'back') c.bezierCurveTo(452,180,572,180,596,150);
   else if (cut === 'bb'){ c.quadraticCurveTo(452,226,512,252); c.quadraticCurveTo(572,226,596,150); }
   else if (cut === 'v'){ c.lineTo(512,262); c.lineTo(596,150); }
+  else if (cut === 'rx'){ cutPts('front','rx').forEach(p => c.lineTo(p[0], p[1])); }
   else if (cut === 'vflat'){ c.lineTo(484,240); c.lineTo(540,240); c.lineTo(596,150); }
   else if (cut === 'vbutt'){ c.lineTo(502,254); c.lineTo(522,254); c.lineTo(596,150); }
   else c.bezierCurveTo(446,236,578,236,596,150);
@@ -855,9 +939,9 @@ function outline(c, side, cut){
 }
 function tinted(img, color, w, h){ const o = el('canvas', { width:w, height:h }), x = o.getContext('2d'); x.drawImage(img,0,0,w,h); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0,0,w,h); return o; }
 // N7 brand logo on the shirt: N7 mark, full logo or round badge, in black or white to suit the cloth
-function brand(c, cx, cy, kind, dark){
+function brand(c, cx, cy, kind, dark, sc){
   const im = kind === 'full' ? IMG.hlogo : kind === 'round' ? IMG.rlogo : IMG.n7; if (!im) return;
-  const w = kind === 'full' ? 132 : kind === 'round' ? 76 : kind === 'neck' ? 64 : 62, src = kind === 'neck' ? IMG.hlogo : im, h = w*src.height/src.width, tw = Math.min(src.width, 600);
+  const w = (kind === 'full' ? 132 : kind === 'round' ? 76 : kind === 'neck' ? 64 : 62)*(sc || 1), src = kind === 'neck' ? IMG.hlogo : im, h = w*src.height/src.width, tw = Math.min(src.width, 600);
   c.drawImage(tinted(src, dark ? '#0c0c0c' : '#ffffff', tw, Math.round(tw*src.height/src.width)), cx - w/2, cy - h/2, w, h);
 }
 function badge_old(c, cx, cy, s, dark){
@@ -877,13 +961,13 @@ function label(c, text, x, y, px, d, spacing, maxW, tail){
   if (script && tail && text.trim()){ const w = c.measureText(text).width, x0 = x - w*.42, x1 = x + w*.52, yy = y + px*.52; const sw = () => { c.beginPath(); c.moveTo(x0, yy + px*.05); c.quadraticCurveTo(x, yy + px*.2, x1, yy - px*.06); c.quadraticCurveTo(x, yy + px*.34, x0 - px*.1, yy + px*.2); c.closePath(); }; if (d.outline){ c.strokeStyle = d.outline; c.lineWidth = Math.max(4, px*.055); sw(); c.stroke(); } c.fillStyle = d.ink; sw(); c.fill(); }
   try { c.letterSpacing = '0px'; } catch(e){}
 }
-function drawCollar(c, side, d){
+function drawCollar(c, side, d, flat){
   const C = COLLAR[d.collar] || COLLAR.round, t = d.trim, shade = 'rgba(0,0,0,.3)', light = mix(t,'#ffffff',.72);
   const band = (cut, w) => { c.save(); c.shadowColor = 'rgba(0,0,0,.42)'; c.shadowBlur = 10; c.shadowOffsetY = side === 'back' ? 3 : 5; c.strokeStyle = t; c.lineJoin = 'miter'; c.miterLimit = 6; c.lineWidth = w*2; c.beginPath(); cutPath(c, side, cut); c.stroke(); c.restore(); c.strokeStyle = t; c.lineJoin = 'miter'; c.miterLimit = 6; c.lineWidth = w*2; c.beginPath(); cutPath(c, side, cut); c.stroke(); };
   const line = (...p) => { c.strokeStyle = shade; c.lineWidth = 2; c.beginPath(); c.moveTo(p[0],p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i],p[i+1]); c.stroke(); };
   const poly = (col, ...p) => { c.fillStyle = col; c.beginPath(); c.moveTo(p[0],p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i],p[i+1]); c.closePath(); c.fill(); };
   const buttons = (...ys) => ys.forEach(y => { c.fillStyle = light; c.beginPath(); c.arc(512,y,5.5,0,7); c.fill(); c.strokeStyle = shade; c.lineWidth = 1.5; c.stroke(); });
-  const flaps = tip => { for (const m of [1,-1]){ const X = x => 512 + m*x; c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 16; c.shadowOffsetY = 9; poly(t, X(-98),138, 512,tip, X(-48),tip+34, X(-126),198); c.restore(); poly(t, X(-98),138, 512,tip, X(-48),tip+34, X(-126),198); line(512,tip, X(-48),tip+34, X(-126),198); } };
+  const flaps = tip => { if (!flat) return; for (const m of [1,-1]){ const X = x => 512 + m*x; c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 16; c.shadowOffsetY = 9; poly(t, X(-98),138, 512,tip, X(-48),tip+34, X(-126),198); c.restore(); poly(t, X(-98),138, 512,tip, X(-48),tip+34, X(-126),198); line(512,tip, X(-48),tip+34, X(-126),198); } };
   if (C.id === 'raw'){ c.strokeStyle = 'rgba(0,0,0,.09)'; c.lineWidth = 16; c.beginPath(); cutPath(c, side, side === 'back' ? 'back' : 'round'); c.stroke(); return; }
   // baseball shirt: one flat band comes round the back of the neck and runs straight on down the front as the button placket,
   // with piping along both of its edges. There is no separate collar piece.
@@ -897,12 +981,12 @@ function drawCollar(c, side, d){
     else { st('back', BW + 3, pipe); st('back', BW, t); }
     return; }
   if (side === 'front' && d.kind === 'jacket'){ c.fillStyle = t; c.fillRect(501, ptop, 22, 1024 - ptop); }
-  if (side === 'back'){ band('back', C.polo ? 34 : C.tall ? 30 : C.id === 'raw' ? 7 : 20); if (C.polo) line(416,186, 512,196, 608,186); return; }
+  if (side === 'back'){ if (C.polo && !flat) return; band('back', C.polo ? 34 : C.tall ? 30 : C.id === 'raw' ? 7 : 20); if (C.polo) line(416,186, 512,196, 608,186); return; }
   switch (C.id){
     case 'raw': band('round',7); break;
-    case 'roundx': band('round',20); line(499,216, 521,237); break;
+    case 'roundx': band('rx',20); break;
     case 'v': band('v',20); break;
-    case 'vx': band('v',20); line(512,262, 531,288); break;
+    case 'vx': band('v',20); break;
     case 'vflat': band('vflat',20); break;
     case 'vbutt': band('vbutt',20); line(512,254, 512,276); break;
     case 'y': band('v',20); poly(t, 497,270, 527,270, 527,346, 497,346); line(512,264, 512,338); break;
@@ -910,7 +994,7 @@ function drawCollar(c, side, d){
     case 'vclosed': poly(mix(t,'#000000',.18), 428,150, 512,262, 596,150); band('v',17); line(442,170, 512,262, 582,170); break;
     case 'v5': band('v',20); poly(t, 486,284, 538,284, 545,312, 512,336, 479,312); line(486,286, 538,286); break;
     case 'vpolo': flaps(262); break;
-    case 'polovbutt': band('vbutt',13); flaps(254); line(512,254, 512,268); break;
+    case 'polovbutt': if (flat){ band('vbutt',13); line(512,254, 512,268); } flaps(254); break;
     case 'polo': poly(t, 498,214, 526,214, 526,326, 498,326); flaps(226); buttons(264,300); break;
     case 'polozip': poly(t, 506,214, 518,214, 518,340, 506,340); flaps(226); c.strokeStyle = light; c.lineWidth = 2.5; c.setLineDash([3,3]); c.beginPath(); c.moveTo(512,246); c.lineTo(512,334); c.stroke(); c.setLineDash([]); poly(light, 507,334, 517,334, 516,352, 508,352); break;
     case 'mandarin': band('round',30); poly(t, 499,240, 525,240, 525,322, 499,322); buttons(266,300); break;
@@ -968,7 +1052,7 @@ function forearmWarp(c){
         c.transform(A, B, C, Dd, p[0][0] - A*q[0][0] - C*q[0][1], p[0][1] - B*q[0][0] - Dd*q[0][1]); c.drawImage(warpCv, -PAD, 0, W0, 1024); c.restore(); } } }
 }
 // a second colour for the tipping stripes on knitted trims: the first kit colour that stands out from the trim
-function tipOf(d){ const T = rgb(d.trim); for (const h of [d.c3, d.c2, d.c1, '#ffffff', '#15151a']){ if (!h) continue; const R = rgb(h); if (Math.abs(R[0]-T[0]) + Math.abs(R[1]-T[1]) + Math.abs(R[2]-T[2]) > 150) return h; } return lum(d.trim) > .5 ? '#15151a' : '#ffffff'; }
+function tipOf(d){ if (d.neckTip) return d.neckTip; const T = rgb(d.trim); for (const h of [d.c3, d.c2, d.c1, '#ffffff', '#15151a']){ if (!h) continue; const R = rgb(h); if (Math.abs(R[0]-T[0]) + Math.abs(R[1]-T[1]) + Math.abs(R[2]-T[2]) > 150) return h; } return lum(d.trim) > .5 ? '#15151a' : '#ffffff'; }
 // cuff bands: the same band on both panels so it closes into a ring round the arm
 function cuffs(c, d){
   const long = d.sleeveLen === 'long', knit = hasEdge(d, 'sleeve'), A = long ? [1008.5,727.6] : [924,331], B = long ? [907.5,752.4] : [826,471], D = knit ? 36 : 25;
@@ -998,9 +1082,22 @@ function drawShorts(c, kit, side, flat){
   c.fillStyle = d.trim; c.fillRect(0,140,1024,46); c.strokeStyle = lum(d.trim) > .5 ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.18)'; c.lineWidth = 1.2; c.beginPath(); for (let x = 250; x < 780; x += 5){ c.moveTo(x,142); c.lineTo(x,184); } c.stroke();
   c.fillStyle = d.trim; c.fillRect(0,592,1024,40); c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = 1.5; c.setLineDash([5,3]); c.beginPath(); for (const y of [156,169,181.5,189.5,582,589.5]){ c.moveTo(200,y); c.lineTo(824,y); } c.stroke(); c.setLineDash([]);
   c.strokeStyle = 'rgba(0,0,0,.16)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(512,190); c.lineTo(512,478); c.stroke();
+  { // gathered elastic: soft irregular folds across the band, a lit top fold and a shadow under the band; a rolled hem with its own light and shade
+    let sd = 7; const rnd = () => (sd = (sd*16807) % 2147483647)/2147483647;
+    for (let x = 0; x < 1024;){ const w = 5 + rnd()*8, g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.2)'); c.fillStyle = g; c.fillRect(x, 140, w, 46); x += w; }
+    let g = c.createLinearGradient(0, 140, 0, 150); g.addColorStop(0, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 140, 1024, 10);
+    g = c.createLinearGradient(0, 178, 0, 186); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.18)'); c.fillStyle = g; c.fillRect(0, 178, 1024, 8);
+    g = c.createLinearGradient(0, 186, 0, 206); g.addColorStop(0, 'rgba(0,0,0,.2)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 186, 1024, 20);
+    for (let x = 0; x < 1024; x += 3 + rnd()*5){ c.fillStyle = 'rgba(0,0,0,' + (.05 + rnd()*.07) + ')'; c.fillRect(x, 186, 1.4, 8 + rnd()*10); }
+    g = c.createLinearGradient(0, 574, 0, 592); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.16)'); c.fillStyle = g; c.fillRect(0, 574, 1024, 18);
+    g = c.createLinearGradient(0, 592, 0, 632); g.addColorStop(0, 'rgba(255,255,255,.3)'); g.addColorStop(.35, 'rgba(255,255,255,.06)'); g.addColorStop(.8, 'rgba(0,0,0,.06)'); g.addColorStop(1, 'rgba(0,0,0,.3)'); c.fillStyle = g; c.fillRect(0, 592, 1024, 40);
+  }
   if (!kit.plain){ const dark = lum(d.c1) > .62;
-    if (side === 'front'){ if (d.frontNum !== 'off') label(c, row.num || ' ', 372, 520, 70, d); if (d.brand !== 'none') brand(c, 652, 528, 'mark', dark);
-      const logo = kit.logo || (d.crest && IMG[d.crest]); if (logo){ const k = Math.min(70/logo.width, 70/logo.height); c.drawImage(logo, 652 - logo.width*k/2, 440 - logo.height*k/2, logo.width*k, logo.height*k); } }
+    if (side === 'front'){ const lb = shortsLogoBox(kit), hasNum = d.frontNum !== 'off', hasBrand = d.brand !== 'none';
+      const bk = d.brand || 'mark', bh = bk === 'round' ? 56 : bk === 'full' ? 34 : 30;
+      if (hasNum) label(c, row.num || ' ', 372, hasBrand ? 560 - bh - 36 : 520, hasBrand ? 62 : 70, d);
+      if (lb){ const logo = lb.img, k = Math.min(lb.s/logo.width, lb.s/logo.height); c.drawImage(logo, lb.x - logo.width*k/2, lb.y - logo.height*k/2, logo.width*k, logo.height*k); }
+      if (hasBrand) brand(c, 372, hasNum ? 562 - bh/2 + 6 : 520, bk, dark, bk === 'full' ? .78 : 1); }
     else if (d.brand !== 'none') brand(c, 512, 215, 'neck', dark); }
   c.restore();
 }
@@ -1037,7 +1134,7 @@ function drawSide(c, kit, side, flat){
   c.strokeStyle = 'rgba(0,0,0,.13)'; c.lineWidth = 2;
   c.beginPath(); c.moveTo(739.4,206.2); c.quadraticCurveTo(700,318,760,410); c.stroke(); c.beginPath(); c.moveTo(284.6,206.2); c.quadraticCurveTo(324,318,264,410); c.stroke();
   c.strokeStyle = 'rgba(0,0,0,.16)'; c.lineWidth = 1.4; c.setLineDash([5,3]); c.beginPath(); c.moveTo(733,207); c.quadraticCurveTo(693,318,753,412); c.moveTo(291,207); c.quadraticCurveTo(331,318,271,412); c.stroke(); c.setLineDash([]);
-  drawCollar(c, side, d);
+  drawCollar(c, side, d, flat);
   // prints
   const darkBadge = lum(d.c1) > .62;
   if (side === 'front'){
@@ -1084,7 +1181,7 @@ function bumpTexture(id){
     honey: tile(16,16, x => { for (const [cx,cy] of [[4,4],[12,12],[4,20],[20,4],[-4,12],[12,-4]]){ dot(x,cx,cy,5.2,'#3c3c3c'); dot(x,cx,cy,4,'#a4a4a4'); } }),
     rain: tile(8,16, x => { x.fillStyle = '#484848'; x.fillRect(1,1,2,9); x.fillRect(5,9,2,7); x.fillRect(5,0,2,1); }),
     shiny: tile(16,4, x => { x.fillStyle = '#c0c0c0'; x.fillRect(0,0,8,4); x.fillStyle = '#505050'; x.fillRect(8,0,1,4); x.fillRect(15,0,1,4); }),
-    x: tile(16,16, x => { x.strokeStyle = '#404040'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(2,2); x.lineTo(14,14); x.moveTo(14,2); x.lineTo(2,14); x.stroke(); }),
+    x: tile(128,128, x => { for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++){ const dk = (i < 4 && j < 4) || ((i < 4) !== (j < 4) && [0,1,2,7].includes((i + j + 1) % 8)); x.fillStyle = dk ? '#6a6a6a' : '#b0b0b0'; x.fillRect(j*16, i*16, 16, 16); } x.filter = 'blur(1.4px)'; x.drawImage(x.canvas, 0, 0); x.filter = 'none'; }),
     zebra: tile(32,16, x => { x.strokeStyle = '#444'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(0,4); x.bezierCurveTo(10,-3,22,11,32,4); x.moveTo(0,12); x.bezierCurveTo(10,5,22,19,32,12); x.stroke(); }),
     s2: tile(4,4, x => { x.fillStyle = '#a8a8a8'; for (let i = 0; i < 4; i++) x.fillRect(i,i,1,1); x.fillStyle = '#606060'; for (let i = 0; i < 4; i++) x.fillRect((i+2)%4,i,1,1); }),
     mesh: tile(8,8, x => { dot(x,4,4,2.3,'#1c1c1c'); }),
@@ -1284,6 +1381,7 @@ function cutPts(side, cut){
   if (side === 'back') return bez([428,150],[452,180],[572,180],[596,150],26);
   if (cut === 'bb'){ const q = (a, b, c2, n) => { const o = []; for (let i = 0; i <= n; i++){ const t = i/n, r = 1 - t; o.push([r*r*a[0] + 2*r*t*b[0] + t*t*c2[0], r*r*a[1] + 2*r*t*b[1] + t*t*c2[1]]); } return o; }; return q([428,150],[452,226],[512,252],16).concat(q([512,252],[572,226],[596,150],16).slice(1)); }
   if (cut === 'v') return poly([[428,150],[512,262],[596,150]], 14);
+  if (cut === 'rx'){ const r = bez([428,150],[446,236],[578,236],[596,150],30).filter(p => Math.abs(p[0] - 512) >= 26), k = r.findIndex(p => p[0] > 512), L = r.slice(0, k), R = r.slice(k); return L.concat(poly([L[L.length-1],[512,240]], 4).slice(1), poly([[512,240],R[0]], 4).slice(1), R.slice(1)); }
   if (cut === 'vflat') return poly([[428,150],[484,240],[540,240],[596,150]], 9);
   if (cut === 'vbutt') return poly([[428,150],[502,254],[522,254],[596,150]], 9);
   return bez([428,150],[446,236],[578,236],[596,150],30);
@@ -1336,15 +1434,11 @@ function foldGeo(pieces, standOf, fallOf){
   for (let pass = 0; pass < 4; pass++){ const ups = fr.map(f => f.up.clone()), outs = fr.map(f => f.out.clone()), ns = fr.map(f => f.base.n.clone()), bs = fr.map(f => f.base.p.clone());
     for (let i = 0; i < n; i++){ const a = Math.max(0,i-1), b = Math.min(n-1,i+1); fr[i].up.copy(ups[a]).add(ups[i]).add(ups[b]).normalize(); fr[i].out.copy(outs[a]).add(outs[i]).add(outs[b]).normalize(); fr[i].base.n.copy(ns[a]).add(ns[i]).add(ns[b]).normalize();
       if (i > 0 && i < n-1) fr[i].base.p.copy(bs[a]).add(bs[b]).multiplyScalar(.25).addScaledVector(bs[i], .5); } }
-  const K = 5, R = 5 + K + 1, pos = new Float32Array(n*R*3), idx = [];
+  const K = 5, R = 2 + K, pos = new Float32Array(n*R*3), idx = [];
   for (let i = 0; i < n; i++){ const f = fr[i], H = standOf(f.u)*PXU, F = fallOf(f.u), B = f.base.p, N = f.base.n, rows = [];
-    rows.push(B.clone().addScaledVector(N, .6*MM));
-    rows.push(B.clone().addScaledVector(f.up, H*.55).addScaledVector(N, 1*MM));
-    rows.push(B.clone().addScaledVector(f.up, H).addScaledVector(N, 1.4*MM));
-    rows.push(B.clone().addScaledVector(f.up, H + 1.2*MM).addScaledVector(f.out, 3.5*MM).addScaledVector(N, 1.6*MM));
-    rows.push(B.clone().addScaledVector(f.up, H*.72).addScaledVector(f.out, 7.5*MM).addScaledVector(N, 3.4*MM));
+    rows.push(B.clone().addScaledVector(f.up, H*.35).addScaledVector(N, 2.2*MM));
+    rows.push(B.clone().addScaledVector(f.up, H*.2).addScaledVector(f.out, 4.5*MM).addScaledVector(N, 5.2*MM));
     for (let k = 1; k <= K; k++){ const d = 9 + (F - 9)*k/K, sfc = SURF.near(f.side, f.p[0] + f.nx*d, f.p[1] + f.ny*d); rows.push(sfc.p.clone().addScaledVector(sfc.n, (6.4 - 3.2*k/K)*MM)); }
-    { const sfc = SURF.near(f.side, f.p[0] + f.nx*(F - 2), f.p[1] + f.ny*(F - 2)); rows.push(sfc.p.clone().addScaledVector(sfc.n, .9*MM)); }
     rows.forEach((q, r) => { q.toArray(pos, (i*R + r)*3); if (i < n-1 && r < R-1){ const k2 = i*R + r; idx.push(k2, k2+R, k2+1, k2+1, k2+R, k2+R+1); } }); }
   const uv = new Float32Array(n*R*2); let run = 0; for (let i = 0; i < n; i++){ if (i) run += Math.hypot(pos[i*R*3] - pos[(i-1)*R*3], pos[i*R*3+1] - pos[(i-1)*R*3+1], pos[i*R*3+2] - pos[(i-1)*R*3+2]); for (let r = 0; r < R; r++){ uv[(i*R + r)*2] = run/.085; uv[(i*R + r)*2 + 1] = r/(R-1); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3)); g.setAttribute('uv', new THREE.BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals(); return g;
@@ -1363,6 +1457,16 @@ const knit = (stitch) => { const cv = el('canvas', { width:128, height:128 }), c
   if (stitch === 'edge'){ c.moveTo(0,17); c.lineTo(128,17); } else { c.moveTo(17,0); c.lineTo(17,128); c.moveTo(111,0); c.lineTo(111,128); } c.stroke();
   const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; };
 const knitEdge = knit('edge'), knitSides = knit('sides');
+// the same pieces cut from the printed shirt cloth: smooth, with only the stitching
+const cloth = (stitch) => { const cv = el('canvas', { width:128, height:128 }), c = cv.getContext('2d'); c.fillStyle = '#f4f4f4'; c.fillRect(0,0,128,128);
+  c.strokeStyle = 'rgba(0,0,0,.2)'; c.lineWidth = 1; c.setLineDash([4,2.5]); c.beginPath(); if (stitch === 'edge'){ c.moveTo(0,9); c.lineTo(128,9); } else { c.moveTo(9,0); c.lineTo(9,128); c.moveTo(119,0); c.lineTo(119,128); } c.stroke();
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; };
+const clothEdge = cloth('edge'), clothSides = cloth('sides');
+// knitted collar / placket (ปกทอ / สาปทอ): fine 1x1 rib running across the piece, matte
+const ribKnit = (dir) => { const cv = el('canvas', { width:16, height:16 }), c = cv.getContext('2d'); c.fillStyle = '#9a9a9a'; c.fillRect(0,0,16,16); c.fillStyle = '#2e2e2e';
+  if (dir === 'u') c.fillRect(0,0,6,16); else c.fillRect(0,0,16,6); c.fillStyle = '#d8d8d8'; if (dir === 'u') c.fillRect(9,0,3,16); else c.fillRect(0,9,16,3);
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (dir === 'u') t.repeat.set(60, 1); else t.repeat.set(1, 60); return t; };
+const ribKnitU = ribKnit('u'), ribKnitV = ribKnit('v');
 // knitted trims (ปกทอ / สาปทอ): rib knit in the trim colour with two tipping stripes
 function tipTex(kind, trim, tip){
   const cv = el('canvas', { width:128, height:128 }), c = cv.getContext('2d'); c.fillStyle = trim; c.fillRect(0,0,128,128);
@@ -1370,7 +1474,12 @@ function tipTex(kind, trim, tip){
   c.fillStyle = tip;
   if (kind === 'edge'){ c.fillRect(0,21,128,8); c.fillRect(0,36,128,8); c.fillStyle = dark; for (let x = 0; x < 128; x += 4) c.fillRect(x,0,1.5,128); }
   else if (kind === 'sides'){ c.fillRect(20,0,11,128); c.fillRect(97,0,11,128); c.fillStyle = dark; for (let y = 0; y < 128; y += 4) c.fillRect(0,y,128,1.5); }
+  else if (kind === 'one'){ c.fillRect(0,128*(1 - .26),128,128*.1); c.fillStyle = dark; for (let x = 0; x < 128; x += 4) c.fillRect(x,0,1.5,128); }
   else { c.fillRect(0,128*(1 - .23),128,128*.09); c.fillRect(0,128*(1 - .40),128,128*.09); }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; }
+function printBandTex(trim, tip){ const cv = el('canvas', { width:16, height:128 }), c = cv.getContext('2d'); c.fillStyle = trim; c.fillRect(0, 0, 16, 128);
+  c.fillStyle = tip; c.fillRect(0, 128*(1 - .36), 16, 128*.07); c.fillStyle = 'rgba(0,0,0,.28)'; for (let x = 0; x < 16; x += 8) c.fillRect(x, 128*(1 - .1), 5, 2);
+  const g = c.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(0,0,0,.18)'); g.addColorStop(.3, 'rgba(0,0,0,0)'); g.addColorStop(.55, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(0,0,0,.08)'); c.fillStyle = g; c.fillRect(0, 0, 16, 128);
   const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; }
 // a four-hole shirt button with a raised rim
 const btnGeo = new THREE.LatheGeometry([[0,0],[5.2,0],[5.9,.5],[5.9,1.3],[5.2,1.9],[4.3,1.5],[0,1.3]].map(p => new THREE.Vector2(p[0]*PXU, p[1]*MM)), 28);
@@ -1387,12 +1496,16 @@ function buildCollar(s){
   (s.tips || []).forEach(t => t.dispose()); s.tips = [];
   if (d.kind === 'shorts' && SHORTS) return;
   if (d.kind === 'shorts'){ const cm = .01*K, cord = new THREE.MeshStandardMaterial({ color:new THREE.Color(lum(d.trim) > .6 ? '#2a2a2e' : '#f1efe9').convertSRGBToLinear(), roughness:.7 }); for (const m of [-1,1]){ const c1 = new THREE.CatmullRomCurve3([new THREE.Vector3(m*1.2*cm, -1.8*cm, 2.75*cm), new THREE.Vector3(m*2.6*cm, -6*cm, 3.45*cm), new THREE.Vector3(m*2.2*cm, -11*cm, 4.75*cm)]); const t = new THREE.Mesh(new THREE.TubeGeometry(c1, 12, .16*cm, 6, false), cord); grp.add(t); } return; }
-  const tip = tipOf(d), dress = (mat, kind, on, base) => { const had = !!mat.map; if (on){ const t = tipTex(kind, d.trim, tip); s.tips.push(t); mat.map = t; mat.color.set(0xffffff); } else { mat.map = base; mat.color.set(d.trim).convertSRGBToLinear(); } if (had !== !!mat.map) mat.needsUpdate = true; };
-  dress(s.ribMat, 'band', hasEdge(d, 'collar'), null); dress(s.flatMat, 'edge', hasEdge(d, 'collar'), knitEdge); dress(s.plMat, 'sides', hasEdge(d, 'placket'), knitSides); const bc = lum(d.trim) > .75 ? mix(d.trim,'#000000',.12) : '#f4f2ec'; s.btnMat.color.set(bc).convertSRGBToLinear(); s.btnTopMat.color.set(bc).convertSRGBToLinear();
+  const stripes = d.neckStripe !== 'off', tip = tipOf(d), dress = (mat, kind, on, base) => { const had = !!mat.map; if (on && stripes){ const t = tipTex(kind, d.trim, tip); s.tips.push(t); mat.map = t; mat.color.set(0xffffff); } else { mat.map = base; mat.color.set(d.trim).convertSRGBToLinear(); } if (had !== !!mat.map) mat.needsUpdate = true; };
+  const knitBand = hasEdge(d, 'collar');
+  dress(s.ribMat, 'band', knitBand, null);
+  if (!s.prMat) s.prMat = new THREE.MeshStandardMaterial({ roughness:.62, side:THREE.DoubleSide, envMapIntensity:.7 }); if (s.prMat.map) s.prMat.map.dispose(); s.prMat.map = printBandTex(d.trim, stripes ? tip : d.trim); s.prMat.needsUpdate = true;
+  if (!s.prPlain) s.prPlain = new THREE.MeshStandardMaterial({ roughness:.62, envMapIntensity:.7 }); s.prPlain.color.set(d.trim).convertSRGBToLinear();
+  const bandMat = knitBand ? s.ribMat : s.prMat; dress(s.flatMat, 'edge', hasEdge(d, 'collar'), hasEdge(d, 'collar') ? null : clothEdge); dress(s.plMat, 'sides', hasEdge(d, 'placket'), hasEdge(d, 'placket') ? null : clothSides); s.flatMat.roughness = hasEdge(d, 'collar') ? .95 : .62; s.plMat.roughness = hasEdge(d, 'placket') ? .95 : .62; const knitC = hasEdge(d, 'collar'), knitP = hasEdge(d, 'placket'); const fabB0 = s.outer.material.bumpMap; let fabB = null; if (fabB0 && fabB0.image){ if (!s.colB || s.colB.src !== fabB0){ if (s.colB) s.colB.t.dispose(); const t = fabB0.clone(), mm = (fabB0.image.width || 64)/4; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(85/mm, 40/mm); t.needsUpdate = true; s.colB = { src:fabB0, t }; } fabB = s.colB.t; } s.flatMat.bumpMap = knitC ? ribKnitU : fabB; s.plMat.bumpMap = knitP ? ribKnitV : fabB; s.flatMat.bumpScale = knitC ? .0045 : s.outer.material.bumpScale; s.plMat.bumpScale = knitP ? .0045 : s.outer.material.bumpScale; s.flatMat.roughness = knitC ? .97 : s.outer.material.roughness; s.plMat.roughness = knitP ? .97 : s.outer.material.roughness; s.flatMat.needsUpdate = s.plMat.needsUpdate = true; const bc = lum(d.trim) > .75 ? mix(d.trim,'#000000',.12) : '#f4f2ec'; s.btnMat.color.set(bc).convertSRGBToLinear(); s.btnTopMat.color.set(bc).convertSRGBToLinear();
   const add = (g, mat) => { const m = new THREE.Mesh(g, mat || s.ribMat); m.castShadow = true; m.receiveShadow = true; grp.add(m); };
-  const band = (side, cut, w, rise, th) => add(bandGeo(side, cutPts(side, cut), w, rise, (th || 2.6)*MM));
+  const band = (side, cut, w, rise, th) => add(bandGeo(side, cutPts(side, cut), w, knitBand ? rise : rise*.7, (th || (knitBand ? 2.6 : 1.9))*MM), bandMat);
   // u runs 0..1 down the left front (0 = tip), 1..2 round the back, 2..3 down the right front (3 = tip)
-  const tipness = u => u < 1 ? 1 - u : u > 2 ? u - 2 : 0, fold = (cut, stopX, tipFall) => add(foldGeo(foldPath(cut, stopX), u => 20 - 15*Math.pow(tipness(u), 1.2), u => 34 + (tipFall - 34)*Math.pow(tipness(u), .9)), s.flatMat);
+  const tipness = u => u < 1 ? 1 - u : u > 2 ? u - 2 : 0, fold = (cut, stopX, tipFall) => add(foldGeo(foldPath(cut, stopX), u => 11*(1 - Math.pow(tipness(u), .55)), u => 34 + (tipFall - 34)*Math.pow(tipness(u), .9)), s.flatMat);
   const placket = (x0, x1, y0, y1) => add(patchGeo('front', [[x0,y0],[x1,y0],[x1,y1],[x0,y1]], [2.2,2.2,2.2,2.2], true), s.plMat);
   const frameAt = y => { const f = SURF.near('front', 512, y), a = SURF.near('front', 506, y), b = SURF.near('front', 518, y), tx = b.p.clone().sub(a.p).normalize(), tz = new THREE.Vector3().crossVectors(tx, f.n).normalize(); return { f, m:new THREE.Matrix4().makeBasis(tx, f.n, tz) }; };
   const buttons = (...ys) => ys.forEach(y => { const { f, m } = frameAt(y), b = new THREE.Mesh(btnGeo, s.btnMat), top = new THREE.Mesh(btnTopGeo, s.btnTopMat); b.quaternion.setFromRotationMatrix(m); b.position.copy(f.p).addScaledVector(f.n, 2.5*MM); b.castShadow = true;
@@ -1402,11 +1515,14 @@ function buildCollar(s){
     ys.forEach((y, k) => { const { f, m } = frameAt(y); mm.copy(m).setPosition(f.p.clone().addScaledVector(f.n, 3.1*MM).addScaledVector(new THREE.Vector3().setFromMatrixColumn(m, 0), (k % 2 ? 1 : -1)*.9*PXU)); teeth.setMatrixAt(k, mm); }); teeth.castShadow = true; grp.add(teeth);
     const { f, m } = frameAt(y0 + 6), sl = new THREE.Mesh(sliderGeo, zipMetal), pl = new THREE.Mesh(pullGeo, zipMetal), down = new THREE.Vector3().setFromMatrixColumn(m, 2);
     sl.quaternion.setFromRotationMatrix(m); sl.position.copy(f.p).addScaledVector(f.n, 4.2*MM); pl.quaternion.copy(sl.quaternion); pl.position.copy(sl.position).addScaledVector(down, 15*PXU).addScaledVector(f.n, .9*MM); sl.castShadow = pl.castShadow = true; grp.add(sl, pl); };
-  if (!C.polo && C.id !== 'raw' && d.kind !== 'baseball') band('back', 'back', C.tall ? 30 : 20, C.tall ? 30 : 10, 2.6);
+  if (!C.polo && C.id !== 'raw' && d.kind !== 'baseball') band('back', 'back', C.tall ? 30 : C.id === 'roundx' ? 24 : 20, C.tall ? 30 : 10);
   if (d.kind === 'baseball'){ add(bandGeo('back', cutPts('back'), 24, 0, 2*MM), s.flatMat); add(bandGeo('front', cutPts('front', 'bb'), 24, 0, 2*MM), s.flatMat); for (let y = 250; y < 838; y += 84) add(patchGeo('front', [[493,y],[531,y],[531,Math.min(838, y + 86)],[493,Math.min(838, y + 86)]], [2,2,2,2], true, true), s.atMat || (s.atMat = new THREE.MeshStandardMaterial({ map:s.tex, roughness:.92, envMapIntensity:.5 }))); }
   if (d.kind !== 'baseball') switch (C.id){
     case 'raw': break;
-    case 'v': case 'vx': case 'v5': band('front','v',20,9); if (C.id === 'v5') add(patchGeo('front', [[486,284],[538,284],[543,316],[481,316]], [2.6,2.6,2.6,2.6], true), s.flatMat); break;
+    // crossed necks: the left side of the band runs on past the centre and lies over the right side
+    case 'vx': { const P = cutPts('front','v'), th = knitBand ? 2.6 : 1.9; add(bandGeo('front', P.filter(p => p[0] >= 512), 20, knitBand ? 9 : 6, th*MM), bandMat); add(bandGeo('front', P.filter(p => p[0] <= 512).concat([[517,268.7],[522,275.3],[526,280.6]]), 20, knitBand ? 9 : 6, (th + 1.1)*MM), bandMat); } break;
+    case 'roundx': { const P = cutPts('front','rx'), th = knitBand ? 2.6 : 1.9, a = P.filter(p => p[0] <= 512), q = a[a.length-1], q0 = a[a.length-2], dx = q[0] - q0[0], dy = q[1] - q0[1], l = Math.hypot(dx, dy); add(bandGeo('front', P.filter(p => p[0] >= 512), 20, knitBand ? 9 : 6, th*MM), bandMat); add(bandGeo('front', a.concat([1,2,3].map(t => [q[0] + dx/l*5*t, q[1] + dy/l*5*t])), 20, knitBand ? 9 : 6, (th + 1.1)*MM), bandMat); } break;
+    case 'v': case 'v5': band('front','v',20,9); if (C.id === 'v5') add(patchGeo('front', [[486,284],[538,284],[543,316],[481,316]], [2.6,2.6,2.6,2.6], true), s.flatMat); break;
     case 'y': band('front','v',20,9); if (!full) placket(497,527,272,346); break;
     case 'v3': case 'vclosed': band('front','v',17,5); break;
     case 'vflat': band('front','vflat',20,9); break;
@@ -1570,12 +1686,17 @@ function shortsFromModel(M, fit){
   const nb = Array.from({ length:n }, () => new Set()); for (let i = 0; i < M.idx.length; i += 3){ const a = rep[M.idx[i]], b = rep[M.idx[i+1]], c = rep[M.idx[i+2]]; nb[a].add(b).add(c); nb[b].add(a).add(c); nb[c].add(a).add(b); }
   for (let it = 0; it < (M.v >= 2 ? 1 : 5); it++){ const src = pos.slice(); for (let i = 0; i < n; i++){ if (rep[i] !== i || !nb[i].size) continue; let x = 0, y = 0, z = 0; nb[i].forEach(j => { x += src[j*3]; y += src[j*3+1]; z += src[j*3+2]; }); const k = nb[i].size, w = .5; pos[i*3] += (x/k - src[i*3])*w; pos[i*3+1] += (y/k - src[i*3+1])*w; pos[i*3+2] += (z/k - src[i*3+2])*w; }
     for (let i = 0; i < n; i++) if (rep[i] !== i){ const r = rep[i]; pos[i*3] = pos[r*3]; pos[i*3+1] = pos[r*3+1]; pos[i*3+2] = pos[r*3+2]; } }
+  if (M.v >= 2){ const wt = new Float32Array(n); for (let i = 0; i < n; i++){ const ax = (uv[i*2] % .5)*2048, ay = (1 - uv[i*2+1])*1024; wt[i] = ay < 205 || ay > 578 ? 0 : Math.min(1, (ay - 205)/40, (578 - ay)/30); }
+    for (let it = 0; it < 16; it++){ const lam = it % 2 ? -.53 : .5, src = pos.slice(); for (let i = 0; i < n; i++){ if (rep[i] !== i || !nb[i].size || !wt[i]) continue; let x = 0, y = 0, z = 0; nb[i].forEach(j => { x += src[j*3]; y += src[j*3+1]; z += src[j*3+2]; }); const k = nb[i].size, w = lam*wt[i]; pos[i*3] += (x/k - src[i*3])*w; pos[i*3+1] += (y/k - src[i*3+1])*w; pos[i*3+2] += (z/k - src[i*3+2])*w; }
+      for (let i = 0; i < n; i++) if (rep[i] !== i){ const r = rep[i]; pos[i*3] = pos[r*3]; pos[i*3+1] = pos[r*3+1]; pos[i*3+2] = pos[r*3+2]; } } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3)); g.setAttribute('uv', new THREE.BufferAttribute(uv,2)); g.setAttribute('uv2', new THREE.BufferAttribute(uv,2)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(M.idx),1)); g.computeVertexNormals();
   // faces outward: front panel (+z) and back panel (-z)
   const ix = g.index.array, P = new THREE.Vector3(), Q = new THREE.Vector3(), R = new THREE.Vector3(); let sf = 0, sb = 0;
   for (let i = 0; i < ix.length; i += 3){ P.fromArray(pos, ix[i]*3); Q.fromArray(pos, ix[i+1]*3).sub(P); R.fromArray(pos, ix[i+2]*3).sub(P); const z = Q.cross(R).z; if (uv[ix[i]*2] < .5) sf += z; else sb -= z; }
   for (let i = 0; i < ix.length; i += 3){ const f = uv[ix[i]*2] < .5; if ((f && sf < 0) || (!f && sb < 0)){ const t = ix[i+1]; ix[i+1] = ix[i+2]; ix[i+2] = t; } }
   g.computeVertexNormals(); const nr = g.attributes.normal; for (let i = 0; i < n; i++) if (rep[i] !== i){ const r = rep[i], x = nr.getX(i) + nr.getX(r), y = nr.getY(i) + nr.getY(r), z = nr.getZ(i) + nr.getZ(r), l = Math.hypot(x, y, z) || 1; nr.setXYZ(i, x/l, y/l, z/l); nr.setXYZ(r, x/l, y/l, z/l); }
+  { const U = uv, nr2 = g.attributes.normal.array; for (let i = 0; i < n; i++){ const ya = (1 - U[i*2+1])*1024, o = ya < 188 ? 2.4*MM*Math.min(1, (188 - ya)/14) : ya > 588 ? 1.8*MM*Math.min(1, (ya - 588)/10) : 0; if (o){ pos[i*3] += nr2[i*3]*o; pos[i*3+1] += nr2[i*3+1]*o; pos[i*3+2] += nr2[i*3+2]*o; } }
+    for (let i = 0; i < n; i++) if (rep[i] !== i){ const r = rep[i]; pos[i*3] = pos[r*3]; pos[i*3+1] = pos[r*3+1]; pos[i*3+2] = pos[r*3+2]; } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); }
   g.userData.h = .47*K*ln; return g;
 }
 function fitSleeve(s){ const long = s.kit.d.sleeveLen === 'long', sh = s.kit.d.kind === 'shorts', g = sh ? (shortsCache[s.kit.d.fit || 'normal'] || (shortsCache[s.kit.d.fit || 'normal'] = SHORTS ? shortsFromModel(SHORTS, s.kit.d.fit) : shortsGeo(s.kit.d.fit))) : geoOf(s.kit.d.fit, long); if (s.outer.geometry !== g){ s.outer.geometry = g; s.inner.geometry = g; }
@@ -1598,7 +1719,7 @@ const makeShirt = (kit, i) => {
   const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = maxAniso;
   const fab = FABRIC[kit.d.fabric] || FABRIC.micro;
   const outer = new THREE.Mesh(geo, tileBump(new THREE.MeshStandardMaterial({ map:tex, alphaTest:.5, roughness:fab.rough, metalness:0, bumpMap:bumpTexture(fab.id), bumpScale:.0016, aoMap:aoTex, aoMapIntensity:1, envMapIntensity:1 }), i*1.9));
-  const inner = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color:new THREE.Color(mix(kit.d.c1,'#000000',.3)).convertSRGBToLinear(), roughness:.95, side:THREE.BackSide, envMapIntensity:.5, defines:{ USE_UV:'' } }));
+  const inner = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map:tex, color:new THREE.Color('#c9c9c9').convertSRGBToLinear(), roughness:.95, side:THREE.BackSide, envMapIntensity:.5, defines:{ USE_UV:'' } }));
   inner.material.onBeforeCompile = sh => addWind(sh, i*1.9); inner.material.customProgramCacheKey = () => 'clothInner';
   outer.castShadow = true; outer.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking:THREE.RGBADepthPacking, map:tex, alphaTest:.5, side:THREE.DoubleSide });
   const collar = new THREE.Group();
@@ -1614,9 +1735,24 @@ const makeShirt = (kit, i) => {
   const grp = new THREE.Group(); grp.add(sw, hook);
   const home = new THREE.Vector3(S.x + (jn - (S.n - 1)/2)*GAP, RAIL_Y, 0); grp.position.copy(home); scene.add(grp);
   outer.userData.i = i;
-  const s = { kit, grp, sw, hook, sec:S, outer, inner, cv, tex, home, collar, ribMat, flatMat, plMat, btnMat, btnTopMat, res:BASE_RES, rot:RY, hr:Math.PI/2, lift:0, part:0 }; buildCollar(s); fitSleeve(s); return s;
+  const s = { kit, grp, sw, hook, hw, body, sec:S, outer, inner, cv, tex, home, collar, ribMat, flatMat, plMat, btnMat, btnTopMat, res:BASE_RES, rot:RY, hr:Math.PI/2, lift:0, part:0 }; buildCollar(s); fitSleeve(s); return s;
 };
 const shirts = KITS.map(makeShirt);
+// the shorts of a football kit: one spare pair of shorts, dressed from the shirt being designed and hung just under it
+function logoOf(k){ return k.logo || (k.d.crest && IMG[k.d.crest]) || null; }
+function logo3dAdd(k){ return k.d.logoMode === '3d' && logoOf(k) ? 25 : 0; }
+function shortsLogoBox(kit){ const logo = logoOf(kit); return logo ? { img:logo, x:652, y:520, s:76 } : null; }
+function derivedShorts(k){ const d = k.d, t = d.shTpl || 'same', sd = Object.assign({}, d, { kind:'shorts', tex:null, chest:'', sleeve:'', slv:d.shSlv || 'c2', frontNum:d.shNum || 'on', sleeveLen:'short', fabric:'micro' });
+  if (t === 'solid1' || d.tex) sd.tpl = 'solid'; else if (t === 'solid2'){ sd.tpl = 'solid'; sd.c1 = d.c2; sd.c2 = d.c1; }
+  return Object.assign({}, k, { d:sd, art:null, sh:undefined, hist:undefined }); }
+function shortsOf(k){ if (k.sh && !k.shLinked) return k.sh; const o = derivedShorts(k); if (k.sh){ k.sh.d = o.d; return k.sh; } return o; }
+function makeSh(k){ const o = derivedShorts(k); o.team = 'กางเกง · ' + k.team; return o; }
+const PAIR = makeShirt(derivedShorts(KIT0), 300); PAIR.grp.visible = false; PAIR.hook.visible = false; PAIR.hw.forEach(m => { m.visible = false; }); PAIR.body.position.z = -HG.top.z;
+const PAIR_GAP = .035;
+function syncPair(){ if (picked < 0){ PAIR.grp.visible = false; return; } const s = shirts[picked], on = setOn(s.kit.d); PAIR.grp.visible = on; if (!on) return;
+  PAIR.kit = shortsOf(s.kit); PAIR.kit.roster = s.kit.roster; PAIR.kit.row = s.kit.row; PAIR.kit.logo = s.kit.sh ? s.kit.sh.logo : s.kit.logo; if (PAIR.res !== s.res){ PAIR.res = s.res; PAIR.tex.dispose(); } drawAtlas(PAIR.cv, PAIR.kit, PAIR.res); PAIR.tex.needsUpdate = true; fitSleeve(PAIR); updateDecals(PAIR);
+  const fab = FABRIC[s.kit.d.fabric] || FABRIC.micro; PAIR.outer.material.roughness = fab.rough; PAIR.outer.material.bumpMap = bumpTexture(fab.bump || fab.id); }
+const pairH = () => { if (!PAIR.grp.visible) return 0; const g = PAIR.outer.geometry; if (g.userData.hh == null){ g.computeBoundingBox(); g.userData.hh = g.boundingBox.max.y - g.boundingBox.min.y; } return g.userData.hh + PAIR_GAP; };
 const hitMeshes = shirts.map(s => s.outer);
 
 /* ---------- state ---------- */
@@ -1645,13 +1781,14 @@ function setRail(kind, move){ railKind = kind; shirts.forEach((s, i) => { kitBtn
 setRail('football');
 const SLOTS = [['c1','สีหลัก'],['c2','สีรอง'],['c3','สีเสริม'],['trim','ขอบ ปก'],['ink','ตัวอักษร']];
 const PALETTE = ['#ffffff','#f3f1ec','#111113','#5b5f66','#c8102e','#f58220','#ffd200','#3db54a','#0e7c4a','#19b5c8','#0b62cc','#0a1f5c','#8f70cc','#e84a93'];
+setTimeout(() => [['neck-cols','trim'],['neck-tips','neckTip']].forEach(([id, key]) => PALETTE.forEach(c => { const b = el('button', { type:'button', 'aria-label':c }); b.style.background = c; b.dataset.c = c; b.addEventListener('click', () => { cur().d[key] = c; changed(); }); $(id).append(b); })), 0);
 const slotBtns = {};
 SLOTS.forEach(([k, name]) => { const sw = el('i'); const b = el('button', { type:'button' }, sw, name); b.addEventListener('click', () => { slot = k; syncDesign(); }); $('slots').append(b); slotBtns[k] = { b, sw }; });
 PALETTE.forEach(col => { const b = el('button', { type:'button', title:col }); b.style.background = col; b.setAttribute('aria-label', 'สี ' + col); b.addEventListener('click', () => setColor(col)); $('swatches').append(b); });
 const picker = el('input', { type:'color', id:'in-color' }); picker.setAttribute('aria-label','เลือกสีเอง'); picker.addEventListener('input', e => setColor(e.target.value)); $('swatches').append(picker);
 const NEUTRAL = { tpl:'solid', c1:'#f1f0ec', c2:'#f1f0ec', c3:'#f1f0ec', trim:'#131316', ink:'#e6e5e1', outline:null, crest:null, shoulder:false };
 const addTxt = a => a ? '+' + a + ' บาท' : 'ราคาปกติ';
-const collarBtns = {}; COLLARS.forEach(C => { const cv = thumb(KITS[0], 132, Object.assign({ collar:C.id }, NEUTRAL), [368,118,288,212]);
+const collarBtns = {}; COLLARS.forEach(C => { const cv = thumb(KIT0, 132, Object.assign({ collar:C.id }, NEUTRAL), [368,118,288,212]);
   const b = el('button', { type:'button' }, cv, C.name.replace('เสื้อ',''), el('em', { textContent:addTxt(C.add) })); b.addEventListener('click', () => { cur().d.collar = C.id; changed(); zoomCollar(); }); $('collars').append(b); collarBtns[C.id] = b; });
 let otherHead = false;
 const fabBtns = {}; FABRICS.forEach(F => { if (F.other && !otherHead){ otherHead = true; $('fabs').append(el('span', { className:'lab', textContent:'ผ้าอื่น ๆ (OTHER TECH)' })); }
@@ -1680,12 +1817,12 @@ const segOf = (box, list, key) => { const m = {}; list.forEach(([id, name, add])
     else if (key !== 'edge') d[key] = id; else { const e = {}; EDGES.forEach(x => { if (x[0] !== 'none' && hasEdge(d, x[0])) e[x[0]] = true; }); d.edge = null; if (id === 'none') d.edges = {}; else { if (e[id]) delete e[id]; else e[id] = true; d.edges = e; } }
     changed(); if (key !== 'edge' || hasEdge(d, id)) trimView(key, id); }); $(box).append(b); m[id] = b; }); return m; };
 const EDGE_NOTE = { none:'ขอบแขนและคอใช้ผ้าเดียวกับตัวเสื้อ', collar:'ปกทอ: ปกหรือขอบคอเป็นผ้าทอลายริ้ว มีเส้นคาด 2 เส้น', placket:'สาปทอ: สาบกระดุมเป็นผ้าทอ มีเส้นคาดสองข้าง', sleeve:'แขนทอ: ปลายแขนเป็นผ้าทอลายริ้ว มีเส้นคาด 2 เส้น' };
-function trimView(key, id){ if (picked < 0) return; const d = cur().d, long = d.sleeveLen === 'long';
+function trimView(key, id){ if (editSh){ zoomT = .3; panYT = -1.35; return; } if (picked < 0) return; const d = cur().d, long = d.sleeveLen === 'long';
   if (key === 'sleeveLen'){ if (flipped) flip(); spinTarget = 0; zoomT = id === 'long' ? 0 : .3; panYT = id === 'long' ? 0 : .12; }
   else if (key === 'hood'){ if (!flipped) flip(); zoomT = .2; panYT = .25; }
   else if (key === 'frontNum'){ if (flipped) flip(); spinTarget = 0; zoomT = 0; panYT = 0; }
   else if (key === 'art'){ const d = cur().d; if (id === 'place' && !d.artPos) d.artPos = { side:'front', x:512, y:640, w:320 }; if (id === 'place' && (d.artPos.side === 'back') !== flipped) flip(); spinTarget = 0; zoomT = 0; panYT = 0; repaint(); syncDesign(); }
-  else if (key === 'fit'){ if (flipped) flip(); spinTarget = 0; zoomT = 0; panYT = 0; }
+  else if (key === 'fit' || /^(set|shTpl|shSlv|shNum)$/.test(key)){ if (flipped) flip(); spinTarget = 0; zoomT = 0; panYT = 0; }
   else if (key === 'brand'){ if (flipped) flip(); spinTarget = 0; zoomT = .5; panYT = .22; }
   else if (id === 'sleeve'){ if (flipped) flip(); spinTarget = 0; zoomT = long ? .34 : .5; panYT = long ? -.3 : .16; }
   else zoomCollar(); }
@@ -1699,22 +1836,51 @@ const KIND_SET = { football:{}, baseball:{ collar:'v', sleeveLen:'short', frontN
 const FNUM = [['on','ใส่เบอร์',0],['off','ไม่ใส่เบอร์',0]];
 const BRANDS = [['mark','N7',0],['full','โลโก้เต็ม',0],['round','ตรากลม',0],['none','ไม่ใส่',0]];
 const edgeBtns = segOf('edges', EDGES, 'edge'), sleeveBtns = segOf('sleeves', SLEEVES, 'sleeveLen'), brandBtns = segOf('brands', BRANDS, 'brand'), fitBtns = segOf('fits', FITLIST, 'fit'), artBtns = segOf('arts', ARTS, 'art'), fnumBtns = segOf('fnums', FNUM, 'frontNum'), hoodBtns = segOf('hoods', [['off','ไม่มีฮู้ด',0],['on','มีฮู้ด',0]], 'hood');
+const nStripeBtns = segOf('nstripes', [['on','มีเส้นแถบ',0],['off','ไม่มีเส้น',0]], 'neckStripe');
+const logo3dBtns = segOf('logo3ds', [['print','พิมพ์ลาย',0],['3d','โลโก้ 3D นูน',25]], 'logoMode');
+const setBtns = segOf('sets', [['off','เสื้ออย่างเดียว',0],['on','เพิ่มกางเกง',180]], 'set');
 const tplBtns = {}, slvBtns = {}, fontBtns = {};
 Object.keys(FONTS).forEach(k => { const sp = el('span', { textContent:'10' }); sp.style.cssText = 'font:' + fontCss({ font:k }, 30) + ';color:var(--ink);line-height:42px;height:42px;display:block;white-space:nowrap;overflow:hidden'; const b = el('button', { type:'button' }, sp, FONTS[k][0]); b._sp = sp; b.addEventListener('click', () => { cur().d.font = k; if (!flipped) flip(); zoomT = 0; panYT = 0; changed(); }); $('fonts').append(b); fontBtns[k] = b; });
 if (document.fonts && document.fonts.load) Promise.all(Object.keys(FONTS).map(k => document.fonts.load(rawFont(k, 40), 'A10ก').catch(() => null))).then(() => { Object.keys(FSCALE).forEach(k => delete FSCALE[k]); Object.keys(fontBtns).forEach(k => { fontBtns[k]._sp.style.font = fontCss({ font:k }, 30); }); shirts.forEach(s => { drawAtlas(s.cv, s.kit, s.res); s.tex.needsUpdate = true; }); });
 Object.keys(SLV).forEach(k => { const cv = el('canvas', { width:92, height:84 }); const b = el('button', { type:'button' }, cv, SLV[k]); b.addEventListener('click', () => { cur().d.slv = k; cur().d.shoulder = false; if (flipped) flip(); spinTarget = .55; zoomT = cur().d.sleeveLen === 'long' ? 0 : .3; panYT = cur().d.sleeveLen === 'long' ? 0 : .12; changed(); }); $('slvs').append(b); slvBtns[k] = { b, cv }; });
 Object.keys(TPL).forEach(k => { const cv = el('canvas', { width:92, height:84 }); const b = el('button', { type:'button' }, cv, TPL[k]); b.addEventListener('click', () => { cur().d.tpl = k; cur().d.tex = null; changed(); }); $('tpls').append(b); tplBtns[k] = { b, cv }; });
 
-const cur = () => shirts[picked].kit;
+let editSh = false;
+const shirtKit = () => shirts[picked].kit, cur = () => editSh && shirts[picked].kit.sh ? shirts[picked].kit.sh : shirts[picked].kit;
 function setAccent(col, ink){ document.documentElement.style.setProperty('--accent', col); document.documentElement.style.setProperty('--accent-ink', ink); }
 function accentOf(d){ const ok = c => lum(c) > .03 && lum(c) < .5; const a = ok(d.c1) ? d.c1 : ok(d.c2) ? d.c2 : ok(d.trim) ? d.trim : '#17171a'; return [a, lum(a) > .4 ? '#0b0b0c' : '#ffffff']; }
 function setColor(col){ const d = cur().d; d[slot] = col; if (slot === 'ink') d.outline = null; changed(); }
 let thumbTimer = 0;
+const logoTexCache = new Map();
+function logoTextures(img){ let o = logoTexCache.get(img); if (o) return o; const S = 256, k = Math.min(S/img.width, S/img.height), w = img.width*k, h = img.height*k;
+  const cv = el('canvas', { width:S, height:S }), x = cv.getContext('2d'); x.drawImage(img, (S - w)/2, (S - h)/2, w, h);
+  const sil = el('canvas', { width:S, height:S }), y = sil.getContext('2d'); y.drawImage(cv, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#fff'; y.fillRect(0, 0, S, S);
+  const bm = el('canvas', { width:S, height:S }), z = bm.getContext('2d'); z.fillStyle = '#000'; z.fillRect(0, 0, S, S); z.filter = 'blur(5px)'; z.drawImage(sil, 0, 0); z.filter = 'none'; z.globalAlpha = .35; z.globalCompositeOperation = 'lighter'; z.filter = 'grayscale(1) blur(1px)'; z.drawImage(cv, 0, 0);
+  const map = new THREE.CanvasTexture(cv), bump = new THREE.CanvasTexture(bm), edge = new THREE.CanvasTexture(sil); map.encoding = THREE.sRGBEncoding; map.anisotropy = 8;
+  o = { map, bump, edge }; logoTexCache.set(img, o); return o; }
+function surfSampler(geo){ const P = geo.attributes.position.array, U = geo.attributes.uv.array, N = geo.attributes.normal.array, n = U.length/2;
+  return (u, v) => { const best = [[1e9,-1],[1e9,-1],[1e9,-1],[1e9,-1]];
+    for (let i = 0; i < n; i++){ const du = U[i*2] - u, dv = U[i*2+1] - v, d = du*du + dv*dv; if (d < best[3][0]){ best[3] = [d, i]; best.sort((a, b) => a[0] - b[0]); } }
+    const p = new THREE.Vector3(), nn = new THREE.Vector3(); let ws = 0; for (const [d, i] of best){ if (i < 0) continue; const w = 1/(Math.sqrt(d) + 1e-5); p.x += P[i*3]*w; p.y += P[i*3+1]*w; p.z += P[i*3+2]*w; nn.x += N[i*3]*w; nn.y += N[i*3+1]*w; nn.z += N[i*3+2]*w; ws += w; }
+    return { p:p.multiplyScalar(1/ws), n:nn.normalize() }; }; }
+function decalGeo(at, cx, cy, size, lift, grow){ const G = 12, P = [], UV = [], I = [], half = size*grow/2;
+  for (let j = 0; j <= G; j++) for (let i = 0; i <= G; i++){ const x = cx - half + 2*half*i/G, y = cy - half + 2*half*j/G, q = at(x/2048, 1 - y/1024); const p = q.p.addScaledVector(q.n, lift); P.push(p.x, p.y, p.z); UV.push(i/G, 1 - j/G); }
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++){ const a = j*(G+1) + i; I.push(a, a + G + 1, a + 1, a + 1, a + G + 1, a + G + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals(); return g; }
+const DECAL_3D = false;   // relief from a flat logo did not look like the real moulded badge: the option shows a photo of real work instead
+function updateDecals(s){ if (s.decals){ s.decals.forEach(m => { s.outer.remove(m); m.geometry.dispose(); m.material.dispose(); }); } s.decals = [];
+  const k = s.kit, d = k.d; if (!DECAL_3D || d.logoMode !== '3d') return; const kd = d.kind || 'football', logo = logoOf(k); if (!logo) return;
+  let spot; if (kd === 'shorts'){ const lb = shortsLogoBox(k); spot = { x:lb.x, y:lb.y, size:lb.s*1.05 }; } else { const C = COLLAR[d.collar] || COLLAR.round; spot = { x:606, y:(C.polo || C.id === 'y' || C.id === 'v5') ? 326 : 302, size:88 }; }
+  const at = surfSampler(s.outer.geometry), T = logoTextures(logo), sideFlip = new THREE.Vector3();
+  // dark rim: the badge's moulded edge, a little larger and lower
+  const rim = new THREE.Mesh(decalGeo(at, spot.x, spot.y, spot.size, 1.3*MM, 1.05), new THREE.MeshStandardMaterial({ color:0x0e0e10, alphaMap:T.edge, alphaTest:.35, roughness:.4, transparent:false }));
+  const face = new THREE.Mesh(decalGeo(at, spot.x, spot.y, spot.size, 2.4*MM, 1), new THREE.MeshStandardMaterial({ map:T.map, alphaTest:.45, roughness:.22, metalness:.05, bumpMap:T.bump, bumpScale:.012, envMapIntensity:1.4 }));
+  [rim, face].forEach(m => { m.castShadow = true; m.renderOrder = 2; s.outer.add(m); s.decals.push(m); }); }
 function repaint(){ track();
   const s = shirts[picked], fab = FABRIC[s.kit.d.fabric] || FABRIC.micro; drawAtlas(s.cv, s.kit, s.res); s.tex.needsUpdate = true;
-  const ck = [s.kit.d.collar, s.kit.d.trim, edgeNames(s.kit.d), tipOf(s.kit.d), s.kit.d.kind, s.kit.d.hood, s.kit.d.c1].join(); if (s.ck !== ck){ s.ck = ck; buildCollar(s); } fitSleeve(s); s.inner.material.color.set(mix(s.kit.d.c1,'#000000',.3)).convertSRGBToLinear();
+  const ck = [s.kit.d.collar, s.kit.d.trim, edgeNames(s.kit.d), tipOf(s.kit.d), s.kit.d.kind, s.kit.d.hood, s.kit.d.c1, s.kit.d.neckStripe, s.kit.d.fabric].join(); if (s.ck !== ck){ s.ck = ck; buildCollar(s); } fitSleeve(s); updateDecals(s);
   s.outer.material.roughness = fab.rough; s.outer.material.bumpMap = bumpTexture(fab.bump || fab.id);
-  clearTimeout(thumbTimer); thumbTimer = setTimeout(() => { s.thumbImg.src = thumb(s.kit, 132).toDataURL(); }, 250);
+  clearTimeout(thumbTimer); thumbTimer = setTimeout(() => { s.thumbImg.src = thumb(s.kit, 132).toDataURL(); }, 250); syncPair();
 }
 let tplKey = '', slvKey = '';
 function syncDesign(){ edgeNote();
@@ -1731,6 +1897,14 @@ function syncDesign(){ edgeNote();
     $('tpls').closest('.field').hidden = kd === 'tee'; if (kd === 'tee') $('f-slv').hidden = true;
     const sh = kd === 'shorts'; $('tab-collar').hidden = sh; $('sleeves').closest('.field').hidden = sh || kd === 'jacket' || kd === 'baseball'; if (kd === 'baseball' && d.sleeveLen === 'long'){ d.sleeveLen = 'short'; } $('in-chest').closest('.field').hidden = sh; $('l-slv').textContent = sh ? 'แถบข้างกางเกง' : 'ลายแขนเสื้อ'; $('l-tpl').textContent = sh ? 'ลายกางเกง' : 'ลายตัวเสื้อ'; $('l-fnum').textContent = sh ? 'เบอร์ที่ขากางเกง' : 'เบอร์ด้านหน้า';
     Object.keys(slvBtns).forEach(t => { slvBtns[t].b.hidden = sh && !/^(same|c2|hoop2|tri|top)$/.test(t); }); }
+  { const kd = d.kind || 'football', K0 = shirtKit(), on = setOn(K0.d), linked = !K0.sh || K0.shLinked; $('f-set').hidden = !SET_KINDS[kd] || editSh; $('f-shorts').hidden = !on;
+    Object.keys(setBtns).forEach(e => setBtns[e].setAttribute('aria-pressed', String(e === (on ? 'on' : 'off'))));
+    $('set-note').textContent = linked ? 'กางเกงใช้ลายและสีตามเสื้ออัตโนมัติ กดปุ่มด้านล่างหรือกดที่กางเกงเพื่อออกแบบต่อ' : 'กางเกงออกแบบแยกจากเสื้อแล้ว'; $('btn-shlink').hidden = linked;
+    $('shbar').hidden = !editSh; $('p-title').textContent = editSh ? 'กางเกง · ' + K0.team : K0.team; }
+  Object.keys(nStripeBtns).forEach(e => nStripeBtns[e].setAttribute('aria-pressed', String(e === (d.neckStripe === 'off' ? 'off' : 'on')))); $('f-ntip').hidden = d.neckStripe === 'off'; $('f-neckcol').hidden = (d.collar === 'raw') || (d.kind || 'football') === 'shorts';
+  [...$('neck-cols').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === d.trim))); [...$('neck-tips').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === tipOf(d))));
+  Object.keys(logo3dBtns).forEach(e => logo3dBtns[e].setAttribute('aria-pressed', String(e === (d.logoMode === '3d' ? '3d' : 'print')))); $('logo3d-note').textContent = logoOf(k) ? 'โลโก้ 3D คือโลโก้ยางนูนทำพิเศษมาติด ไม่ใช่พิมพ์ลาย +25 บาท/จุด ดูตัวอย่างงานจริงด้านล่าง' : 'อัปโหลดโลโก้ก่อน แล้วเลือกให้เป็นโลโก้ 3D นูนได้ (+25 บาท/จุด)';
+  $('sh-fabnote').hidden = !editSh; $('logo3d-eg').hidden = d.logoMode !== '3d';
   Object.keys(fontBtns).forEach(e => fontBtns[e].setAttribute('aria-pressed', String(e === (d.font || 'anton'))));
   Object.keys(fnumBtns).forEach(e => fnumBtns[e].setAttribute('aria-pressed', String(e === (d.frontNum || 'on'))));
   Object.keys(fitBtns).forEach(e => fitBtns[e].setAttribute('aria-pressed', String(e === (d.fit || 'normal')))); Object.keys(brandBtns).forEach(e => brandBtns[e].setAttribute('aria-pressed', String(e === (d.brand || 'mark'))));
@@ -1740,7 +1914,7 @@ function syncDesign(){ edgeNote();
   Object.keys(collarBtns).forEach(c => collarBtns[c].setAttribute('aria-pressed', String(c === d.collar)));
   const [a, ai] = accentOf(d); setAccent(a, ai); rim.color.set(a);
 }
-function changed(){ repaint(); syncDesign(); resetNote(); track(); }
+function changed(){ if (editSh && picked >= 0) shirtKit().shLinked = false; repaint(); syncDesign(); resetNote(); track(); }
 $('in-chest').addEventListener('input', e => { cur().d.chest = e.target.value.slice(0,14); if (flipped) flip(); repaint(); });
 $('in-logo').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return; const url = URL.createObjectURL(f);
   loadImg(url).then(img => { if (img){ cur().logo = img; if (flipped) flip(); changed(); } e.target.value = ''; }); });
@@ -1754,7 +1928,7 @@ $('btn-nologo').addEventListener('click', () => { const k = cur(); k.logo = null
 function sizeSelect(v){ const s = el('select'); s.setAttribute('aria-label','ไซซ์');
   [['เด็ก', SIZES_KIDS], ['ผู้ใหญ่', SIZES_ADULT]].forEach(([g, list]) => { const og = el('optgroup', { label:g }); list.forEach(z => og.append(el('option', { value:z, textContent:z, selected:z === v }))); s.append(og); }); return s; }
 function drawRoster(){
-  const k = cur(), box = $('rows'); box.innerHTML = '';
+  const k = shirtKit(), box = $('rows'); box.innerHTML = '';
   k.roster.forEach((r, i) => {
     const nm = el('input', { type:'text', value:r.name, maxLength:12, placeholder:'ชื่อ' }); nm.setAttribute('aria-label','ชื่อหลังเสื้อ คนที่ ' + (i+1)); nm.autocomplete = 'off'; nm.spellcheck = false;
     const no = el('input', { type:'text', value:r.num, maxLength:2, inputMode:'numeric', placeholder:'0' }); no.setAttribute('aria-label','เบอร์ คนที่ ' + (i+1)); no.autocomplete = 'off';
@@ -1775,23 +1949,23 @@ function unitPrice_old(k, size){ return PRICE.base + (COLLAR[k.d.collar] || COLL
 function qtyOf(k){ return Math.max(k.qty || 0, k.roster.length); }
 function unitPriceN(k, size, n){ const d = k.d, kd = d.kind || 'football', fixed = PRICE.kind[kd];
   const body = fixed ? (typeof fixed === 'function' ? fixed(d) : fixed) : PRICE.base + (COLLAR[d.collar] || COLLAR.round).add;
-  return body + (FABRIC[d.fabric] || FABRIC.micro).add + (kd === 'shorts' ? 0 : edgeAdd(d)) + (kd === 'shorts' || kd === 'jacket' || kd === 'baseball' ? 0 : addOf(SLEEVES, d.sleeveLen)) + PRICE.size(size) - PRICE.tier(n); }
-function price(){ if (picked < 0) return; const k = cur(), n = qtyOf(k), named = k.roster.filter(r => r.name || r.num).length;
+  return body + (setOn(d) ? PRICE.kind.shorts + (FABRIC[k.sh && !k.shLinked ? k.sh.d.fabric : 'micro'] || FABRIC.micro).add + logo3dAdd(shortsOf(k)) : 0) + logo3dAdd(k) + (FABRIC[d.fabric] || FABRIC.micro).add + (kd === 'shorts' ? 0 : edgeAdd(d)) + (kd === 'shorts' || kd === 'jacket' || kd === 'baseball' ? 0 : addOf(SLEEVES, d.sleeveLen)) + PRICE.size(size) - PRICE.tier(n); }
+function price(){ if (picked < 0) return; const k = shirtKit(), n = qtyOf(k), named = k.roster.filter(r => r.name || r.num).length;
   const sum = k.roster.reduce((a, r) => a + unitPriceN(k, r.size, n), 0) + (n - k.roster.length)*unitPriceN(k, 'M', n), disc = PRICE.tier(n);
   if (document.activeElement !== $('in-qty')) $('in-qty').value = n;
-  $('price-note').textContent = unitPriceN(k, 'M', n) + ' บาท/ตัว' + (disc ? ' (ลดแล้ว ' + disc + ' บาท/ตัว)' : n < 51 ? ' · 51 ตัวขึ้นไปลด 10 บาท' : ''); $('price-total').textContent = sum.toLocaleString('en-US') + ' บาท'; }
-function setQty(v){ const k = cur(); k.qty = Math.max(1, Math.min(9999, v|0)); price(); totals2(); resetNote(); }
+  $('price-note').textContent = unitPriceN(k, 'M', n) + (setOn(k.d) ? ' บาท/ชุด' : ' บาท/ตัว') + (disc ? ' (ลดแล้ว ' + disc + ' บาท/ตัว)' : n < 51 ? ' · 51 ตัวขึ้นไปลด 10 บาท' : ''); $('price-total').textContent = sum.toLocaleString('en-US') + ' บาท'; }
+function setQty(v){ const k = shirtKit(); k.qty = Math.max(1, Math.min(9999, v|0)); price(); totals2(); resetNote(); }
 $('in-qty').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,''); if (e.target.value) setQty(+e.target.value); });
 $('in-qty').addEventListener('blur', () => price());
-$('q-minus').addEventListener('click', () => setQty(qtyOf(cur()) - 1)); $('q-plus').addEventListener('click', () => setQty(qtyOf(cur()) + 1));
-function totals2(){ const k = cur(), n = qtyOf(k); $('totals').innerHTML = ''; $('totals').append('ใส่รายชื่อแล้ว ', el('b', { textContent:k.roster.length + ' จาก ' + n + ' ตัว' }), '  ' + sizeCount(k).join(', ')); }
+$('q-minus').addEventListener('click', () => setQty(qtyOf(shirtKit()) - 1)); $('q-plus').addEventListener('click', () => setQty(qtyOf(shirtKit()) + 1));
+function totals2(){ const k = shirtKit(), n = qtyOf(k); $('totals').innerHTML = ''; $('totals').append('ใส่รายชื่อแล้ว ', el('b', { textContent:k.roster.length + ' จาก ' + n + ' ตัว' }), '  ' + sizeCount(k).join(', ')); }
 function totals(){ price(); totals2(); }
-$('btn-add').addEventListener('click', () => { const k = cur(), last = k.roster[k.roster.length-1]; k.roster.push({ name:'', num:'', size:last ? last.size : 'M' }); k.row = k.roster.length-1; drawRoster(); repaint();
+$('btn-add').addEventListener('click', () => { const k = shirtKit(), last = k.roster[k.roster.length-1]; k.roster.push({ name:'', num:'', size:last ? last.size : 'M' }); k.row = k.roster.length-1; drawRoster(); repaint();
   const rows = $('rows').children; rows[rows.length-1].querySelector('input').focus(); });
 
 function zoomFab(){ if (flipped) flip(); spinTarget = 0; panYT = -.12; zoomT = 1; }
 function zoomCollar(){ if (flipped) flip(); spinTarget = 0; panYT = .4; zoomT = .78; }
-function showTab(t){ ['design','color','text','collar','fabric','team'].forEach(n => { $('tab-' + n).setAttribute('aria-selected', String(n === t)); $('body-' + n).hidden = n !== t; }); document.body.classList.toggle('fab', t === 'fabric');
+function showTab(t){ if (editSh) setTimeout(() => { if (editSh){ zoomT = .3; panYT = -1.35; } }, 0); ['design','color','text','collar','fabric','team'].forEach(n => { $('tab-' + n).setAttribute('aria-selected', String(n === t)); $('body-' + n).hidden = n !== t; }); document.body.classList.toggle('fab', t === 'fabric');
   if (picked >= 0){ if (t === 'fabric') zoomFab(); else if (t === 'collar') zoomCollar(); else { zoomT = 0; panYT = 0; } } }
 $('tab-design').addEventListener('click', () => { showTab('design'); if (flipped) flip(); });
 $('tab-collar').addEventListener('click', () => showTab('collar'));
@@ -1803,8 +1977,8 @@ $('tab-team').addEventListener('click', () => { showTab('team'); if (!flipped) f
 const LEAD0 = { eyebrow:$('eyebrow').textContent, headline:$('headline').textContent, blurb:$('blurb').textContent };
 function resetNote(){}
 function setMode(m){ document.body.classList.toggle('preview', m === 'preview'); if (m === 'preview') fillCard(); else { zoomT = 0; panYT = 0; } }
-function fillCard(){ const k = cur(), d = k.d, kd = d.kind || 'football';
-  $('pc-eyebrow').textContent = secOf(kd).name + ' · ' + k.variant; $('pc-title').textContent = k.team; $('pc-price').textContent = unitPriceN(k, 'M', 1).toLocaleString('en-US') + ' บาท';
+function fillCard(){ const k = shirtKit(), d = k.d, kd = d.kind || 'football';
+  $('pc-eyebrow').textContent = secOf(kd).name + ' · ' + k.variant; $('pc-title').textContent = k.team; $('pc-price').textContent = unitPriceN(k, 'M', 1).toLocaleString('en-US') + ' บาท'; $('pc-unit').textContent = setOn(d) ? 'ต่อชุด (เสื้อ+กางเกง)' : 'ต่อตัว'; $('pc-set').hidden = !SET_KINDS[kd]; $('pc-set').textContent = setOn(d) ? 'เอากางเกงออก (เหลือเสื้ออย่างเดียว)' : '+ เพิ่มกางเกงเข้าชุด (+' + PRICE.kind.shorts + ' บาท)';
   const facts = [['ผ้า', (FABRIC[d.fabric] || FABRIC.micro).name]]; if (kd === 'football' || kd === 'polo' || kd === 'tee') facts.push(['คอ', (COLLAR[d.collar] || COLLAR.round).name]); if (kd === 'jacket') facts.push(['แบบ', d.hood === 'on' ? 'มีฮู้ด ซิปยาว' : 'คอตั้ง ซิปยาว']); if (kd === 'baseball') facts.push(['แบบ', 'กระดุมยาวตลอดตัว']);
   facts.push(['ปรับได้', kd === 'tee' ? 'สี โลโก้ ชื่อ เบอร์' : 'ลาย สี โลโก้ ชื่อ เบอร์']);
   $('pc-facts').innerHTML = ''; facts.forEach(([a, b]) => $('pc-facts').append(el('li', null, el('span', { textContent:a }), b)));
@@ -1814,15 +1988,15 @@ $('pc-back').addEventListener('click', () => pick(-1));
 $('pc-flip').addEventListener('click', () => flip());
 $('pc-line').addEventListener('click', () => openOut('send'));
 function pick(i, mode){
-  if (i === picked){ if (mode) setMode(mode); return; }
+  if (i === picked){ if (editSh) editShorts(false); if (mode) setMode(mode); return; }
   const wasDesign = picked >= 0 && !document.body.classList.contains('preview');
   if (picked >= 0 && shirts[picked].res !== BASE_RES){ const o = shirts[picked]; o.res = BASE_RES; o.tex.dispose(); drawAtlas(o.cv, o.kit, BASE_RES); o.tex.needsUpdate = true; }
   if (i >= 0 && (shirts[i].kit.d.kind || 'football') !== railKind) setRail(shirts[i].kit.d.kind || 'football');
-  picked = i; flipped = false; spin = spinTarget = 0; zoomT = 0; panYT = 0; $('flip-t').textContent = $('pc-flip').textContent = 'ดูด้านหลัง';
+  editSh = false; document.body.classList.remove('editsh'); picked = i; flipped = false; spin = spinTarget = 0; zoomT = 0; panYT = 0; $('flip-t').textContent = $('pc-flip').textContent = 'ดูด้านหลัง';
   if (i >= 0){ const o = shirts[i]; o.res = narrow ? 1 : 2; o.tex.dispose(); drawAtlas(o.cv, o.kit, o.res); o.tex.needsUpdate = true; }
   kitBtns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i))); resetNote();
   if (i < 0){
-    document.body.classList.remove('picked', 'fab', 'preview'); setAccent('#17171a', '#ffffff'); hover = -1;
+    document.body.classList.remove('picked', 'fab', 'preview'); setAccent('#17171a', '#ffffff'); hover = -1; syncPair();
     $('eyebrow').textContent = LEAD0.eyebrow; $('headline').textContent = LEAD0.headline; $('blurb').textContent = LEAD0.blurb; $('specs').innerHTML = ''; return;
   }
   const k = cur(); document.body.classList.add('picked'); slot = 'c1'; showTab('design');
@@ -1830,31 +2004,31 @@ function pick(i, mode){
   $('blurb').textContent = k.real ? 'แบบที่ N7 ออกให้ทีมนี้ ใช้เป็นจุดเริ่ม แล้วเปลี่ยนลาย สี และโลโก้เป็นของทีมคุณได้' : k.demo ? 'ตัวอย่างลายจาก N7 เปลี่ยนลาย สี แขน คอ และโลโก้ต่อได้ทุกส่วน' : k.sample ? 'ลายนี้วางจากไฟล์ตัวอย่างของโรงงานตรง ๆ จึงเหมือนต้นฉบับ เปลี่ยนคอ ผ้า และจำนวนได้เลย' : 'เลือกลาย ใส่สีทีม อัปโหลดโลโก้ แล้วกรอกรายชื่อนักเตะ';
   $('specs').innerHTML = '';
   $('p-title').textContent = k.team; $('p-sub').textContent = k.variant; $('in-chest').value = k.d.chest || '';
-  syncDesign(); drawRoster(); showRef(); histOf(k); histBtns(); setMode(mode || (wasDesign ? 'design' : 'preview'));
+  syncDesign(); drawRoster(); showRef(); histOf(k); histBtns(); syncPair(); setMode(mode || (wasDesign ? 'design' : 'preview'));
   kitBtns[i].scrollIntoView({ block:'nearest', inline:'center', behavior: reduce ? 'auto' : 'smooth' });
 }
 function flip(){ flipped = !flipped; spinTarget = flipped ? Math.PI : 0; $('flip-t').textContent = $('pc-flip').textContent = flipped ? 'ดูด้านหน้า' : 'ดูด้านหลัง'; }
 $('btn-flip').addEventListener('click', flip);
 $('btn-back').addEventListener('click', () => pick(-1));
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('outbox').classList.contains('open')) $('outbox').classList.remove('open'); else if ($('sheet').classList.contains('open')) closeSize(); else if (picked >= 0) pick(-1); });
-function orderText(){ const k = cur(), d = k.d;
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('pricebox').classList.contains('open')) closePrice(); else if ($('outbox').classList.contains('open')) $('outbox').classList.remove('open'); else if ($('sheet').classList.contains('open')) closeSize(); else if (picked >= 0) pick(-1); });
+function orderText(){ const k = shirtKit(), d = k.d;
   const lines = ['สนใจสั่งเสื้อกับ N7', ...(k.ref ? ['แบบอ้างอิงจากตู้โชว์: ' + k.ref] : []), 'แบบตั้งต้น: ' + k.team + ' (' + k.variant + ')', 'ลาย: ' + TPL[d.tpl] + (d.slv && d.slv !== 'same' ? '  ลายแขน: ' + SLV[d.slv] : ''), 'คอ: ' + COLLAR[d.collar].name + '  ผ้า: ' + FABRIC[d.fabric].name, 'ขอบเสื้อ: ' + edgeNames(d), 'ประเภท: ' + nameOf(KINDS, d.kind) + '  แขน: ' + nameOf(SLEEVES, d.sleeveLen) + '  ทรง: ' + nameOf(FITLIST.slice(1).concat(FITLIST.slice(0,1)), d.fit),
     'สี: หลัก ' + d.c1 + ' / รอง ' + d.c2 + ' / เสริม ' + d.c3 + ' / ขอบ ' + d.trim + ' / ตัวอักษร ' + d.ink,
     'แบบตัวอักษร: ' + (FONTS[d.font] || FONTS.anton)[0], 'ชื่อทีมบนอก: ' + (d.chest ? d.chest.toUpperCase() : '-'), 'รูป/ลายของลูกค้า: ' + (k.art ? 'มี (' + nameOf(ARTS, d.art || 'place') + ') จะส่งไฟล์ตามในแชต' : '-'), 'โลโก้ทีม: ' + (k.logo ? 'มี จะส่งไฟล์ตามในแชต' : (d.crest ? 'ใช้ตามแบบตั้งต้น' : 'ไม่มี')),
-    'จำนวนที่จะสั่ง: ' + qtyOf(k) + ' ตัว', 'รายชื่อที่กรอกแล้ว ' + k.roster.length + ' ตัว (เบอร์ / ชื่อ / ไซซ์):', ...k.roster.map(r => (r.num || '-') + ' / ' + ((r.name || '-').toUpperCase()) + ' / ' + r.size), 'รวมไซซ์: ' + sizeCount(k).join(', '), 'ราคาประมาณ ' + $('price-note').textContent.split(' (')[0].split(' · ')[0] + ' รวม ' + $('price-total').textContent + ' (รอแอดมินยืนยัน)'];
+    'โลโก้ทีม: ' + (!logoOf(k) ? 'ไม่มี' : d.logoMode === '3d' ? 'โลโก้ 3D นูน (+25 บาท/จุด)' : 'พิมพ์ลาย') + (setOn(d) && logoOf(shortsOf(k)) ? '  กางเกง: ' + (shortsOf(k).d.logoMode === '3d' ? 'โลโก้ 3D นูน' : 'พิมพ์ลาย') : ''), ...(setOn(d) ? (() => { const q = shortsOf(k).d; return ['ชุดบอล: เสื้อ + กางเกง' + (!k.sh || k.shLinked ? ' (กางเกงลายตามเสื้อ)' : ' (กางเกงออกแบบแยก)'), 'กางเกง: ลาย ' + TPL[q.tpl] + '  แถบข้าง ' + SLV[q.slv || 'same'] + '  ผ้า ' + (FABRIC[q.fabric] || FABRIC.micro).name + '  เบอร์ที่ขา ' + ((q.frontNum || 'on') === 'on' ? 'ใส่' : 'ไม่ใส่'), 'สีกางเกง: หลัก ' + q.c1 + ' / รอง ' + q.c2 + ' / เสริม ' + q.c3]; })() : ['สั่งเฉพาะเสื้อ (ไม่เอากางเกง)']), 'จำนวนที่จะสั่ง: ' + qtyOf(k) + (setOn(d) ? ' ชุด' : ' ตัว'), 'รายชื่อที่กรอกแล้ว ' + k.roster.length + ' ตัว (เบอร์ / ชื่อ / ไซซ์):', ...k.roster.map(r => (r.num || '-') + ' / ' + ((r.name || '-').toUpperCase()) + ' / ' + r.size), 'รวมไซซ์: ' + sizeCount(k).join(', '), 'ราคาประมาณ ' + $('price-note').textContent.split(' (')[0].split(' · ')[0] + ' รวม ' + $('price-total').textContent + ' (รอแอดมินยืนยัน)'];
   return lines.join('\n'); }
 
 
 /* ---------- undo / redo: every change to a garment's design is one step back ---------- */
-const snapOf = k => JSON.stringify({ d:k.d, logo:!!k.logo, art:!!k.art });
+const snapOf = k => JSON.stringify({ d:k.d, sh:k.sh ? k.sh.d : null, shl:!!k.shLinked, logo:!!k.logo, art:!!k.art });
 let restoring = false, histTimer = 0;
 function histOf(k){ if (!k.hist) k.hist = { u:[], r:[], last:snapOf(k), logo:k.logo, art:k.art }; return k.hist; }
-function track(){ if (restoring || picked < 0) return; clearTimeout(histTimer); const k = cur(); histTimer = setTimeout(() => { const h = histOf(k), now = snapOf(k);
+function track(){ if (restoring || picked < 0) return; clearTimeout(histTimer); const k = shirtKit(); histTimer = setTimeout(() => { const h = histOf(k), now = snapOf(k);
   if (now !== h.last){ h.u.push({ s:h.last, logo:h.logo, art:h.art }); if (h.u.length > 80) h.u.shift(); h.r.length = 0; h.last = now; h.logo = k.logo; h.art = k.art; } histBtns(); }, 280); }
-function histBtns(){ const h = picked >= 0 ? histOf(cur()) : null; $('b-undo').disabled = !h || !h.u.length; $('b-redo').disabled = !h || !h.r.length; }
-function histGo(dir){ if (picked < 0) return; clearTimeout(histTimer); const k = cur(), h = histOf(k), from = dir < 0 ? h.u : h.r, to = dir < 0 ? h.r : h.u; if (!from.length) return;
+function histBtns(){ const h = picked >= 0 ? histOf(shirtKit()) : null; $('b-undo').disabled = !h || !h.u.length; $('b-redo').disabled = !h || !h.r.length; }
+function histGo(dir){ if (picked < 0) return; clearTimeout(histTimer); const k = shirtKit(), h = histOf(k), from = dir < 0 ? h.u : h.r, to = dir < 0 ? h.r : h.u; if (!from.length) return;
   to.push({ s:h.last, logo:h.logo, art:h.art }); const st = from.pop(), o = JSON.parse(st.s);
-  restoring = true; k.d = o.d; k.logo = st.logo; k.art = st.art; h.last = st.s; h.logo = st.logo; h.art = st.art;
+  restoring = true; k.d = o.d; if (o.sh){ if (!k.sh) k.sh = makeSh(k); k.sh.d = o.sh; } else if (k.sh && !editSh) k.sh = undefined; k.shLinked = o.shl; if (!setOn(k.d) && editSh) editSh = false; k.logo = st.logo; k.art = st.art; h.last = st.s; h.logo = st.logo; h.art = st.art;
   $('in-chest').value = k.d.chest || ''; repaint(); syncDesign(); restoring = false; histBtns(); toast(dir < 0 ? 'ย้อนกลับแล้ว' : 'ทำซ้ำแล้ว'); }
 $('b-undo').addEventListener('click', () => histGo(-1)); $('b-redo').addEventListener('click', () => histGo(1));
 addEventListener('keydown', e => { if (picked < 0 || !(e.ctrlKey || e.metaKey) || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
@@ -1873,10 +2047,10 @@ $('btn-mini').addEventListener('click', () => { const m = document.body.classLis
 
 /* ---------- a picture of the design to keep or send: the 3D garment front and back, with what was chosen ---------- */
 function renderGarment(s, ang, w, h){
-  const hidden = []; scene.children.forEach(o => { if (o !== s.grp && !o.isLight && o.visible){ o.visible = false; hidden.push(o); } });
+  const hidden = [], withPair = PAIR.grp.visible, pr0 = PAIR.sw.rotation.y, hangs = [s.hook, ...(s.hw || [])].filter(m => m && m.visible); hangs.forEach(m => { m.visible = false; }); scene.children.forEach(o => { if (o !== s.grp && !(withPair && o === PAIR.grp) && !o.isLight && o.visible){ o.visible = false; hidden.push(o); } });
   const bg0 = scene.background, fog0 = scene.fog, rot0 = s.sw.rotation.y, gr0 = s.grp.rotation.clone(), pr = renderer.getPixelRatio(), sz = renderer.getSize(new THREE.Vector2());
-  s.sw.rotation.y = ang; s.grp.rotation.set(0, 0, 0); s.grp.updateMatrixWorld(true); scene.fog = null;
-  const box = new THREE.Box3().setFromObject(s.sw), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+  s.sw.rotation.y = ang; s.grp.rotation.set(0, 0, 0); s.grp.updateMatrixWorld(true); if (withPair){ PAIR.sw.rotation.y = ang; PAIR.grp.updateMatrixWorld(true); } scene.fog = null;
+  const box = new THREE.Box3().setFromObject(s.sw); if (withPair) box.union(new THREE.Box3().setFromObject(PAIR.sw)); const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
   const cam = new THREE.PerspectiveCamera(22, w/h, .05, 40), tv = Math.tan(cam.fov*Math.PI/360), d = Math.max(size.y/2/tv, size.x/2/(tv*w/h))*1.1 + size.z;
   cam.position.set(c.x + d*.06, c.y + d*.03, c.z + d); cam.lookAt(c);
   const fp = face.position.clone(), ft = face.target.position.clone(), fi = face.intensity, rp = rim.position.clone(), ri = rim.intensity;
@@ -1885,7 +2059,7 @@ function renderGarment(s, ang, w, h){
   const out = [];
   for (const col of ['#000000', '#ffffff']){ scene.background = new THREE.Color(col); renderer.render(scene, cam); const cv = el('canvas', { width:w, height:h }); cv.getContext('2d').drawImage(renderer.domElement, 0, 0, w, h); out.push(cv); }
   renderer.setPixelRatio(pr); renderer.setSize(sz.x, sz.y, false);
-  scene.background = bg0; scene.fog = fog0; s.sw.rotation.y = rot0; s.grp.rotation.copy(gr0); hidden.forEach(o => { o.visible = true; });
+  scene.background = bg0; scene.fog = fog0; s.sw.rotation.y = rot0; s.grp.rotation.copy(gr0); PAIR.sw.rotation.y = pr0; hangs.forEach(m => { m.visible = true; }); hidden.forEach(o => { o.visible = true; });
   face.position.copy(fp); face.target.position.copy(ft); face.intensity = fi; rim.position.copy(rp); rim.intensity = ri;
   // two renders, on black and on white, give the garment's exact edge: alpha = 1 - (white - black)
   const A = out[0].getContext('2d').getImageData(0, 0, w, h), B = out[1].getContext('2d').getImageData(0, 0, w, h), a = A.data, b = B.data;
@@ -1914,16 +2088,16 @@ function makeCard(){
   const py = 950; c.fillStyle = '#1b1b1f'; c.fillRect(0, py - 18, W2, H2 - py + 18); c.fillStyle = acc; c.fillRect(0, py - 18, W2, 6);
   c.fillStyle = '#fff'; c.font = '700 50px ' + DISP; const title = d.chest ? d.chest.toUpperCase() : k.team; c.fillText(title.length > 26 ? title.slice(0, 25) + '…' : title, 64, py + 50);
   c.fillStyle = 'rgba(255,255,255,.62)'; c.font = '500 25px ' + BODY;
-  const isTee = kd === 'tee', facts = [secOf(kd).name, kd === 'shorts' ? null : nameOf(FITLIST, d.fit || 'normal'), kd === 'shorts' || kd === 'jacket' ? null : (d.sleeveLen === 'long' ? 'แขนยาว' : 'แขนสั้น'), kd === 'jacket' ? (d.hood === 'on' ? 'มีฮู้ด' : 'คอตั้ง') : null].filter(Boolean).join('  ·  ');
-  c.fillText(facts, 64, py + 92);
-  const spec = [['ลาย', d.tex ? 'จากไฟล์ตัวอย่าง' : isTee ? 'สีพื้น' : TPL[d.tpl]], ['แขน', kd === 'shorts' ? 'แถบข้าง ' + SLV[d.slv || 'same'] : d.tex || isTee ? '—' : SLV[d.slv || 'same']], ['คอ', kd === 'baseball' ? 'เบสบอล' : kd === 'jacket' ? 'ซิปยาว' : kd === 'shorts' ? '—' : (COLLAR[d.collar] || COLLAR.round).name], ['ผ้า', (FABRIC[d.fabric] || FABRIC.micro).name], ['ขอบ', kd === 'shorts' ? '—' : edgeNames(d)]];
-  spec.forEach(([a, b], j) => { const x = 64 + (j % 2)*290, y = py + 142 + Math.floor(j/2)*42; c.fillStyle = 'rgba(255,255,255,.45)'; c.font = '500 20px ' + BODY; c.fillText(a, x, y); c.fillStyle = '#fff'; c.font = '600 23px ' + BODY; const t = b.length > 13 ? b.slice(0, 12) + '…' : b; c.fillText(t, x + 56, y); });
+  const isTee = kd === 'tee', facts = [setOn(d) ? 'ชุดบอล เสื้อ+กางเกง' : secOf(kd).name, kd === 'shorts' ? null : nameOf(FITLIST, d.fit || 'normal'), kd === 'shorts' || kd === 'jacket' ? null : (d.sleeveLen === 'long' ? 'แขนยาว' : 'แขนสั้น'), kd === 'jacket' ? (d.hood === 'on' ? 'มีฮู้ด' : 'คอตั้ง') : null].filter(Boolean).join('  ·  ');
+  c.fillText(facts + (d.logoMode === '3d' && logoOf(k) ? '  ·  โลโก้ 3D นูน' : ''), 64, py + 92);
+  const spec = [['ลาย', d.tex ? 'จากไฟล์ตัวอย่าง' : isTee ? 'สีพื้น' : TPL[d.tpl]], ['แขน', kd === 'shorts' ? 'แถบข้าง ' + SLV[d.slv || 'same'] : d.tex || isTee ? '—' : SLV[d.slv || 'same']], ['คอ', kd === 'baseball' ? 'เบสบอล' : kd === 'jacket' ? 'ซิปยาว' : kd === 'shorts' ? '—' : (COLLAR[d.collar] || COLLAR.round).name], ['ผ้า', (FABRIC[d.fabric] || FABRIC.micro).name], ['ขอบ', kd === 'shorts' ? '—' : edgeNames(d)]]; if (setOn(d)) spec.push(['กางเกง', !k.sh || k.shLinked ? 'ลายตามเสื้อ' : TPL[shortsOf(k).d.tpl]]);
+  spec.forEach(([a, b], j) => { const x = 64 + (j % 2)*290, y = py + 142 + Math.floor(j/2)*42; c.fillStyle = 'rgba(255,255,255,.45)'; c.font = '500 20px ' + BODY; c.fillText(a, x, y); const lx = Math.max(56, c.measureText(a).width + 12); c.fillStyle = '#fff'; c.font = '600 23px ' + BODY; const t = b.length > 13 ? b.slice(0, 12) + '…' : b; c.fillText(t, x + lx, y); });
   // colours
   const cols = [['c1','หลัก'],['c2','รอง'],['c3','เสริม'],['trim','ขอบ'],['ink','อักษร']].filter(([q]) => d[q]); cols.forEach(([q, n], j) => { const x = 82 + j*48, y = py + 280; c.beginPath(); c.arc(x, y, 17, 0, Math.PI*2); c.fillStyle = d[q]; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.35)'; c.stroke(); });
   // price block
   const n = qtyOf(k), unit = unitPriceN(k, 'M', n), total = k.roster.reduce((a, r) => a + unitPriceN(k, r.size, n), 0) + (n - k.roster.length)*unitPriceN(k, 'M', n);
-  c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '500 22px ' + BODY; c.fillText('ราคาประมาณ ' + n + ' ตัว', W2 - 64, py + 142); c.fillStyle = '#fff'; c.font = '700 58px ' + DISP; c.fillText(total.toLocaleString('en-US') + ' ฿', W2 - 64, py + 204);
-  c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '500 21px ' + BODY; c.fillText(unit + ' บาท/ตัว · รอแอดมินยืนยัน', W2 - 64, py + 240);
+  c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '500 22px ' + BODY; c.fillText('ราคาประมาณ ' + n + (setOn(d) ? ' ชุด' : ' ตัว'), W2 - 64, py + 142); c.fillStyle = '#fff'; c.font = '700 58px ' + DISP; c.fillText(total.toLocaleString('en-US') + ' ฿', W2 - 64, py + 204);
+  c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '500 21px ' + BODY; c.fillText(unit + (setOn(d) ? ' บาท/ชุด' : ' บาท/ตัว') + ' · รอแอดมินยืนยัน', W2 - 64, py + 240);
   // footer with LINE QR
   c.fillStyle = '#06c755'; c.fillRect(0, H2 - 70, W2, 70); c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = '700 26px ' + DISP; c.fillText('สั่งทำ / สอบถาม  LINE: N7 Sportwear', 64, H2 - 26);
   c.textAlign = 'right'; c.font = '500 21px ' + BODY; const dt = new Date(); c.fillText(dt.getDate() + '/' + (dt.getMonth() + 1) + '/' + dt.getFullYear(), W2 - 64, H2 - 27);
@@ -1935,7 +2109,7 @@ let downloadsP = null, outCard = null, outName = '';
 function setDl(){ if (!downloadsP){ try { downloadsP = window.claude && window.claude.use ? window.claude.use('downloads') : Promise.resolve(null); } catch(e){ downloadsP = Promise.resolve(null); } } return downloadsP; }
 function copyText(t){ $('copybox').value = t; try { return navigator.clipboard.writeText(t).then(() => true, () => false); } catch(e){ return Promise.resolve(false); } }
 function openOut(mode){
-  if (picked < 0) return; const k = cur(); let cv;
+  if (picked < 0) return; const k = shirtKit(); let cv;
   try { cv = makeCard(); } catch(e){ console.error(e); toast('ทำรูปไม่สำเร็จ ลองอีกครั้ง'); return; }
   outCard = cv; outName = codeOf(k) + '.png'; $('out-img').src = cv.toDataURL('image/png');
   const send = mode === 'send'; $('out-title').textContent = send ? 'ส่งแบบให้แอดมิน' : 'บันทึกรูปแบบเสื้อ'; $('out-steps').hidden = !send; $('copybox').style.display = 'none';
@@ -1957,10 +2131,53 @@ $('out-save').addEventListener('click', async () => { if (!outCard) return; cons
   const u8 = pngBlob();
   try { await dl.save({ filename:outName, data:u8 }); $('out-note').className = 'note ok'; $('out-note').textContent = 'บันทึกรูปแล้ว'; }
   catch(e){ const code = e && e.code; $('out-note').className = 'note'; $('out-note').textContent = code === 'declined' ? 'ยกเลิกการบันทึก กดอีกครั้งได้' : 'บันทึกจากปุ่มไม่ได้ในเครื่องนี้ กดค้างหรือคลิกขวาที่รูปเพื่อบันทึกแทน'; if (code && code !== 'declined' && code !== 'rate_limited') $('out-save').hidden = true; } });
-$('out-copy').addEventListener('click', () => { copyText('รหัสแบบ ' + codeOf(cur()) + '\n' + orderText()).then(ok => { $('out-note').className = 'note ok'; $('out-note').textContent = ok ? 'คัดลอกข้อความแล้ว' : 'กดค้างที่ข้อความด้านล่างเพื่อคัดลอก'; if (!ok) $('copybox').style.display = 'block'; }); });
+$('out-copy').addEventListener('click', () => { copyText('รหัสแบบ ' + codeOf(shirtKit()) + '\n' + orderText()).then(ok => { $('out-note').className = 'note ok'; $('out-note').textContent = ok ? 'คัดลอกข้อความแล้ว' : 'กดค้างที่ข้อความด้านล่างเพื่อคัดลอก'; if (!ok) $('copybox').style.display = 'block'; }); });
 $('close-out').addEventListener('click', () => $('outbox').classList.remove('open'));
 $('outbox').addEventListener('click', e => { if (e.target === $('outbox')) $('outbox').classList.remove('open'); });
 $('btn-save').addEventListener('click', () => openOut('save'));
+/* ---------- price tools: designs that fit a budget, and a rough price for any spec ---------- */
+const priceOfD = (d, size, n) => unitPriceN({ d, sh:undefined, shLinked:true, roster:[] }, size, n);
+const numIn = (id, min, def) => { const v = parseInt(String($(id).value).replace(/[^0-9]/g, ''), 10); return isNaN(v) ? def : Math.max(min, v); };
+const fmt = v => v.toLocaleString('en-US');
+let bgKind = 'all', cxKind = 'football';
+const bgKindBtns = {}; [['all','ทั้งหมด'], ...KIND_LIST].forEach(([k, n]) => { const b = el('button', { type:'button' }, n); b.addEventListener('click', () => { bgKind = k; drawBudget(); }); bgKindBtns[k] = b; $('bg-kinds').append(b); });
+function drawBudget(){ const each = numIn('bg-each', 0, 0), n = numIn('bg-qty', 1, 20), wantSet = $('bg-set').checked;
+  Object.keys(bgKindBtns).forEach(k => bgKindBtns[k].setAttribute('aria-pressed', String(k === bgKind)));
+  const all = shirts.map((s, i) => { const kd = s.kit.d.kind || 'football', d = Object.assign({}, s.kit.d, { set:wantSet && SET_KINDS[kd] ? 'on' : 'off' }); return { s, i, kd, d, p:priceOfD(d, 'M', n) }; }).filter(o => bgKind === 'all' || o.kd === bgKind);
+  const fit = all.filter(o => o.p <= each).sort((a, b) => b.p - a.p), low = all.reduce((m, o) => Math.min(m, o.p), Infinity);
+  $('bg-sum').textContent = fit.length ? 'มี ' + fit.length + ' แบบในงบ ' + fmt(each) + ' บาท/ตัว · เรียงจากใกล้งบที่สุด · ราคาที่ ' + n + ' ตัว (รอแอดมินยืนยัน)' : 'ยังไม่มีแบบในงบนี้ ราคาต่ำสุดของประเภทนี้คือ ' + fmt(low) + ' บาท/ตัว' + (n < 51 ? ' (สั่ง 51 ตัวขึ้นไปลด 10 บาท 101 ตัวขึ้นไปลด 20 บาท)' : '');
+  $('bg-list').replaceChildren(...fit.slice(0, 30).map(o => { const im = el('img', { alt:'' }); im.src = o.s.thumbImg && o.s.thumbImg.src || thumb(o.s.kit, 96).toDataURL();
+    const b = el('button', { type:'button', className:'bgi' }, im, el('span', {}, el('b', {}, o.s.kit.team), el('small', {}, secOf(o.kd).name + (o.d.set === 'on' ? ' · ชุดเสื้อ+กางเกง' : '')), el('em', {}, fmt(o.p) + ' บาท/' + (o.d.set === 'on' ? 'ชุด' : 'ตัว') + ' · รวม ' + fmt(o.p*n))));
+    b.addEventListener('click', () => { closePrice(); o.s.kit.d.set = o.d.set; o.s.kit.qty = n; if (picked >= 0) pick(-1); setTimeout(() => pick(o.i, 'preview'), 60); }); return b; })); }
+['bg-each','bg-qty'].forEach(id => $(id).addEventListener('input', drawBudget)); $('bg-set').addEventListener('change', drawBudget);
+const cxKindBtns = {}; [['football','ฟุตบอล'],['polo','โปโล'],['tee','เสื้อยืด'],['baseball','เบสบอล'],['jacket','แจ็กเก็ต'],['shorts','กางเกง']].forEach(([k, n]) => { const b = el('button', { type:'button' }, n); b.addEventListener('click', () => { cxKind = k; drawCalc(); }); cxKindBtns[k] = b; $('cx-kinds').append(b); });
+COLLARS.forEach(C => $('cx-collar').append(el('option', { value:C.id }, C.name + (C.add ? ' (+' + C.add + ')' : ''))));
+FABRICS.forEach(F => $('cx-fabric').append(el('option', { value:F.id }, F.name + (F.add ? ' (+' + F.add + ')' : '')))); $('cx-fabric').value = 'micro';
+function cxSpec(){ const k = cxKind, d = { kind:k, collar:$('cx-collar').value, fabric:$('cx-fabric').value, sleeveLen:$('cx-long').checked && !/baseball|jacket|shorts/.test(k) ? 'long' : 'short', hood:$('cx-hood').checked ? 'on' : 'off', set:$('cx-set').checked && SET_KINDS[k] ? 'on' : 'off' };
+  if (k === 'polo' && !COLLAR[d.collar].polo) d.collar = 'polo'; return d; }
+function drawCalc(){ Object.keys(cxKindBtns).forEach(k => cxKindBtns[k].setAttribute('aria-pressed', String(k === cxKind)));
+  $('cxf-collar').hidden = /baseball|jacket|shorts/.test(cxKind); $('cxf-long').hidden = /baseball|jacket|shorts/.test(cxKind); $('cxf-hood').hidden = cxKind !== 'jacket'; $('cxf-set').hidden = !SET_KINDS[cxKind];
+  const d = cxSpec(), n = numIn('cx-qty', 1, 20), x4 = Math.min(n, numIn('cx-x4', 0, 0)), x2 = Math.min(n - x4, numIn('cx-x2', 0, 0)), nm = n - x2 - x4, u = priceOfD(d, 'M', n), u2 = priceOfD(d, '2XL', n), u4 = priceOfD(d, '4XL', n), tot = nm*u + x2*u2 + x4*u4, unit = d.set === 'on' ? 'ชุด' : 'ตัว';
+  const row = (a, b) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>';
+  $('cx-out').innerHTML = '<table>' + row('ไซส์ปกติ ' + nm + ' ' + unit + ' × ' + fmt(u), fmt(nm*u) + ' บาท') + (x2 ? row('ไซส์ 2-3XL ' + x2 + ' ' + unit + ' × ' + fmt(u2), fmt(x2*u2) + ' บาท') : '') + (x4 ? row('ไซส์ 4-5XL ' + x4 + ' ' + unit + ' × ' + fmt(u4), fmt(x4*u4) + ' บาท') : '')
+    + (PRICE.tier(n) ? row('ส่วนลดสั่ง ' + n + ' ' + unit, '−' + PRICE.tier(n) + ' บาท/' + unit + ' (คิดแล้ว)') : row('สั่ง 51 ขึ้นไปลด 10 บาท · 101 ขึ้นไปลด 20 บาท', '')) + '<tr class="tot"><td>รวมประมาณ</td><td>' + fmt(tot) + ' บาท</td></tr></table><p class="note" style="margin:8px 0 0">เฉลี่ย ' + fmt(Math.round(tot/n)) + ' บาท/' + unit + ' · ราคาประมาณ รอแอดมินยืนยัน ไม่รวมค่าส่ง</p>'; }
+['cx-collar','cx-fabric','cx-long','cx-hood','cx-set'].forEach(id => $(id).addEventListener('change', drawCalc)); ['cx-qty','cx-x2','cx-x4'].forEach(id => $(id).addEventListener('input', drawCalc));
+$('cx-go').addEventListener('click', () => { const d = cxSpec(), n = numIn('cx-qty', 1, 20), i = shirts.findIndex(s => (s.kit.d.kind || 'football') === cxKind && !s.kit.d.tex); if (i < 0) return; closePrice(); if (picked >= 0) pick(-1);
+  setTimeout(() => { pick(i, 'design'); const k = cur(); if (!/baseball|jacket|shorts/.test(cxKind)){ k.d.collar = d.collar; k.d.sleeveLen = d.sleeveLen; } k.d.fabric = d.fabric; if (cxKind === 'jacket') k.d.hood = d.hood; k.d.set = d.set; k.qty = n; changed(); setQty(n); syncPair(); }, 60); });
+function openPrice(tab){ $('pricebox').classList.add('open'); prTab(tab); }
+function prTab(t){ $('prt-budget').setAttribute('aria-selected', String(t === 'budget')); $('prt-calc').setAttribute('aria-selected', String(t === 'calc')); $('pr-budget').hidden = t !== 'budget'; $('pr-calc').hidden = t !== 'calc'; if (t === 'budget') drawBudget(); else drawCalc(); }
+function closePrice(){ $('pricebox').classList.remove('open'); }
+$('open-budget').addEventListener('click', () => openPrice('budget')); $('open-calc').addEventListener('click', () => openPrice('calc'));
+$('prt-budget').addEventListener('click', () => prTab('budget')); $('prt-calc').addEventListener('click', () => prTab('calc'));
+$('close-pr').addEventListener('click', closePrice); $('pricebox').addEventListener('click', e => { if (e.target === $('pricebox')) closePrice(); });
+// design the shorts of the kit in the same panel; the shirt's quantity, roster and price stay in charge of the order
+function editShorts(on){ if (picked < 0) return; const k = shirtKit();
+  if (on){ if (!setOn(k.d)){ k.d.set = 'on'; } if (!k.sh){ k.sh = makeSh(k); k.shLinked = true; } }
+  editSh = on; document.body.classList.toggle('editsh', on); slot = 'c1'; setMode('design'); showTab('design'); syncPair(); syncDesign(); track();
+  if (flipped) flip(); spinTarget = 0; if (on){ zoomT = .3; panYT = -1.35; } else { zoomT = 0; panYT = 0; } }
+$('btn-edsh').addEventListener('click', () => editShorts(true)); $('sh-back').addEventListener('click', () => editShorts(false));
+$('btn-shlink').addEventListener('click', () => { const k = shirtKit(); k.shLinked = true; repaint(); syncDesign(); track(); });
+$('pc-set').addEventListener('click', () => { const d = shirtKit().d; d.set = setOn(d) ? 'off' : 'on'; syncPair(); fillCard(); syncDesign(); track(); });
 // back to the start: everything closed, camera at the first rail
 $('go-home').addEventListener('click', () => { $('outbox').classList.remove('open'); if ($('sheet').classList.contains('open')) closeSize(); if (picked >= 0) pick(-1); hover = -1; setRail(KIND_LIST[0][0]); });
 $('btn-send').addEventListener('click', () => openOut('send'));
@@ -1969,7 +2186,7 @@ $('btn-send').addEventListener('click', () => openOut('send'));
 const CATS = [['all','ทั้งหมด'],['new','ฟุตบอล (กราฟิก)'],['football','ฟุตบอล (ภาพจริง)'],['polo','โปโล'],['base','เบสบอล'],['jacket','แจ็กเก็ต'],['tee','เสื้อยืด'],['uni','เสื้อคณะ'],['company','เสื้อบริษัท'],['pants','กางเกง']];
 let showCat = 'all', showList = [], viewAt = 0;
 GALLERY.forEach((g, i) => { g.code = 'N' + String(i + 1).padStart(3, '0'); g.name = g.label || (g.cat === 'football' ? 'เสื้อฟุตบอล' : g.cat === 'company' ? 'เสื้อบริษัท' : 'เสื้อคณะ มหาวิทยาลัย'); });
-const presetKit = g => Object.assign({}, KITS[0], { d:Object.assign({}, KITS[0].d, { tex:null }, g.d, { collar:g.collar && COLLAR[g.collar] ? g.collar : 'round', chest:'', crest:null, outline:null, shoulder:false, sleeve:'' }), logo:null, roster:[{ name:'', num:'10' }], row:0 });
+const presetKit = g => Object.assign({}, KIT0, { d:Object.assign({}, KIT0.d, { tex:null }, g.d, { collar:g.collar && COLLAR[g.collar] ? g.collar : 'round', chest:'', crest:null, outline:null, shoulder:false, sleeve:'' }), logo:null, roster:[{ name:'', num:'10' }], row:0 });
 function drawShow(){
   [...$('show-filters').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === showCat)));
   showList = GALLERY.filter(g => showCat === 'all' || g.cat === showCat); const grid = $('show-grid'); grid.innerHTML = ''; grid.scrollTop = 0;
@@ -1997,7 +2214,7 @@ function showRef(){ const k = picked >= 0 ? cur() : null; $('specs').innerHTML =
 addEventListener('keydown', e => { if ($('view').classList.contains('open')){ if (e.key === 'Escape'){ closeView(); e.stopImmediatePropagation(); } else if (e.key === 'ArrowRight') openView(viewAt + 1); else if (e.key === 'ArrowLeft') openView(viewAt - 1); }
   else if ($('show').classList.contains('open') && e.key === 'Escape'){ closeShow(); e.stopImmediatePropagation(); } }, true);
 
-const caseKit = d => Object.assign({}, KITS[0], { team:'', d:Object.assign({}, KITS[0].d, d), logo:null, art:null, roster:[{ name:'', num:'10' }], row:0 });
+const caseKit = d => Object.assign({}, KIT0, { team:'', d:Object.assign({}, KIT0.d, d), logo:null, art:null, roster:[{ name:'', num:'10' }], row:0 });
 const caseGal = GALLERY.filter(g => g.d && g.d.tex);
 const CASE_KITS = [caseGal[0] && presetKit(caseGal[0]),
   caseKit({ kind:'baseball', tpl:'pin', c1:'#f6f1e2', c2:'#0a1f5c', c3:'#c8102e', trim:'#0a1f5c', ink:'#0a1f5c', outline:'#c8102e', collar:'v', chest:'Hawks', frontNum:'off', slv:'c2', font:'lobster' }),
@@ -2009,9 +2226,9 @@ onTex = name => { caseShirts.forEach(s => { if (s.kit.d.tex === name){ drawAtlas
 
 /* ---------- pointer ---------- */
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
-function sheetAt(e){ if (picked < 0) return null; ptr.set(e.clientX/W*2-1, -(e.clientY/Hh*2-1)); ray.setFromCamera(ptr, camera); const h = ray.intersectObject(shirts[picked].outer, false); if (!h.length || !h[0].uv) return null; const u = h[0].uv.x, back = u >= .5; return { side:back ? 'back' : 'front', x:(u - (back ? .5 : 0))*2048, y:(1 - h[0].uv.y)*1024 }; }
+function sheetAt(e){ if (picked < 0) return null; ptr.set(e.clientX/W*2-1, -(e.clientY/Hh*2-1)); ray.setFromCamera(ptr, camera); const h = ray.intersectObject(editSh && PAIR.grp.visible ? PAIR.outer : shirts[picked].outer, false); if (!h.length || !h[0].uv) return null; const u = h[0].uv.x, back = u >= .5; return { side:back ? 'back' : 'front', x:(u - (back ? .5 : 0))*2048, y:(1 - h[0].uv.y)*1024 }; }
 function artHit(e){ const k = picked >= 0 ? cur() : null; if (!k || !k.art || (k.d.art || 'place') !== 'place' || !k.d.artPos) return null; const p = sheetAt(e), a = k.d.artPos; if (!p || p.side !== a.side) return null; const h = a.w*k.art.height/k.art.width; return Math.abs(p.x - a.x) <= a.w/2 + 12 && Math.abs(p.y - a.y) <= h/2 + 12 ? { dx:a.x - p.x, dy:a.y - p.y } : null; }
-function hitAt(e){ ptr.set(e.clientX/W*2-1, -(e.clientY/Hh*2-1)); ray.setFromCamera(ptr, camera); const h = ray.intersectObjects(hitMeshes.filter((m, i) => shirts[i].grp.visible), false); return h.length ? h[0].object.userData.i : (picked < 0 && ray.intersectObject(cabHit, false).length ? -2 : -1); }
+function hitAt(e){ ptr.set(e.clientX/W*2-1, -(e.clientY/Hh*2-1)); ray.setFromCamera(ptr, camera); const h = ray.intersectObjects(hitMeshes.filter((m, i) => shirts[i].grp.visible), false); if (!h.length && picked >= 0 && PAIR.grp.visible && ray.intersectObject(PAIR.outer, false).length) return -3; return h.length ? h[0].object.userData.i : (picked < 0 && ray.intersectObject(cabHit, false).length ? -2 : -1); }
 const touches = new Map(); let pinch = 0;
 const setZoom = v => { zoomT = Math.max(0, Math.min(1, v)); if (zoomT < .05) panYT = 0; };
 canvas.addEventListener('pointerdown', e => { touchMode = e.pointerType !== 'mouse'; touches.set(e.pointerId, [e.clientX, e.clientY]); if (touches.size === 2){ const [a, b] = [...touches.values()]; pinch = Math.hypot(a[0]-b[0], a[1]-b[1]); down = null; return; }
@@ -2021,15 +2238,15 @@ canvas.addEventListener('pointermove', e => {
   if (touches.size === 2 && picked >= 0){ const [a, b] = [...touches.values()], dd = Math.hypot(a[0]-b[0], a[1]-b[1]); if (pinch) setZoom(zoomT + (dd - pinch)/260); pinch = dd; return; }
   if (down){ const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.abs(dx) > 6 || Math.abs(dy) > 6) down.moved = true;
     if (down.moved && down.art){ const p = sheetAt(e); if (p){ const a = cur().d.artPos; a.side = p.side; a.x = Math.max(120, Math.min(904, p.x + down.art.dx)); a.y = Math.max(150, Math.min(880, p.y + down.art.dy)); if (!down.raf){ down.raf = true; requestAnimationFrame(() => { if (down) down.raf = false; repaint(); }); } } }
-    else if (down.moved){ if (picked >= 0){ spinTarget = down.spin + dx*.0085; if (zoomT > .1) panYT = Math.max(-.55, Math.min(.55, down.pan + dy/Hh*1.2)); } else camXT = clampCam(down.cam - dx*(dist*.62/Hh)); }
+    else if (down.moved){ if (picked >= 0){ spinTarget = down.spin + dx*.0085; if (zoomT > .1) panYT = Math.max(PAIR.grp.visible ? -1.7 : -.55, Math.min(.55, down.pan + dy/Hh*1.2)); } else camXT = clampCam(down.cam - dx*(dist*.62/Hh)); }
   } else if (e.pointerType === 'mouse'){ touchMode = false; const h = hitAt(e); hoverCab = h === -2; hover = (picked >= 0 && h !== picked) ? -1 : h; canvas.style.cursor = h >= 0 ? (picked === h ? 'grab' : 'pointer') : h === -2 ? 'pointer' : ''; }
 });
 const endPtr = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = 0;
-  if (down && !down.moved){ if (down.hit >= 0) pick(down.hit); else if (down.hit === -2) openShow(); else if (picked >= 0) pick(-1); }
+  if (down && !down.moved){ if (down.hit >= 0) pick(down.hit); else if (down.hit === -2) openShow(); else if (down.hit === -3){ if (!editSh) editShorts(true); } else if (picked >= 0) pick(-1); }
   else if (down && picked >= 0){ flipped = Math.abs(Math.round(spinTarget/Math.PI)) % 2 === 1; $('flip-t').textContent = $('pc-flip').textContent = flipped ? 'ดูด้านหน้า' : 'ดูด้านหลัง'; }
   down = null; };
 canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
-canvas.addEventListener('wheel', e => { if (picked < 0) return; e.preventDefault(); setZoom(zoomT - e.deltaY*.0014); }, { passive:false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (picked < 0){ const dv = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; camXT = clampCam(camXT + dv*(e.deltaMode === 1 ? .12 : .006)); return; } setZoom(zoomT - e.deltaY*.0014); }, { passive:false });
 $('z-in').addEventListener('click', () => setZoom(zoomT + .25)); $('z-out').addEventListener('click', () => setZoom(zoomT - .25));
 $('z-fab').addEventListener('click', zoomFab); $('z-collar').addEventListener('click', zoomCollar);
 canvas.addEventListener('pointerleave', () => { hover = -1; });
@@ -2042,7 +2259,7 @@ function frame(){
   if (picked >= 0) camXT = shirts[picked].home.x; else if (!down) camXT = clampCam(camXT);
   camX = damp(camX, camXT, reduce ? 30 : 4.2, dt);
   focusT = damp(focusT, picked >= 0 ? 1 : 0, Kd, dt);
-  const vis = Math.tan(camera.fov*Math.PI/360), pv = document.body.classList.contains('preview'), zoomFar = narrow ? Math.max(SH/((pv ? .78 : .8)*vis), 1.12/(vis*aspect)) : 4.5;
+  const vis = Math.tan(camera.fov*Math.PI/360), pv = document.body.classList.contains('preview'), pH = picked >= 0 ? pairH() : 0, kS = (SH + pH)/SH, zoomFar = narrow ? Math.max(kS*SH/((pv ? .78 : pH ? .68 : .8)*vis), 1.12/(vis*aspect)) : 4.5*(1 + (kS - 1)*.85);
   // a phone stands close to the rail, so the camera steps back when one garment is taken down to be looked at
   const camY = 2.5 - .5*focusT, camZ = dist + Math.max(0, zoomFar + 2.9 - dist)*focusT; camera.position.set(camX, camY, camZ); camera.lookAt(camX, camY - .08*focusT, 0);
   key.position.set(camX - 3.5, 9.5, 8); key.target.position.set(camX, 1.6, 0);
@@ -2053,12 +2270,13 @@ function frame(){
     if (k !== navKey){ navKey = k; Object.keys(railBtns).forEach(q => railBtns[q].setAttribute('aria-pressed', String(q === k))); if (railBtns[k].scrollIntoView && picked < 0) railBtns[k].scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' }); if (k !== 'show' && picked < 0) setRail(k, false); } }
   zoom = damp(zoom, zoomT, 8, dt); panY = damp(panY, panYT, 8, dt); const ez = zoom*zoom*(3 - 2*zoom); GUST.value = reduce ? 0 : 1 - ez*.85;
   const zoomD = zoomFar + ((narrow ? 1.0 : .82) - zoomFar)*ez;
-  const sx = narrow ? 0 : -vis*zoomD*aspect*.17, sy = (narrow ? camY + vis*zoomD*(pv ? .36 : .44) : camY - .03) - panY*SH*ez;
+  const sx = narrow ? 0 : -vis*zoomD*aspect*.17, sy = (narrow ? camY + vis*zoomD*(pv ? .36 : pH ? .45 : .44) : camY - .03) - panY*SH*ez + pH/2*(1 - ez);
   spin = damp(spin, spinTarget, reduce ? 30 : 7, dt);
   const fsec = focus >= 0 ? shirts[focus].sec : null;
   shirts.forEach((s, i) => {
     if (i === picked){
       tmp.set(camX + sx, sy + DROP, camZ - zoomD); s.grp.position.lerp(tmp, 1 - Math.exp(-Kd*dt));
+      if (PAIR.grp.visible){ PAIR.grp.position.set(s.grp.position.x, s.grp.position.y - SH - PAIR_GAP, s.grp.position.z); PAIR.grp.rotation.set(0, 0, 0); }
       s.rot = damp(s.rot, spin - .2*(1 - ez) + ((reduce || down) ? 0 : Math.sin(t*.7)*.16*(1 - ez)), 9, dt); s.hr = damp(s.hr, s.rot, 9, dt); s.grp.rotation.set(0, 0, 0);
     } else {
       const isF = i === focus, sway = reduce ? 0 : 1;
@@ -2068,10 +2286,11 @@ function frame(){
     }
     s.sw.rotation.y = s.rot; s.hook.rotation.y = s.hr;
   });
+  if (PAIR.grp.visible && picked >= 0) PAIR.sw.rotation.y = shirts[picked].rot;
   // name and starting price under the garment that is facing the camera
   { const tag = $('tag'); if (focus >= 0 && picked < 0){ const s = shirts[focus]; tmp.set(s.grp.position.x, RAIL_Y - HANG - (s.outer.geometry.userData.h || SH) - .13, s.grp.position.z).project(camera);
       tag.style.transform = 'translate(' + ((tmp.x + 1)/2*W).toFixed(1) + 'px,' + ((1 - tmp.y)/2*Hh).toFixed(1) + 'px) translate(-50%,0)';
-      if (tagFor !== focus){ tagFor = focus; $('tag-name').textContent = s.kit.team; $('tag-price').textContent = 'เริ่มต้น ' + unitPriceN(s.kit, 'M', 1) + ' บาท · กดเพื่อดู'; } tag.classList.add('on'); }
+      if (tagFor !== focus){ tagFor = focus; $('tag-name').textContent = s.kit.team; $('tag-price').textContent = (setOn(s.kit.d) ? 'ชุดละ ' : 'เริ่มต้น ') + unitPriceN(s.kit, 'M', 1) + ' บาท · กดเพื่อดู'; } tag.classList.add('on'); }
     else if (tagFor !== -1){ tagFor = -1; tag.classList.remove('on'); } }
   rim.intensity = focusT*.5; face.intensity = focusT*.16; cab.userData.glow.intensity = damp(cab.userData.glow.intensity, hoverCab && picked < 0 ? 2.2 : .9, 8, dt);
   if (picked >= 0){ const p = shirts[picked].grp.position; rim.position.set(p.x - 1.6, p.y - .6, p.z - 1.3); face.position.set(p.x + 1.5, p.y + 1, p.z + 4); face.target.position.set(p.x, p.y - DROP, p.z); }
