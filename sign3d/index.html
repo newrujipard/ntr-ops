@@ -82,7 +82,7 @@ body.embed main{height:100%}
   header .sub{font-size:12px}
   header .logo{font-size:16px}
 }
-.facades{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 2px}
+.facades{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 2px}
 .facades button{border:2px solid var(--line);border-radius:8px;padding:0;background:#fff;cursor:pointer;overflow:hidden;font:inherit;font-size:11px;color:var(--ink)}
 .facades button img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
 .facades button span{display:block;padding:3px 0 4px;text-align:center;white-space:nowrap}
@@ -810,7 +810,12 @@ const SAMPLES=[
   {id:'shop',name:'ร้านค้า',wM:3,src:'sample-facade.jpg',mPerW:8.0,signY:3.95,topY:4.82,visH:5.0},
   {id:'shophouse',name:'ตึกแถว',wM:3,src:'facade-shophouse.jpg',mPerW:9.0,signY:3.5,topY:5.863,visH:5.625},
   {id:'cafe',name:'คาเฟ่',wM:3.5,src:'facade-cafe.jpg',mPerW:8.0,signY:3.6,topY:4.95,visH:5.0},
-  {id:'building',name:'อาคาร',wM:7,src:'facade-building.jpg',mPerW:15.0,signY:5.1,topY:9.288,visH:9.375}];
+  {id:'restaurant',name:'ร้านอาหาร/บาร์',wM:3,src:'facade-restaurant.jpg',mPerW:8.0,signY:3.95,topY:5.25,visH:5.0},
+  {id:'mall',name:'ร้านในห้าง',wM:3.5,src:'facade-mall.jpg',mPerW:9.0,signY:3.55,topY:5.263,visH:5.625},
+  {id:'clinic',name:'เคาน์เตอร์',wM:1.8,src:'facade-clinic.jpg',mPerW:6.5,signY:2.05,topY:3.681,visH:4.062},
+  {id:'building',name:'อาคาร',wM:7,src:'facade-building.jpg',mPerW:15.0,signY:5.1,topY:9.288,visH:9.375},
+  {id:'pylon',name:'ป้ายเสา',wM:2,src:'facade-pylon.jpg',mPerW:9.0,signY:5.4,topY:6.762,visH:5.625},
+  {id:'monument',name:'กำแพงหน้า',wM:3,src:'facade-monument.jpg',mPerW:6.5,signY:1.1,topY:3.631,visH:4.062}];
 let SAMPLE=SAMPLES[0];
 function useSample(s){
   if(s)SAMPLE=s;
