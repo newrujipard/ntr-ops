@@ -133,7 +133,7 @@ body.embed main{height:100%}
       <summary><span class="n">2</span>รูปหน้างาน</summary>
       <div class="row">
         <button class="btn pri" id="upPhoto">📁 อัปโหลดรูปหน้างาน</button>
-        <button class="btn" id="useWall">ใช้ผนังตัวอย่าง</button>
+        <button class="btn" id="useWall">ใช้หน้าร้านตัวอย่าง</button>
       </div>
       <input type="file" id="fPhoto" accept="image/*" hidden>
       <div class="note">ถ่ายรูปหน้าร้านให้เห็นตำแหน่งติดป้าย ถ่ายตรงๆ จะวางได้แม่นที่สุด</div>
@@ -366,7 +366,7 @@ const S={
  fixed:false, heightM:0.7, boxLit:false, eyelet:false, art:null,
  logoImg:null, logoRaw:null, logoSize:120, logoPos:'left',
  night:false, frame:true, photo:false,
- widthM:2.0, mPerUnit:null,
+ widthM:3.0, mPerUnit:null,
  free:false, q:null, aspect:5, target:'face'
 };
 const P={cx:.5,cy:.19,w:.5,rot:0,ty:0,tx:0};
@@ -799,7 +799,15 @@ $('#fPhoto').onchange=e=>{const f=e.target.files[0];if(f)loadImageFile(f,2400,ne
 stage.addEventListener('dragover',e=>e.preventDefault());
 stage.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))loadImageFile(f,2400,newPhoto)});
 let WALL=null;
-$('#useWall').onclick=()=>{mark();S.photo=false;S.mPerUnit=null;setBg(WALL)};
+// sample shopfront rendered in Blender: 8.00 m of wall across the image, sign band centred 3.95 m up (frame top 4.82 m)
+const SAMPLE={src:'sample-facade.jpg',mPerW:8.0,signY:3.95,topY:4.82,visH:5.0};
+function useSample(){
+  S.photo=false;S.free=false;S.q=null;S.mPerUnit=SAMPLE.mPerW;
+  Object.assign(P,{cx:.5,cy:(SAMPLE.topY-SAMPLE.signY)/SAMPLE.visH*0.625,w:S.widthM/SAMPLE.mPerW,rot:0,ty:0,tx:0});
+  bg.onerror=()=>{bg.onerror=null;S.mPerUnit=null;WALL=defaultWall();setBg(WALL)};
+  setBg(SAMPLE.src);
+}
+$('#useWall').onclick=()=>{mark();useSample();syncUI();scheduleRender()};
 function defaultWall(){
   const c=document.createElement('canvas');c.width=1600;c.height=1000;const x=c.getContext('2d');
   let g=x.createLinearGradient(0,0,0,600);g.addColorStop(0,'#d6d1c8');g.addColorStop(1,'#c3bdb3');x.fillStyle=g;x.fillRect(0,0,1600,600);
@@ -1063,7 +1071,7 @@ $('#bReal').onclick=openReal;$('#bReal2').onclick=openReal;
 /* ---------- init ---------- */
 syncUI();
 (async()=>{
-  WALL=defaultWall();setBg(WALL);
+  useSample();
   try{await document.fonts.ready}catch(e){}
   await fontsReady();
   render();fit();
