@@ -87,6 +87,20 @@ body.embed main{height:100%}
 .facades button img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
 .facades button span{display:block;padding:3px 0 4px;text-align:center;white-space:nowrap}
 .facades button.on{border-color:var(--red);color:var(--red);font-weight:600}
+aside > details > summary{padding:12px 4px;font-size:16px}
+aside > details > summary::after{content:"";margin-left:6px;flex:none;width:8px;height:8px;border-right:2px solid #9aa0a6;border-bottom:2px solid #9aa0a6;transform:rotate(45deg);transition:transform .2s;position:relative;top:-2px}
+aside > details[open] > summary::after{transform:rotate(-135deg);top:2px;border-color:var(--red)}
+aside > details[open] > summary{color:var(--red)}
+aside > details[open] > summary::after{margin-left:auto}
+aside > details[open]{padding-bottom:14px}
+summary .sv{margin-left:auto;font-style:normal;font-weight:500;font-size:13px;color:var(--mut);max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+summary .sv i{width:14px;height:14px;border-radius:4px;border:1px solid #0002;flex:none;display:inline-block}
+aside > details[open] > summary .sv{display:none}
+details.more{border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-top:12px;background:#fafbfc}
+details.more > summary{font-size:14px;font-weight:600;color:var(--ink);padding:10px 0}
+details.more > summary::before{content:"+";display:inline-flex;width:18px;height:18px;border-radius:50%;background:#e9ebee;color:#555;align-items:center;justify-content:center;font-size:14px;margin-right:2px}
+details.more[open] > summary::before{content:"−";background:var(--red);color:#fff}
+details.more[open]{padding-bottom:12px}
 </style>
 </head>
 <body>
@@ -129,13 +143,13 @@ body.embed main{height:100%}
   </section>
 
   <aside>
-    <details open>
-      <summary><span class="n">1</span>ประเภทป้าย</summary>
+    <details>
+      <summary><span class="n">1</span>ประเภทป้าย<em class="sv" id="sv1"></em></summary>
       <div class="types" id="types"></div>
     </details>
 
-    <details open>
-      <summary><span class="n">2</span>รูปหน้างาน</summary>
+    <details>
+      <summary><span class="n">2</span>รูปหน้างาน<em class="sv" id="sv2"></em></summary>
       <div class="row">
         <button class="btn pri" id="upPhoto">📁 อัปโหลดรูปหน้างาน</button>
       </div>
@@ -145,8 +159,8 @@ body.embed main{height:100%}
       <div class="note">ถ่ายรูปหน้าร้านให้เห็นตำแหน่งติดป้าย ถ่ายตรงๆ จะวางได้แม่นที่สุด</div>
     </details>
 
-    <details open>
-      <summary><span class="n">3</span>ข้อความ & ฟอนต์</summary>
+    <details>
+      <summary><span class="n">3</span>ข้อความ & ฟอนต์<em class="sv" id="sv3"></em></summary>
       <div data-for="flat">
         <div class="row">
           <button class="btn pri" id="upArt">🖼️ ใช้ไฟล์แบบที่มีอยู่</button>
@@ -162,17 +176,19 @@ body.embed main{height:100%}
         <div><label class="f">ฟอนต์</label><select id="font"></select></div>
         <div style="flex:.6"><label class="f">ความหนาเส้น</label><select id="weight"></select></div>
       </div>
-      <label class="f">ขนาดบรรทัดรอง <b id="v_line2"></b></label>
+      <details class="more"><summary>ปรับขนาดบรรทัดรอง / ระยะห่าง</summary>
+<label class="f">ขนาดบรรทัดรอง <b id="v_line2"></b></label>
       <input type="range" min="25" max="120" data-k="line2" data-u="%">
       <label class="f">ระยะห่างตัวอักษร <b id="v_spacing"></b></label>
       <input type="range" min="-5" max="40" data-k="spacing" data-u="">
       <label class="f">ระยะห่างบรรทัด <b id="v_lineGap"></b></label>
       <input type="range" min="0" max="60" data-k="lineGap" data-u="">
+</details>
       </div>
     </details>
 
-    <details open>
-      <summary><span class="n">4</span>สี TOA</summary>
+    <details>
+      <summary><span class="n">4</span>สี TOA<em class="sv" id="sv4"></em></summary>
       <div class="seg" id="tgt">
         <button data-t="face">หน้าตัวอักษร</button>
         <button data-t="side">ขอบข้าง</button>
@@ -184,7 +200,8 @@ body.embed main{height:100%}
       <div class="sw" id="swMat"></div>
       <div class="small" style="margin-top:10px">สีมาตรฐาน TOA (144 เฉด · แถวละโทน อ่อน → เข้ม)</div>
       <div class="sw t12" id="swStd"></div>
-      <div class="small" style="margin-top:12px">ไม่เจอสีที่ชอบ? <a class="tl" style="display:inline" target="_blank" rel="noopener" href="https://www.toagroup.com/en/color-search">เปิดดูทั้ง 1,986 เฉดในเว็บ TOA ↗</a> แล้วนำรหัสกับ HEX มาใส่ด้านล่าง</div>
+      <details class="more"><summary>ใส่รหัสสี TOA เอง / สีที่บันทึกไว้</summary>
+<div class="small" style="margin-top:12px">ไม่เจอสีที่ชอบ? <a class="tl" style="display:inline" target="_blank" rel="noopener" href="https://www.toagroup.com/en/color-search">เปิดดูทั้ง 1,986 เฉดในเว็บ TOA ↗</a> แล้วนำรหัสกับ HEX มาใส่ด้านล่าง</div>
       <div class="small" style="margin-top:10px">สีที่บันทึกไว้</div>
       <div class="sw" id="swMine"></div>
       <div class="row" style="margin-top:8px;flex-wrap:wrap">
@@ -197,11 +214,12 @@ body.embed main{height:100%}
         <button class="btn" id="cUse">ใช้สีนี้</button>
         <button class="btn pri" id="cAdd">+ บันทึกไว้ใช้ต่อ</button>
       </div>
+</details>
       <div class="note">สีบนจอเป็นสีโดยประมาณ ก่อนผลิตจริงเทียบกับแคตตาล็อกสี TOA ทุกครั้ง · กดค้าง/คลิกขวาที่สีที่บันทึกไว้เพื่อลบ</div>
     </details>
 
-    <details open data-for="light">
-      <summary><span class="n">5</span>ไฟ LED</summary>
+    <details data-for="light">
+      <summary><span class="n">5</span>ไฟ LED<em class="sv" id="sv5"></em></summary>
       <div class="seg" data-g="light" data-for="letters">
         <button data-v="none">ไม่มีไฟ</button>
         <button data-v="front">ไฟออกหน้า</button>
@@ -219,8 +237,8 @@ body.embed main{height:100%}
       <div class="note">กดปุ่ม 🌙 กลางคืน ใต้ภาพเพื่อดูตอนไฟติด</div>
     </details>
 
-    <details open>
-      <summary><span class="n">6</span>ความหนา & มุมมอง 3D</summary>
+    <details>
+      <summary><span class="n">6</span>ความหนา & มุมมอง 3D<em class="sv" id="sv6"></em></summary>
       <div data-for="letters">
         <label class="f">ความหนาตัวอักษร <b id="v_depthCm"></b></label>
         <input type="range" min="0" max="25" data-k="depthCm" data-u=" ซม.">
@@ -238,14 +256,16 @@ body.embed main{height:100%}
         <label class="f">มุมโค้ง <b id="v_plateR"></b></label>
         <input type="range" min="0" max="60" data-k="plateR" data-u="">
       </div>
-      <label class="f">มุมมองความหนา ซ้าย–ขวา <b id="v_yaw"></b></label>
+      <details class="more"><summary>ปรับมุมมองความหนา</summary>
+<label class="f">มุมมองความหนา ซ้าย–ขวา <b id="v_yaw"></b></label>
       <input type="range" min="-45" max="45" data-k="yaw" data-u="°">
       <label class="f">มุมมองความหนา บน–ล่าง <b id="v_pitch"></b></label>
       <input type="range" min="-40" max="40" data-k="pitch" data-u="°">
+</details>
     </details>
 
     <details data-for="letters">
-      <summary><span class="n">7</span>โลโก้</summary>
+      <summary><span class="n">7</span>โลโก้<em class="sv" id="sv7"></em></summary>
       <div class="row">
         <button class="btn pri" id="upLogo">📁 อัปโหลดโลโก้</button>
         <button class="btn" id="rmLogo">ลบโลโก้</button>
@@ -261,21 +281,24 @@ body.embed main{height:100%}
       <input type="range" min="40" max="250" data-k="logoSize" data-u="%">
     </details>
 
-    <details open>
-      <summary><span class="n">8</span>ขนาดจริง & การวางบนรูป</summary>
+    <details>
+      <summary><span class="n">8</span>ขนาดจริง & การวางบนรูป<em class="sv" id="sv8"></em></summary>
       <div class="row">
         <div><label class="f">กว้าง (เมตร)</label><input type="number" id="wM" min="0.1" max="50" step="0.05"></div>
         <div data-for="fixed"><label class="f">สูง (เมตร)</label><input type="number" id="hM" min="0.1" max="50" step="0.05"></div>
       </div>
       <div class="small" id="dimTxt" style="margin-top:6px"></div>
-      <button class="btn" id="bCal" style="width:100%;margin-top:10px">📏 ตั้งสเกลจากรูป (วัดของจริง 1 ระยะ)</button>
+      <details class="more"><summary>ตั้งสเกลจากรูปของคุณ</summary>
+<button class="btn" id="bCal" style="width:100%;margin-top:10px">📏 ตั้งสเกลจากรูป (วัดของจริง 1 ระยะ)</button>
       <div id="calStatus"></div>
       <div id="calBox" class="row">
         <input type="number" id="calM" step="0.01" placeholder="ระยะจริง (เมตร) เช่น 0.90">
         <button class="btn pri" id="calOk" style="flex:.5">ยืนยัน</button>
       </div>
       <div class="note">ตั้งสเกลแล้ว ป้ายจะขยายตามขนาดจริงเทียบกับหน้างาน เช่น วัดความกว้างประตู 0.90 ม.</div>
-      <div id="stdBox">
+</details>
+      <details class="more"><summary>เอียง / หมุน / ปรับ 4 มุม</summary>
+<div id="stdBox">
         <label class="f">เอียงตามผนัง ซ้าย–ขวา <b id="v_ty"></b></label>
         <input type="range" min="-65" max="65" data-p="ty" data-u="°">
         <label class="f">เอียงตามผนัง บน–ล่าง <b id="v_tx"></b></label>
@@ -288,9 +311,10 @@ body.embed main{height:100%}
         <button class="btn" id="bFree">ปรับ 4 มุมอิสระ</button>
       </div>
       <div class="note">ปกติป้ายจะคงรูปสี่เหลี่ยมไม่เบี้ยว ใช้แถบ “เอียงตามผนัง” เมื่อรูปถ่ายเฉียง ส่วน “ปรับ 4 มุมอิสระ” ใช้เฉพาะผนังที่มุมแปลกจริงๆ</div>
+</details>
     </details>
-    <details open>
-      <summary><span class="n">9</span>รับภาพเสมือนจริง (ฟรี)</summary>
+    <details>
+      <summary><span class="n">9</span>รับภาพเสมือนจริง (ฟรี)<em class="sv"></em></summary>
       <div class="finale">
         <div class="fz">✨</div>
         <div><b>ออกแบบเสร็จแล้ว?</b><br>ทีมงานเรนเดอร์ภาพป้ายเสมือนจริงบนรูปหน้าร้านของคุณ ทั้ง<b>กลางวันและกลางคืน</b> ส่งให้ทาง LINE พร้อมช่วยประเมินราคา</div>
@@ -969,6 +993,32 @@ function syncUI(){
   $('#bDay').classList.toggle('on',!S.night);$('#bNight').classList.toggle('on',S.night);nightOv.style.display=S.night?'block':'none';
   syncP();buildSw();hint();updUndo();
 }
+
+
+/* ---------- accordion sidebar ---------- */
+function svUpdate(){
+  const set=(i,t)=>{const e=document.getElementById('sv'+i);if(e)e.textContent=t};
+  const cn=c=>c?(c.code?c.code+' ':'')+(c.name||''):'';
+  set(1,TYPES[S.type].n);
+  set(2,S.photo?'รูปของคุณ':'ตัวอย่าง: '+(SAMPLE&&SAMPLE.name||''));
+  set(3,useArt()?'ใช้ไฟล์แบบ':((S.text||'').split('\n')[0].slice(0,14)+' · '+S.font));
+  const fe=document.getElementById('sv4');if(fe){const c=S.face;fe.innerHTML='<i style="background:'+(c&&c.hex||'#ccc')+'"></i>'+cn(c).replace(/[<>&]/g,'').slice(0,16)}
+  set(5,{none:'ไม่มีไฟ',front:'ไฟออกหน้า',back:'ไฟออกหลัง',both:'หน้า + หลัง'}[S.light]||'');
+  set(6,isFlat()?'':S.depthCm+' ซม.'+(S.plate==='1'?' · มีแผ่นรอง':''));
+  set(7,S.logoImg?'มีโลโก้':'ไม่มี');
+  const dt=document.getElementById('dimTxt');set(8,dt?(dt.textContent.split('·')[0].replace('ป้าย ≈','').replace(/\s*\(.*?\)/,'').trim()):'');
+}
+document.querySelectorAll('aside > details').forEach(d=>d.addEventListener('toggle',()=>{
+  if(!d.open)return;
+  document.querySelectorAll('aside > details[open]').forEach(o=>{if(o!==d)o.open=false});
+  setTimeout(()=>{
+    const L=document.getElementById('left'),sticky=L&&getComputedStyle(L).position==='sticky';
+    const top0=sticky?L.getBoundingClientRect().bottom:0,r=d.getBoundingClientRect();
+    if(sticky){if(r.top<top0||r.top>innerHeight*.75)window.scrollBy({top:r.top-top0-4,behavior:'smooth'})}
+    else if(r.top<0||r.top>innerHeight*.6)d.scrollIntoView({behavior:'smooth',block:'start'});
+  },60);
+}));
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{svUpdate()}catch(e){}return x}}
 
 /* ---------- export ---------- */
 function tri(ctx,img,s,d){
