@@ -1079,12 +1079,14 @@ await Promise.all(KITS.filter(k => k.d.tex).map(async k => { TEX[k.d.tex] = (awa
     gk('bib-orange', 'เอี๊ยมส้ม', 'เอี๊ยมซ้อม 1 สี', { kind:'bib', c1:'#f26a1b', c2:'#17171a', trim:'#c9540f', ink:'#17171a', chest:'TEAM B', frontNum:'on' }),
     gk('bib-rev-pink', 'เอี๊ยม 2 สี ชมพู/เหลือง', 'กลับด้านใส่ได้ 2 สี', { kind:'bib', rev:'on', face:'out', tpl:'solid', bgp:'zigzag', bgpAmt:36, c1:'#f696c4', c2:'#17171a', trim:'#de86b0', ink:'#17171a', chest:'N7 SPORTWEAR', other:{ tpl:'solid', bgp:'zigzag', bgpAmt:36, c1:'#fccc18', c2:'#17171a', c3:'#c8102e', trim:'#e0b414', ink:'#17171a', chest:'N7 SPORTWEAR', frontNum:'off' } }),
     gk('bib-rev-green', 'เอี๊ยม 2 สี เขียว/ขาว', 'กลับด้านใส่ได้ 2 สี', { kind:'bib', rev:'on', face:'out', c1:'#19a85a', c2:'#f4f3f0', trim:'#12864a', ink:'#ffffff', chest:'N7 FC', frontNum:'on', other:{ tpl:'hoops', c1:'#f4f3f0', c2:'#d9efe2', c3:'#19a85a', trim:'#d8d6d0', ink:'#19a85a', chest:'N7 FC', frontNum:'on' } }),
-    gk('bag-navy', 'กระเป๋าหูรูดกรมทอง', 'ผ้าร่ม พิมพ์ลายทั้งใบ', { kind:'bag', tpl:'sash', c1:'#101c46', c2:'#e8be60', c3:'#f0eadc', trim:'#101c46', ink:'#f0eadc', chest:'N7 FOOTBALL CLUB', crest:'rlogo', crestTint:true }),
-    gk('bag-red', 'กระเป๋าหูรูดแดง', 'ผ้าร่ม พิมพ์ลายทั้งใบ', { kind:'bag', tpl:'solid', bgp:'rings', bgpAmt:30, c1:'#a3161c', c2:'#f4f3f0', c3:'#e8be60', trim:'#a3161c', ink:'#ffffff', chest:'YOUR TEAM', crest:'rlogo', crestTint:true }),
-    gk('bag-black', 'กระเป๋าหูรูดดำ', 'ผ้าร่ม พิมพ์ลายทั้งใบ', { kind:'bag', tpl:'solid', c1:'#141417', c2:'#c6ff00', c3:'#c6ff00', trim:'#141417', ink:'#c6ff00', chest:'TEAM 2026', frontNum:'on' }),
-    gk('tote-black', 'Tote ดำขอบแดง', 'ทรงเสื้อ พิมพ์ลายทั้งใบ', { kind:'tote', c1:'#1a1d22', c2:'#f4f3f0', c3:'#f4f3f0', trim:'#d21c28', ink:'#f4f3f0', chest:'N7 SPORTWEAR', frontNum:'on' }),
-    gk('tote-hoops', 'Tote ริ้วน้ำเงิน', 'ทรงเสื้อ พิมพ์ลายทั้งใบ', { kind:'tote', tpl:'hoops', c1:'#1038d8', c2:'#141417', c3:'#f4f3f0', trim:'#1038d8', ink:'#f4f3f0', chest:'YOUR TEAM', frontNum:'on' }),
-    gk('tote-cream', 'Tote ครีม', 'ทรงเสื้อ พิมพ์ลายทั้งใบ', { kind:'tote', c1:'#ece4d2', c2:'#17171a', c3:'#17171a', trim:'#17171a', ink:'#17171a', chest:'N7 STUDIO', crest:'rlogo', crestTint:true }),
+    gk('bag-wine', 'หูรูด แดงเลือดหมูทอง', 'ผ้าร่ม · ครึ่งซีก ลายวงแหวน', { kind:'bag', tpl:'halves', bgp:'rings', bgpAmt:30, c1:'#8e1f2c', c2:'#6b1420', c3:'#e2c27e', trim:'#8e1f2c', ink:'#e2c27e', chest:'N7 SPORT', crest:'rlogo', crestTint:true }),
+    gk('bag-gold', 'หูรูด ดำทอง', 'ผ้าร่ม · เหลี่ยมเพชร', { kind:'bag', tpl:'shards', c1:'#111114', c2:'#26262c', c3:'#d9b35f', trim:'#111114', ink:'#d9b35f', chest:'CHAMPIONS', crest:'rlogo', crestTint:true }),
+    gk('bag-navy', 'หูรูด กรมฟ้า', 'ผ้าร่ม · ไล่เฉด รังผึ้ง', { kind:'bag', tpl:'fadeup', bgp:'hex', bgpAmt:26, c1:'#0d1838', c2:'#2f86e0', c3:'#ffffff', trim:'#0d1838', ink:'#ffffff', chest:'FC UNITED', crest:'rlogo', crestTint:true }),
+    gk('bag-neon', 'หูรูด ดำนีออน', 'ผ้าร่ม · เชฟรอนโทน', { kind:'bag', tpl:'chevtone', c1:'#141417', c2:'#ff2f92', c3:'#35c4f0', trim:'#141417', ink:'#ffffff', chest:'TEAM 2026', frontNum:'on' }),
+    gk('tote-neon', 'Tote ดำนีออน', 'ทรงเสื้อ · เชฟรอนโทน', { kind:'tote', tpl:'chevtone', c1:'#141417', c2:'#ff2f92', c3:'#35c4f0', trim:'#ff2f92', ink:'#ffffff', chest:'N7 SPORTWEAR', frontNum:'on' }),
+    gk('tote-milan', 'Tote ริ้วแดงดำ', 'ทรงเสื้อ · แถบตั้ง', { kind:'tote', tpl:'stripes', c1:'#c8102e', c2:'#111114', c3:'#ffffff', trim:'#111114', ink:'#ffffff', chest:'YOUR TEAM', crest:'rlogo', crestTint:true }),
+    gk('tote-cream', 'Tote ขาวทอง', 'ทรงเสื้อ · ริ้วเล็ก', { kind:'tote', tpl:'pin', c1:'#f3efe3', c2:'#d6c294', c3:'#b08a45', trim:'#b08a45', ink:'#b08a45', chest:'N7 STUDIO', crest:'rlogo', crestTint:true }),
+    gk('tote-wine', 'Tote แดงเลือดหมู', 'ทรงเสื้อ · โค้งข้าง', { kind:'tote', tpl:'curve', c1:'#7d1622', c2:'#e2c27e', c3:'#e2c27e', trim:'#e2c27e', ink:'#e2c27e', chest:'N7 FC', frontNum:'on' }),
     ...SOCK_COLS.map(([c, n], i) => gk('sock-' + i, 'ถุงเท้ากันลื่น ' + n, 'ถุงเท้ายาว มีปุ่มกันลื่นใต้เท้า', { kind:'sock', sockType:'grip', c1:c, trim:c, brand:'none' })),
     ...SOCK_COLS.map(([c, n], i) => gk('sockp-' + i, 'ถุงเท้ายาว ' + n, 'ถุงเท้ายาว ไม่มีกันลื่น', { kind:'sock', sockType:'plain', c1:c, trim:c, brand:'none' })),
     ...SOCK_CUT_COLS.map(([c, n], i) => gk('sockc-' + i, 'ถุงเท้าตัดข้อ ' + n, 'ใส่คู่กับถุงเท้าสั้น ไม่มีส่วนเท้า', { kind:'sock', sockType:'cut', c1:c, trim:c, brand:'none', cutMark:i % 2 ? 'logo' : 'word' }))); }
@@ -1444,9 +1446,15 @@ const GEAR_BRAND = { bib:['back', 168], bag:['back', 952], tote:['back', 950], s
 const GEAR_SPOT = { bib:{ f:{ mark:[512,236,104], logo:[512,400,210], chest:[512,560,78,640], num:[512,760,200] }, b:{ mark:[512,170,92], name:[512,320,60,560], num:[512,590,300] } },
   bag:{ f:{ logo:[512,400,330], chest:[512,650,66,700], num:[512,820,150], mark:[512,950,110] }, b:{ name:[512,330,64,640], num:[512,610,330], mark:[512,950,110] } },
   tote:{ f:{ logo:[512,440,180], chest:[512,610,92,640], num:[512,790,170], mark:[512,940,76] }, b:{ mark:[512,330,80], name:[512,430,66,560], num:[512,690,320] } } };
+// shirt patterns are drawn for a shirt front (body x 206..818, neck to hem y 60..920); stretch that box over each piece of gear so stripes, side panels and curves reach its edges
+const GEAR_FIT = { bag:[60, 920, 0, 1024], bib:[80, 920, 0, 1010], tote:[90, 910, 196*1024/1200, 1172*1024/1200] };
+function gearFit(c, kd){ const f = GEAR_FIT[kd]; if (!f) return; const P = gearPx(kd), body = kd === 'tote' ? [160*TOTE_K, 1040*TOTE_K] : [P.x0, P.x0 + P.w], kx = (body[1] - body[0])/612, ky = (f[3] - f[2])/(f[1] - f[0]);
+  c.translate(body[0] - 206*kx, f[2] - f[0]*ky); c.scale(kx, ky); }
+// a bag or a bib has no sleeves: 'sleeves in another colour' becomes the two side panels in that colour, piped in the third
+function gearSleeves(c, d){ bg(c, d.c1); for (const m of [1,-1]){ const X = x => 512 + m*x; c.fillStyle = d.c2; c.fillRect(Math.min(X(306), X(250)), -200, 56, 1400); c.fillStyle = d.c3; c.fillRect(Math.min(X(244), X(238)), -200, 6, 1400); } }
 function drawGear(c, kit, side, flat){ const d = kit.d, kd = d.kind, row = kit.roster[kit.row] || { name:'', num:'' }, P = gearPx(kd), sp = GEAR_SPOT[kd][side === 'back' ? 'b' : 'f'];
   c.save(); c.beginPath(); c.rect(0,0,1024,1024); c.clip();
-  (PAINT[d.tpl] || PAINT.solid)(c, d); bgPattern(c, d);
+  bg(c, d.c1); c.save(); if (side === 'back'){ c.translate(1024,0); c.scale(-1,1); } gearFit(c, kd); (d.tpl === 'sleeves' && kd !== 'tote' ? gearSleeves : PAINT[d.tpl] || PAINT.solid)(c, d); c.restore(); bgPattern(c, d);
   if (kit.art){ const im = kit.art, m = d.art || 'place'; if (m === 'all'){ const k = Math.max(P.w/im.width, 1024/im.height), w = im.width*k, h = im.height*k; c.drawImage(im, 512 - w/2, 512 - h/2, w, h); }
     else if (m === 'tile'){ const tw = 170, th = tw*im.height/im.width; for (let y = -th/2, r = 0; y < 1024; y += th, r++) for (let x = 512 - tw/2 - tw*4 + (r % 2 ? tw/2 : 0); x < 1024; x += tw) c.drawImage(im, x, y, tw, th); }
     else { const p = d.artPos || { side:'front', x:512, y:480, w:220 }; if (p.side === side){ const w = p.w, h = w*im.height/im.width; c.drawImage(im, p.x - w/2, p.y - h/2, w, h); } } }
@@ -1454,7 +1462,7 @@ function drawGear(c, kit, side, flat){ const d = kit.d, kd = d.kind, row = kit.r
   // print: mark, crest, team name, number
   if (!kit.plain){ const gb = GEAR_BRAND[kd]; if ((side === 'back') === (gb[0] === 'back')) gearMark(c, d, 512, gb[1], kd === 'bib' ? 92 : kd === 'tote' ? 80 : 108);
     if (side !== 'back'){ const has = gearLogo(c, kit, sp.logo[0], sp.logo[1], sp.logo[2]), up = has ? 0 : (kd === 'bag' ? -150 : -90);
-      if (d.chest) label(c, d.chest.toUpperCase(), sp.chest[0], sp.chest[1] + up, sp.chest[2], d, 3, sp.chest[3]);
+      if (d.chest) label(c, d.chest.toUpperCase(), sp.chest[0], sp.chest[1] + up, sp.chest[2]*(has ? 1 : kd === 'bag' ? 1.6 : 1.15), d, 3, sp.chest[3]);   // with no logo the team name carries the front, so it grows
       if (d.frontNum === 'on' && !kit.noText) label(c, row.num || '', sp.num[0], sp.num[1] + up, sp.num[2], d, 3); }
     else if (!kit.noText){ label(c, (row.name || '').toUpperCase(), sp.name[0], sp.name[1], sp.name[2], d, 3, sp.name[3]); label(c, row.num || '', sp.num[0], sp.num[1], sp.num[2], d, 4); } }
   // seams and bindings, drawn only where there is cloth
@@ -1604,7 +1612,9 @@ function bumpTexture(id){
 const WIND = { value:0 }, GUST = { value:reduce ? 0 : 1 };
 function addWind(sh, phase){ sh.uniforms.uTime = WIND; sh.uniforms.uGust = GUST; sh.uniforms.uPhase = { value:phase };
   sh.vertexShader = 'uniform float uTime; uniform float uGust; uniform float uPhase;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  float wv = 1.0 - uv.y; float wk = smoothstep(0.40, 0.80, wv);\n  float wa = sin(uTime*1.5 + position.x*4.2 + uPhase)*0.016 + sin(uTime*2.4 + position.x*9.5 - position.y*2.0 + uPhase*1.7)*0.007 + sin(uTime*0.7 + uPhase)*0.010;\n  transformed += normal * (wk*wk*wa*uGust);'); }
-function tileBump(mat, phase){ mat.onBeforeCompile = sh => { addWind(sh, phase || 0); sh.fragmentShader = sh.fragmentShader.replace('#include <bumpmap_pars_fragment>', THREE.ShaderChunk.bumpmap_pars_fragment.replace(/vUv/g, '(vUv*vec2(64.0,32.0))')).replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= 0.96*mix(0.58, 1.0, smoothstep(0.1, 0.9, texture2D(bumpMap, vUv*vec2(64.0,32.0)).r));'); }; mat.customProgramCacheKey = () => 'cloth'; return mat; }
+// the inside is drawn by the cloth mesh itself (both faces); a separate inside mesh is kept only for a reversible bib, whose inside is another design
+function innerMode(s){ const two = s.kit.d.kind === 'bib' && s.kit.d.rev === 'on'; s.inner.visible = two; s.outer.material.side = two ? THREE.FrontSide : THREE.DoubleSide; }
+function tileBump(mat, phase){ mat.onBeforeCompile = sh => { addWind(sh, phase || 0); sh.fragmentShader = sh.fragmentShader.replace('#include <bumpmap_pars_fragment>', THREE.ShaderChunk.bumpmap_pars_fragment.replace(/vUv/g, '(vUv*vec2(64.0,32.0))')).replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= 0.96*mix(0.58, 1.0, smoothstep(0.1, 0.9, texture2D(bumpMap, vUv*vec2(64.0,32.0)).r));\n  if (!gl_FrontFacing) diffuseColor.rgb *= 0.6;'); }; mat.customProgramCacheKey = () => 'cloth2'; mat.side = THREE.DoubleSide; return mat; }
 
 /* ---------- three.js scene ---------- */
 if (!window.THREE || !MODEL){ $('fallback').style.display = 'flex'; if (window.THREE) $('fallback').textContent = 'โหลดโมเดลเสื้อไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง'; return; }
@@ -1616,7 +1626,7 @@ if (!renderer) return;
 const LOWP = matchMedia('(hover: none), (max-width: 760px)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LOWP ? 1.5 : 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#efeeea').convertSRGBToLinear(); scene.fog = new THREE.Fog(scene.background.getHex(), 26, 60);
@@ -1938,6 +1948,7 @@ const zipMetal = new THREE.MeshStandardMaterial({ color:0xc9c9cc, roughness:.25,
 const toothGeo = new THREE.BoxGeometry(5.2*PXU, 1.5*MM, 1.9*PXU), sliderGeo = new THREE.BoxGeometry(10*PXU, 3.2*MM, 13*PXU), pullGeo = new THREE.BoxGeometry(5.5*PXU, 1.1*MM, 20*PXU);
 const sharedGeos = new Set([btnGeo, btnTopGeo, toothGeo, sliderGeo, pullGeo]);
 function buildCollar(s){
+  innerMode(s);
   if (isGear(s.kit.d)){ (s.tips || []).forEach(t => t.dispose()); s.tips = []; return buildGear(s); }
   if (s.inner.material.map !== s.tex){ s.inner.material.map = s.tex; s.inner.material.color.copy(glin('#c9c9c9')); s.inner.material.needsUpdate = true; }
   const d = s.kit.d, C = COLLAR[d.collar] || COLLAR.round, grp = s.collar;
@@ -2945,7 +2956,7 @@ const CASE_PLAN = (() => { const L0 = -CAB_W/2 + .78, P = [], put = (kit, x, top
     caseKit({ kind:'jacket', hood:'on', tpl:'racing', c1:'#141417', c2:'#f58220', c3:'#ffffff', trim:'#141417', ink:'#ffffff', collar:'mandarin', frontNum:'off', sleeveLen:'long', slv:'top' }),
     caseKit({ kind:'polo', tpl:'curve', c1:'#0e5e3a', c2:'#f3f1ec', c3:'#c9a24a', trim:'#f3f1ec', ink:'#ffffff', collar:'polo', fabric:'lacoste', frontNum:'off', slv:'hoop2' })].forEach((k, j) => put(k, L0 + j*1.12, true));
   const sh = KITS.filter(q => q.d.kind === 'shorts' && !q.blank && q.d.tpl !== 'solid' || q.d.kind === 'shorts' && q.d.crest).slice(0, 3); sh.forEach((k, j) => put(caseCopy(k.id), L0 + j*1.12, false));
-  put(caseCopy('bag-navy'), L0 + 3.36, false, .5); put(caseCopy('bag-red'), L0 + 4.32, false, .5); put(caseCopy('tote-black'), L0 + 5.5, false, .45);
+  put(caseCopy('bag-navy'), L0 + 3.36, false, .5); put(caseCopy('bag-wine'), L0 + 4.32, false, .5); put(caseCopy('tote-neon'), L0 + 5.5, false, .45);
   ['bib-yellow', 'bib-rev-pink', 'bib-blue'].forEach((id, j) => put(caseCopy(id), CAB_DIV + .85 + j*.98, true));
   ['sock-4', 'sock-1', 'sockp-6', 'sock-9', 'sockc-0', 'sockc-1', 'sockp-0', 'sockc-7'].forEach((id, j) => put(caseCopy(id), CAB_DIV + .52 + j*.37, false, .5));
   return P; })();
@@ -3091,7 +3102,7 @@ function makeMate(j){ const cv = el('canvas', { width:8, height:8 }), tex = sRGB
   const inner = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map:tex, color:lin('#c9c9c9'), alphaTest:.5, roughness:.95, side:THREE.BackSide, envMapIntensity:.5, defines:{ USE_UV:'' } }));
   inner.material.onBeforeCompile = sh => addWind(sh, j*1.9 + .7); inner.material.customProgramCacheKey = () => 'clothInner';
   outer.castShadow = !narrow; outer.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking:THREE.RGBADepthPacking, map:tex, alphaTest:.5, side:THREE.DoubleSide });
-  const body = new THREE.Group(); body.add(outer, inner);
+  inner.visible = false; const body = new THREE.Group(); body.add(outer, inner);
   const hwS = [], hwT = []; { const bar = new THREE.Mesh(HG.bar, steel); bar.rotation.z = Math.PI/2; bar.position.y = .085; hwS.push(bar);
     for (const m of [-1, 1]){ const c = new THREE.Mesh(HG.clip, clipMat); c.position.set(m*.385, .018, 0); const p = new THREE.Mesh(HG.clipPin, steel); p.rotation.x = Math.PI/2; p.position.set(m*.385, .045, 0); hwS.push(c, p); }
     HG.arms.forEach(g => hwT.push(new THREE.Mesh(g, wood))); const kb = new THREE.Mesh(HG.knob, wood); kb.position.copy(HG.top); kb.scale.set(1.25, .7, .9); hwT.push(kb); }
@@ -3252,7 +3263,13 @@ const clock = new THREE.Clock(), tmp = new THREE.Vector3();
 const damp = (a, b, k, dt) => a + (b - a)*(1 - Math.exp(-k*dt));
 // phones: when nothing is being touched and the camera has come to rest, the gentle sway is drawn at half the frame rate (cooler, less battery)
 let lastAct = 0, fno = 0; ['pointerdown','pointermove','wheel','keydown','touchstart','touchmove','input','click'].forEach(ev => addEventListener(ev, () => { lastAct = performance.now(); }, { passive:true, capture:true }));
+const Q = { lvl:0, every:2, n:0, t0:0, f:0, pr0:Math.min(devicePixelRatio || 1, LOWP ? 1.5 : 2) };
+function qualityStep(){ Q.lvl++; const pr = Q.lvl === 1 ? Math.max(1, Q.pr0 - .5) : Q.lvl === 2 ? 1 : .8; renderer.setPixelRatio(Math.min(Q.pr0, pr)); resize(); if (Q.lvl >= 2) Q.every = 3;
+  if (Q.lvl === 3){ key.shadow.mapSize.set(1024, 1024); if (key.shadow.map){ key.shadow.map.dispose(); key.shadow.map = null; } } try { console.info('N7 quality level', Q.lvl, 'pixel ratio', renderer.getPixelRatio()); } catch(e){} }
+function qualityWatch(){ const now = performance.now(); if (document.hidden || now - lastAct > 4000 && !down){ Q.t0 = now; Q.f = 0; return; } if (!Q.t0){ Q.t0 = now; Q.f = 0; return; } Q.f++;
+  if (now - Q.t0 > 2500){ const ms = (now - Q.t0)/Q.f; Q.t0 = now; Q.f = 0; if (ms > 26 && Q.lvl < 3) qualityStep(); } }
 function frame(){
+  if (++Q.n % Q.every === 0) renderer.shadowMap.needsUpdate = true; qualityWatch();
   if (LOWP && (++fno & 1) && performance.now() - lastAct > 900 && (TR.on ? Math.abs(TR.cx - TR.cxT) + Math.abs(TR.spin - TR.spinT) < .004 : Math.abs(camX - camXT) + Math.abs(zoom - zoomT) + Math.abs(spin - spinTarget) + Math.abs(focusT - (picked >= 0 ? 1 : 0)) < .006)){ requestAnimationFrame(frame); return; }
   const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime, Kd = reduce ? 30 : 5.5; WIND.value = t;
   if (rawLeft && !TR.on){ const s = shirts.find(s => s.raw && Math.abs(s.home.x - camX) < 10.5) || (Math.abs(CAB_POS - camX) < 17 ? caseShirts.find(s => s.raw) : null); if (s) wake(s); }
