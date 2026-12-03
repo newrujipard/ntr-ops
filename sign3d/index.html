@@ -82,6 +82,11 @@ body.embed main{height:100%}
   header .sub{font-size:12px}
   header .logo{font-size:16px}
 }
+.facades{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 2px}
+.facades button{border:2px solid var(--line);border-radius:8px;padding:0;background:#fff;cursor:pointer;overflow:hidden;font:inherit;font-size:11px;color:var(--ink)}
+.facades button img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.facades button span{display:block;padding:3px 0 4px;text-align:center;white-space:nowrap}
+.facades button.on{border-color:var(--red);color:var(--red);font-weight:600}
 </style>
 </head>
 <body>
@@ -133,8 +138,9 @@ body.embed main{height:100%}
       <summary><span class="n">2</span>รูปหน้างาน</summary>
       <div class="row">
         <button class="btn pri" id="upPhoto">📁 อัปโหลดรูปหน้างาน</button>
-        <button class="btn" id="useWall">ใช้หน้าร้านตัวอย่าง</button>
       </div>
+      <div class="note" style="margin-top:8px">หรือเลือกหน้าร้านตัวอย่าง (สเกลจริง)</div>
+      <div class="facades" id="facades"></div>
       <input type="file" id="fPhoto" accept="image/*" hidden>
       <div class="note">ถ่ายรูปหน้าร้านให้เห็นตำแหน่งติดป้าย ถ่ายตรงๆ จะวางได้แม่นที่สุด</div>
     </details>
@@ -792,22 +798,31 @@ function loadImageFile(file,maxSide,cb){
   fr.readAsDataURL(file);
 }
 function setBg(src){bg.onload=()=>{fit()};bg.src=src}
-function newPhoto(c){mark();S.photo=true;S.mPerUnit=null;S.free=false;S.q=null;Object.assign(P,{cx:.5,cy:c.height/c.width*.3,w:.4,rot:0,ty:0,tx:0});
+function newPhoto(c){mark();S.photo=true;setTimeout(markFacade);S.mPerUnit=null;S.free=false;S.q=null;Object.assign(P,{cx:.5,cy:c.height/c.width*.3,w:.4,rot:0,ty:0,tx:0});
   setBg(c.toDataURL('image/jpeg',.92));syncUI();$('#calStatus').textContent='รูปใหม่ — กด 📏 ตั้งสเกลเพื่อให้ขนาดตรงของจริง'}
 $('#upPhoto').onclick=()=>$('#fPhoto').click();
 $('#fPhoto').onchange=e=>{const f=e.target.files[0];if(f)loadImageFile(f,2400,newPhoto);e.target.value=''};
 stage.addEventListener('dragover',e=>e.preventDefault());
 stage.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))loadImageFile(f,2400,newPhoto)});
 let WALL=null;
-// sample shopfront rendered in Blender: 8.00 m of wall across the image, sign band centred 3.95 m up (frame top 4.82 m)
-const SAMPLE={src:'sample-facade.jpg',mPerW:8.0,signY:3.95,topY:4.82,visH:5.0};
-function useSample(){
+// sample shopfronts rendered in Blender (metres across the image, sign band centre, frame top, visible height)
+const SAMPLES=[
+  {id:'shop',name:'ร้านค้า',wM:3,src:'sample-facade.jpg',mPerW:8.0,signY:3.95,topY:4.82,visH:5.0},
+  {id:'shophouse',name:'ตึกแถว',wM:3,src:'facade-shophouse.jpg',mPerW:9.0,signY:3.5,topY:5.863,visH:5.625},
+  {id:'cafe',name:'คาเฟ่',wM:3.5,src:'facade-cafe.jpg',mPerW:8.0,signY:3.6,topY:4.95,visH:5.0},
+  {id:'building',name:'อาคาร',wM:7,src:'facade-building.jpg',mPerW:15.0,signY:5.1,topY:9.288,visH:9.375}];
+let SAMPLE=SAMPLES[0];
+function useSample(s){
+  if(s)SAMPLE=s;
   S.photo=false;S.free=false;S.q=null;S.mPerUnit=SAMPLE.mPerW;
   Object.assign(P,{cx:.5,cy:(SAMPLE.topY-SAMPLE.signY)/SAMPLE.visH*0.625,w:S.widthM/SAMPLE.mPerW,rot:0,ty:0,tx:0});
   bg.onerror=()=>{bg.onerror=null;S.mPerUnit=null;WALL=defaultWall();setBg(WALL)};
-  setBg(SAMPLE.src);
+  setBg(SAMPLE.src);markFacade();
 }
-$('#useWall').onclick=()=>{mark();useSample();syncUI();scheduleRender()};
+function markFacade(){document.querySelectorAll('#facades button').forEach(b=>b.classList.toggle('on',!S.photo&&b.dataset.id===SAMPLE.id))}
+SAMPLES.forEach(s=>{const b=document.createElement('button');b.dataset.id=s.id;
+  b.innerHTML='<img loading="lazy" alt="" src="thumb-'+s.id+'.jpg"><span>'+s.name+'</span>';
+  b.onclick=()=>{mark();if(s.wM)S.widthM=s.wM;useSample(s);syncUI();scheduleRender()};$('#facades').appendChild(b)});
 function defaultWall(){
   const c=document.createElement('canvas');c.width=1600;c.height=1000;const x=c.getContext('2d');
   let g=x.createLinearGradient(0,0,0,600);g.addColorStop(0,'#d6d1c8');g.addColorStop(1,'#c3bdb3');x.fillStyle=g;x.fillRect(0,0,1600,600);
