@@ -189,6 +189,8 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;paddi
 .hb{display:grid;gap:8px}
 .hbr{display:grid;grid-template-columns:minmax(84px,120px) 1fr auto auto;gap:10px;align-items:center;font-size:14px;padding:2px 4px;border-radius:8px}
 .hbr:hover{background:var(--soft)}
+.hbr.click{cursor:pointer}.hbr.click .hbk{text-decoration:underline dotted var(--mut);text-underline-offset:3px}.hbr.on{background:var(--soft);outline:2px solid var(--ink)}.hbr.on .hbt i{background:var(--red)}
+.dt tr.on td{background:var(--soft)}
 .hbt{height:12px;background:var(--soft);border-radius:12px;overflow:hidden}.hbt i{display:block;height:100%;background:var(--ink);border-radius:12px}
 .hbr b{font-weight:600;white-space:nowrap;text-align:right}.hbr em{font-style:normal;color:var(--mut);font-size:12.5px;white-space:nowrap;min-width:70px;text-align:right}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -562,11 +564,11 @@ function cycle(J){
 }
 
 /* ---------- สรุปภาพรวม (dashboard) ---------- */
-function hbars(rows,fmt){
+function hbars(rows,fmt,key){
   var mx=Math.max.apply(null,rows.map(function(r){return r.v;}).concat([1]));
-  return '<div class="hb">'+rows.map(function(r){return '<div class="hbr" title="'+esc(r.k+': '+fmt(r.v)+(r.sub?' · '+r.sub:''))+'"><span class="hbk">'+esc(r.k)+'</span><span class="hbt"><i style="width:'+Math.max(r.v?2:0,r.v/mx*100)+'%"></i></span><b>'+fmt(r.v)+'</b>'+(r.sub?'<em>'+esc(r.sub)+'</em>':'<em></em>')+'</div>';}).join('')+'</div>';
+  return '<div class="hb">'+rows.map(function(r){return '<div class="hbr'+(key?' click'+(SFIL[key]===r.k?' on':''):'')+'"'+(key?' data-sfset="'+key+'" data-v="'+esc(r.k)+'" role="button" tabindex="0"':'')+' title="'+esc((key?(SFIL[key]===r.k?'แตะอีกครั้งเพื่อยกเลิกตัวกรอง · ':'แตะเพื่อกรองเฉพาะ ')+r.k+' · ':'')+r.k+': '+fmt(r.v)+(r.sub?' · '+r.sub:''))+'"><span class="hbk">'+esc(r.k)+'</span><span class="hbt"><i style="width:'+Math.max(r.v?2:0,r.v/mx*100)+'%"></i></span><b>'+fmt(r.v)+'</b>'+(r.sub?'<em>'+esc(r.sub)+'</em>':'<em></em>')+'</div>';}).join('')+'</div>';
 }
-var SFIL={tab:'ov',dr:'',dk:'opened',d1:'',d2:'',src:'',team:'',sg:'',ct:'',own:''};
+var SFIL={tab:'ov',dr:'',dk:'opened',d1:'',d2:'',src:'',team:'',sg:'',ct:'',own:'',st:''};
 var STABS=[['ov','ภาพรวม'],['type','ชนิดงาน'],['cust','ลูกค้า'],['sup','Supplier'],['time','ระยะเวลา']];
 function sRange(){
   var now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),day=864e5;
@@ -588,6 +590,7 @@ function sJobs(){
     if(SFIL.sg&&(j.signType||'ยังไม่ระบุ')!==SFIL.sg)return false;
     if(SFIL.ct&&(j.custType||'ยังไม่ระบุ')!==SFIL.ct)return false;
     if(SFIL.own&&j.owner!==SFIL.own)return false;
+    if(SFIL.st&&j.status!==SFIL.st)return false;
     if(rg){var t=ms(j[SFIL.dk]);if(!t||t<rg[0]||t>=rg[1])return false;}
     return true;});
 }
@@ -600,8 +603,8 @@ function sBar(){
    +(SFIL.dr?'<select class="fld" data-sf="dk"><option value="opened"'+(SFIL.dk==='opened'?' selected':'')+'>นับจากวันที่รับงาน</option><option value="wonAt"'+(SFIL.dk==='wonAt'?' selected':'')+'>นับจากวันที่ได้งาน</option><option value="closedAt"'+(SFIL.dk==='closedAt'?' selected':'')+'>นับจากวันที่จบงาน</option></select>':'')
    +(SFIL.dr==='custom'?'<span class="drange"><input class="fld" type="date" data-sf="d1" value="'+SFIL.d1+'"><span>ถึง</span><input class="fld" type="date" data-sf="d2" value="'+SFIL.d2+'"></span>':'')
    +sSel('sg','ทุกชนิดงาน',u('signType','ยังไม่ระบุ',SIGN_TYPES))+sSel('ct','ลูกค้าทุกประเภท',u('custType','ยังไม่ระบุ',CUST_TYPES))
-   +sSel('src','ทุกที่มา',u('source','ไม่ระบุ'))+(S?'':sSel('team','ทุก Supplier',u('team','ยังไม่ระบุ')))+sSel('own','ทุกผู้ดูแล',OWNERS);
-  var on=SFIL.dr||SFIL.sg||SFIL.ct||SFIL.src||SFIL.team||SFIL.own;
+   +sSel('src','ทุกที่มา',u('source','ไม่ระบุ'))+(S?'':sSel('team','ทุก Supplier',u('team','ยังไม่ระบุ')))+sSel('own','ทุกผู้ดูแล',OWNERS)+sSel('st','ทุกขั้นตอน',DATA.statuses);
+  var on=SFIL.dr||SFIL.sg||SFIL.ct||SFIL.src||SFIL.team||SFIL.own||SFIL.st;
   h+=(on?'<button class="btn sm" data-act="sclr">ล้างตัวกรอง</button>':'')+'</div>';
   h+='<div class="chips stabs">'+STABS.filter(function(t){return !(S&&t[0]==='sup');}).map(function(t){return '<button class="chip'+(SFIL.tab===t[0]?' on':'')+'" data-stab="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div></div>';
   return h;
@@ -620,7 +623,7 @@ function bTable(F,f,d,label,setKey){
   var S=DATA.scoped,A=DATA.admin,g=grp(F,f,d);
   var keys=Object.keys(g).sort(function(a,b){return (a===d)-(b===d)||stat(g[b]).v-stat(g[a]).v||g[b].length-g[a].length;});
   var rows=keys.map(function(k){var s=stat(g[k]);
-    return '<tr class="click" data-sfset="'+setKey+'" data-v="'+esc(k)+'" title="ดูเฉพาะ '+esc(k)+'"><td><b>'+esc(k)+'</b></td><td class="num">'+s.lead+'</td><td class="num">'+s.won+'</td><td>'+meter(s.rate)+'</td>'
+    return '<tr class="click'+(SFIL[setKey]===k?' on':'')+'" data-sfset="'+setKey+'" data-v="'+esc(k)+'" title="'+(SFIL[setKey]===k?'แตะอีกครั้งเพื่อยกเลิก':'ดูเฉพาะ '+esc(k))+'"><td><b>'+esc(k)+'</b></td><td class="num">'+s.lead+'</td><td class="num">'+s.won+'</td><td>'+meter(s.rate)+'</td>'
      +'<td class="num">'+(baht(s.v)||'-')+'</td>'+(A?'<td class="num">'+(baht(s.p)||'-')+'</td><td class="num">'+(s.v&&s.p?Math.round(s.p/s.v*100)+'%':'-')+'</td>':'')
      +'<td class="num">'+(s.won?baht(Math.round(s.avg))||'-':'-')+'</td><td class="num">'+dTxt(s.pr)+'</td></tr>';}).join('');
   return '<div class="wrap"><table class="dt"><tr><th>'+label+'</th><th class="num">ทักมา</th><th class="num">ได้งาน</th><th>อัตราปิดได้</th><th class="num">'+(S?'ค่างาน (ทุน)':'มูลค่าที่ได้')+'</th>'+(A?'<th class="num">กำไร</th><th class="num">Margin</th>':'')+'<th class="num">เฉลี่ยต่องาน</th><th class="num">ผลิตเฉลี่ย</th></tr>'
@@ -628,7 +631,7 @@ function bTable(F,f,d,label,setKey){
 }
 function topBars(F,f,d){
   var g=grp(F,f,d),r=Object.keys(g).filter(function(k){return k!==d;}).map(function(k){var s=stat(g[k]);return {k:k,v:s.v,sub:s.won+' งาน'};}).filter(function(x){return x.v;}).sort(function(a,b){return b.v-a.v;}).slice(0,8);
-  return r.length?hbars(r,function(v){return baht(v);}):'<p class="mut">ยังไม่มีงานที่ได้และระบุ'+(f==='signType'?'ชนิดงาน':'ประเภทลูกค้า')+'</p>';
+  return r.length?hbars(r,function(v){return baht(v);},f==='signType'?'sg':'ct'):'<p class="mut">ยังไม่มีงานที่ได้และระบุ'+(f==='signType'?'ชนิดงาน':'ประเภทลูกค้า')+'</p>';
 }
 function jobRow(j){var d=days(j.wonAt);return '<tr class="click" data-open="'+esc(j.jobId)+'"><td><b>'+esc(j.customer)+'</b><br><span class="mut">'+esc(j.title)+'</span></td><td><span class="pill'+(j.status==='วางบิล/รอเงิน'?' g':'')+'">'+esc(j.status)+'</span></td><td>'+esc(j.signType||'-')+'</td><td>'+esc(j.team||'-')+'</td><td class="num'+(d!==null&&d>=30?' late':'')+'">'+dTxt(d)+'</td><td>'+esc(j.due||'-')+'</td><td class="num">'+(baht(j.amount)||'-')+'</td>'+(DATA.admin?'<td class="num">'+(baht(j.profit)||'-')+'</td>':'')+'</tr>';}
 function jobTable(l,empty){return '<div class="wrap"><table class="dt"><tr><th>ลูกค้า / งาน</th><th>ขั้นตอน</th><th>ชนิดงาน</th><th>Supplier</th><th class="num">ทำมาแล้ว</th><th>กำหนดส่ง</th><th class="num">'+(DATA.scoped?'ราคาทุน':'ยอดรวม')+'</th>'+(DATA.admin?'<th class="num">กำไร</th>':'')+'</tr>'+(l.map(jobRow).join('')||'<tr><td colspan="8" class="mut">'+empty+'</td></tr>')+'</table></div>';}
@@ -645,15 +648,15 @@ function summary(){
     h+=kpis(k);
     var stx=DATA.statuses.filter(function(s){return s!=='เสร็จ'&&s!=='ยกเลิก';}),O=F.filter(isOpen);
     var pipe=stx.map(function(s){var l=O.filter(function(j){return j.status===s;});var v=l.reduce(function(a,j){return a+(j.amount||0);},0);return {k:s,v:l.length,sub:v?baht(v):''};});
-    h+='<div class="dgrid"><section class="dcard"><h2>งานแต่ละขั้นตอน</h2><p class="dsub">งานที่ยังเปิดอยู่ และยอดรวม</p>'+hbars(pipe,function(v){return v+' งาน';})+'</section>'
-      +'<section class="dcard"><h2>ชนิดงานที่ทำเงินมากสุด</h2><p class="dsub">มูลค่างานที่ได้ แยกตามชนิดป้าย · แตะแท็บ "ชนิดงาน" ดูละเอียด</p>'+topBars(F,'signType','ยังไม่ระบุ')+'</section></div>';
+    h+='<div class="dgrid"><section class="dcard"><h2>งานแต่ละขั้นตอน</h2><p class="dsub">งานที่ยังเปิดอยู่ และยอดรวม · แตะชื่อขั้นเพื่อกรอง</p>'+hbars(pipe,function(v){return v+' งาน';},'st')+'</section>'
+      +'<section class="dcard"><h2>ชนิดงานที่ทำเงินมากสุด</h2><p class="dsub">มูลค่างานที่ได้ แยกตามชนิดป้าย · แตะชื่อเพื่อกรองทั้งหน้า</p>'+topBars(F,'signType','ยังไม่ระบุ')+'</section></div>';
     h+='<section class="dcard"><div class="dhead"><h2>งานที่กำลังทำ</h2><span>'+st.open.length+' งาน · แตะเพื่อดูรายละเอียด</span></div>'+jobTable(st.open.slice().sort(function(a,b){return (days(b.wonAt)||0)-(days(a.wonAt)||0);}),'ไม่มีงานที่กำลังทำตามตัวกรองนี้')+'</section>';
     if(!S)h+='<section class="dcard"><h2>สรุปประจำวันจาก AI</h2><div class="digest">'+esc(DATA.digest&&DATA.digest.text?DATA.digest.text.replace(/\*\*/g,''):'ยังไม่มีสรุปของวันนี้')+'</div></section>';
   }
   else if(SFIL.tab==='type'){
     h+='<section class="dcard"><div class="dhead"><h2>แยกตามชนิดงาน</h2><span>แตะแถวเพื่อกรองเฉพาะชนิดนั้น</span></div>'+bTable(F,'signType','ยังไม่ระบุ','ชนิดป้าย','sg')+note+'</section>';
     h+='<div class="dgrid"><section class="dcard"><h2>มูลค่างานที่ได้</h2><p class="dsub">แยกตามชนิดป้าย</p>'+topBars(F,'signType','ยังไม่ระบุ')+'</section>'
-      +'<section class="dcard"><h2>ทักมาเยอะ แต่ปิดได้น้อย</h2><p class="dsub">ชนิดงานที่ลูกค้าถามบ่อย เรียงตามจำนวนที่ทักมา</p>'+hbars(Object.entries?Object.entries(grp(F.filter(function(j){return j.source!==PROD;}),'signType','ยังไม่ระบุ')).filter(function(e){return e[0]!=='ยังไม่ระบุ';}).map(function(e){var s=stat(e[1]);return {k:e[0],v:s.lead,sub:'ปิดได้ '+(s.rate===null?'-':s.rate+'%')};}).sort(function(a,b){return b.v-a.v;}).slice(0,8):[],function(v){return v+' งาน';})+'</section></div>';
+      +'<section class="dcard"><h2>ทักมาเยอะ แต่ปิดได้น้อย</h2><p class="dsub">ชนิดงานที่ลูกค้าถามบ่อย เรียงตามจำนวนที่ทักมา</p>'+hbars(Object.entries?Object.entries(grp(F.filter(function(j){return j.source!==PROD;}),'signType','ยังไม่ระบุ')).filter(function(e){return e[0]!=='ยังไม่ระบุ';}).map(function(e){var s=stat(e[1]);return {k:e[0],v:s.lead,sub:'ปิดได้ '+(s.rate===null?'-':s.rate+'%')};}).sort(function(a,b){return b.v-a.v;}).slice(0,8):[],function(v){return v+' งาน';},'sg')+'</section></div>';
   }
   else if(SFIL.tab==='cust'){
     h+='<section class="dcard"><div class="dhead"><h2>แยกตามประเภทลูกค้า</h2><span>แตะแถวเพื่อกรองเฉพาะประเภทนั้น</span></div>'+bTable(F,'custType','ยังไม่ระบุ','ประเภทลูกค้า','ct')+note+'</section>';
@@ -662,7 +665,7 @@ function summary(){
   else if(SFIL.tab==='sup'&&!S){
     h+='<section class="dcard"><div class="dhead"><h2>แยกตาม Supplier</h2><span>แตะแถวเพื่อกรองเฉพาะ Supplier นั้น</span></div>'+bTable(F.filter(function(j){return WON.indexOf(j.status)>=0;}),'team','ยังไม่ระบุ','Supplier','team')+'<p class="dnote">นับเฉพาะงานที่ได้แล้ว "ทักมา" ในตารางนี้จึงเท่ากับจำนวนงานที่ส่งให้ Supplier นั้น</p></section>';
     var tm=grp(F.filter(function(j){return isOpen(j)&&WON.indexOf(j.status)>=0;}),'team','ยังไม่ระบุ');
-    h+='<section class="dcard"><h2>งานในมือ แยกตาม Supplier</h2><p class="dsub">มูลค่างานที่กำลังผลิต/รอติดตั้ง/รอเงิน</p>'+hbars(Object.keys(tm).map(function(t){var a=tm[t];return {k:t,v:a.reduce(function(x,j){return x+(j.amount||0);},0),sub:a.length+' งาน'};}).sort(function(a,b){return b.v-a.v;}),function(v){return baht(v)||'0';})+'</section>';
+    h+='<section class="dcard"><h2>งานในมือ แยกตาม Supplier</h2><p class="dsub">มูลค่างานที่กำลังผลิต/รอติดตั้ง/รอเงิน</p>'+hbars(Object.keys(tm).map(function(t){var a=tm[t];return {k:t,v:a.reduce(function(x,j){return x+(j.amount||0);},0),sub:a.length+' งาน'};}).sort(function(a,b){return b.v-a.v;}),function(v){return baht(v)||'0';},'team')+'</section>';
   }
   else {
     var cy=cycle(F);
@@ -745,7 +748,7 @@ document.addEventListener('click',function(ev){
     $('addf').reset();opts($('a_ow'),'',OWNERS,DATA.scoped&&who()?who():DEFAULT_OWNER);$('dlg').showModal();
   }
   else if(a==='closeAdd')$('dlg').close();
-  else if(a==='sclr'){SFIL.dr=SFIL.d1=SFIL.d2=SFIL.src=SFIL.team=SFIL.sg=SFIL.ct=SFIL.own='';SFIL.dk='opened';summary();}
+  else if(a==='sclr'){SFIL.dr=SFIL.d1=SFIL.d2=SFIL.src=SFIL.team=SFIL.sg=SFIL.ct=SFIL.own=SFIL.st='';SFIL.dk='opened';summary();}
   else if(a==='clearFil'){FIL.q=FIL.src=FIL.own=FIL.team=FIL.sq=FIL.sg=FIL.ct=FIL.dr=FIL.d1=FIL.d2='';FIL.dk='opened';$('fq').value='';board();}
 });
 document.addEventListener('change',function(ev){
@@ -771,7 +774,7 @@ document.addEventListener('change',function(ev){
   else if(t.classList&&t.classList.contains('me')){ME=t.value.trim();try{localStorage.setItem('ntr_me',ME);}catch(x){}all('.me').forEach(function(e){e.value=ME;});if(DATA)render();}
 });
 document.addEventListener('input',function(ev){if(ev.target.id==='fq'){FIL.q=ev.target.value;board();}});
-document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&CUR){CUR=null;$('drawerHost').innerHTML='';}});
+document.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target.classList&&ev.target.classList.contains('hbr')&&ev.target.hasAttribute('data-sfset')){ev.target.click();return;}if(ev.key==='Escape'&&CUR){CUR=null;$('drawerHost').innerHTML='';}});
 $('addf').addEventListener('submit',function(ev){
   ev.preventDefault();
   var v=function(i){return $(i).value.trim();};
