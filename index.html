@@ -316,7 +316,7 @@ var FOLLOW_DAYS=2, LOST_DAYS=7;
 var REASONS=['','ราคา','เสนอราคาแล้วลูกค้าเงียบ','ร้านถามรายละเอียดแล้วลูกค้าเงียบ','ร้านตอบช้าหรือไม่ได้ตอบ','ทักมาเช็คราคาเฉยๆ','เวลาไม่ทัน','ไปทำที่อื่น','อื่นๆ'];
 var SOURCES=['Facebook','Instagram','LINE OA แชตเดี่ยว','LINE OA กลุ่มลูกค้า','คอนเนคชัน','โทร / หน้าร้าน','อื่นๆ'];
 var ROLES={NEW:'OWNER',TOR:'MANAGER',JUMP:'SUPPLIER'};
-var SUPPLIERS=['น้องจั๊ม','P2S','พี่ชอน','Ulike Dobyday'];
+var SUPPLIERS=['P2S','พี่ชอน','Ulike','Do by day','เทคโน แอด','น้องจั๊ม','พี่โตน','ช่างโบ้','กราฟฟิค','New TR Sign (ทำเอง)'];
 var SIGN_TYPES=['ป้ายตัวอักษรมีไฟ','ป้ายตัวอักษรไม่มีไฟ','กล่องไฟ','ป้ายสแตนเลส/กัดกรด','ป้ายนีออน','ป้ายไวนิล','Backdrop','สติกเกอร์/งานพิมพ์','ป้ายโครงสร้าง/ป้ายเสา','ป้ายบอกทาง/ป้ายห้อง','อื่นๆ'];
 var CUST_TYPES=['บริษัท/สำนักงาน','โรงแรม/รีสอร์ท','ร้านอาหาร/คาเฟ่','ร้านค้า/ร้านบริการ','โรงงาน/คลังสินค้า','คลินิก/โรงพยาบาล','โรงเรียน/หน่วยงานรัฐ','คอนโด/หมู่บ้าน','งานอีเวนต์','บุคคลทั่วไป','อื่นๆ'];
 function typeSel(f,id,list,val){var l=val&&list.indexOf(val)<0?list.concat([val]):list;return '<select class="fld" data-f="'+f+'" data-id="'+id+'"><option value="">ยังไม่ระบุ</option>'+l.map(function(t){return '<option'+(t===val?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select>';}
