@@ -103,6 +103,8 @@ select{background:#fff;border:1px solid var(--line);border-radius:3px;padding:8p
 .tpls,.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .tpls button,.opts button{background:rgba(0,0,0,.04);border:1px solid var(--line);border-radius:3px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;line-height:1.25;color:var(--mute)}
 .tpls button[hidden]{display:none}
+.tpls.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fgrid button{padding:8px 6px 6px;gap:3px;min-width:0}.fgrid .f-eg{display:block;width:100%;height:30px;line-height:30px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:center}.fgrid small{font-size:11.5px}
+details.mini{margin-top:8px;border:1px solid var(--line);border-radius:4px;background:rgba(255,255,255,.5)}details.mini summary{cursor:pointer;padding:8px 10px;font-size:12.5px;color:var(--mute);list-style:none;display:flex;justify-content:space-between;gap:8px}details.mini summary::after{content:'⌄'}details.mini[open] summary::after{content:'⌃'}details.mini summary b{color:var(--ink);font-weight:600;margin-left:auto}details.mini summary::-webkit-details-marker{display:none}details.mini .tpls{padding:0 8px 8px}
 .tpls canvas{width:46px;height:42px;display:block}
 .tpls button[aria-pressed="true"],.opts button[aria-pressed="true"],.fabs button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink);background:rgba(0,0,0,.09)}
 
@@ -333,6 +335,8 @@ body.preview .strip{display:none}
 .presets button{background:rgba(0,0,0,.03);border:1px solid var(--line);border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute);line-height:1.2}
 .presets i{display:flex;height:30px;border-radius:3px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .presets i span{flex:1}.presets i span:first-child{flex:2.4}
+#body-text{gap:8px}#body-text .acc-b{gap:14px}
+.pre-h{grid-column:1/-1;margin:6px 0 0;font:600 12.5px var(--display);color:var(--ink)}.pre-h:first-child{margin-top:0}
 .presets button:hover{border-color:rgba(0,0,0,.45);color:var(--ink)}
 .slots i{width:30px;height:30px}
 .swatches{gap:8px}.swatches button{width:32px;height:32px;border-radius:50%}
@@ -511,6 +515,7 @@ body.team-sel .tr-card{display:flex}
 .trc-nav{display:grid;grid-template-columns:44px 1fr 44px;gap:8px}
 .trc-nav .tr-btn{padding:9px 4px}
 .trc-more{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--mu)}
+.trc-fonts{max-height:176px;overflow-y:auto;margin-top:8px;padding-right:2px}.trc-fonts[hidden]{display:none}.trc-fonts button{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:#b9b9b9}.trc-fonts .f-eg{color:#fff}.trc-fonts button[aria-pressed=true]{border-color:#e2c27e;background:rgba(226,194,126,.16);color:#fff}.trc-more b{color:#fff;font-weight:600}
 .trc-more button{background:none;border:0;text-decoration:underline;font-size:12.5px;padding:4px 0}
 .tr-hint{margin:0;font-size:12.5px;color:var(--mu);pointer-events:none}
 .tr::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 48%,rgba(0,0,0,.62) 100%);z-index:2}
@@ -566,7 +571,8 @@ body.team-sel .tr-card{display:flex}
     <div class="trc-f"><span id="trc-lsize">ไซซ์</span><div class="trc-chips" id="trc-sizes" role="group" aria-labelledby="trc-lsize"></div><small id="trc-over" hidden>ทรง Oversize มีไซซ์ S ถึง 2XL</small></div>
     <div class="trc-f"><span id="trc-lpos">ตำแหน่ง (ไม่ใส่ก็ได้)</span><div class="trc-chips" id="trc-poss" role="group" aria-labelledby="trc-lpos"></div></div>
     <div class="trc-nav"><button type="button" class="tr-btn" id="trc-prev" aria-label="คนก่อนหน้า">←</button><button type="button" class="tr-btn gold" id="trc-add">+ เพิ่มสมาชิกคนต่อไป</button><button type="button" class="tr-btn" id="trc-next" aria-label="คนถัดไป">→</button></div>
-    <div class="trc-more"><button type="button" id="trc-flip">ดูด้านหน้า</button><label>ตัวอักษร <select id="trc-font" aria-label="แบบตัวอักษรของชื่อและเบอร์"></select></label><button type="button" class="danger" id="trc-del" style="color:#ff9d8f">ลบคนนี้</button></div>
+    <div class="trc-more"><button type="button" id="trc-flip">ดูด้านหน้า</button><button type="button" id="trc-fontbtn" aria-expanded="false" aria-controls="trc-fonts">ตัวอักษร: <b id="trc-fontname"></b> ⌄</button><button type="button" class="danger" id="trc-del" style="color:#ff9d8f">ลบคนนี้</button></div>
+    <div class="tpls trc-fonts" id="trc-fonts" role="group" aria-label="แบบตัวอักษรของชื่อและเบอร์ ใช้กับทุกคนในทีม" hidden></div>
   </aside>
   <div class="tr-bot">
     <p class="tr-hint" id="tr-hint">กดที่เสื้อเพื่อใส่ชื่อ เบอร์ และไซซ์ · กดกองเสื้อพับเพื่อเพิ่มสมาชิก</p>
@@ -692,7 +698,7 @@ body.team-sel .tr-card{display:flex}
     <div class="field" id="f-backtext">
       <label class="lab" for="in-backtext">ข้อความใต้เบอร์ด้านหลัง (ทุกตัวเหมือนกัน)</label>
       <input type="text" id="in-backtext" maxlength="24" autocomplete="off" spellcheck="false" placeholder="เว้นว่างได้">
-      <div class="bt-opts"><select id="bt-font" aria-label="แบบตัวอักษรของข้อความใต้เบอร์"></select><div class="swatches" id="bt-cols" role="group" aria-label="สีของข้อความใต้เบอร์"></div></div>
+      <details class="mini"><summary>แบบตัวอักษรของข้อความนี้ <b id="bt-font-name"></b></summary><div class="tpls" id="bt-fonts" role="group" aria-label="แบบตัวอักษรของข้อความใต้เบอร์"></div></details><span class="lab keep" style="margin-top:10px">สีของข้อความนี้</span><div class="bt-opts"><div class="swatches" id="bt-cols" role="group" aria-label="สีของข้อความใต้เบอร์"></div></div>
     </div>
     <div class="field">
       <span class="lab" id="l-fnum">เบอร์ด้านหน้า</span>
@@ -950,7 +956,7 @@ const mix = (a, b, t) => { const A = rgb(a), B = rgb(b); return hex(A.map((v,i) 
 const lum = h => { const [r,g,b] = rgb(h).map(v => v/255); return .2126*r + .7152*g + .0722*b; };
 
 /* ---------- options: patterns, collars and fabrics (names and add-on prices from N7's own price sheet) ---------- */
-const TPL = { solid:'ไม่มีลาย', stripes:'แถบตั้ง', wide:'ริ้วใหญ่', twin:'ริ้วคู่', tonal:'ริ้วโทนเดียว', fadestripe:'ริ้วไล่จาง', brush:'ริ้วพู่กัน', pin:'ริ้วเล็ก', center:'แถบกลาง', hoops:'แถบขวาง', band:'คาดอก', sash:'แถบเฉียง', sash2:'แถบเฉียงคู่', diag:'ลายทแยง', halves:'ครึ่งซีก', quarters:'สี่ส่วน', cross:'กากบาท', vbig:'วีใหญ่', sleeves:'แขนต่างสี', diamond:'ข้าวหลามตัด', pixel:'พิกเซลไล่', check:'ตาหมากรุก', chevron:'เชฟรอน', zig:'ซิกแซก', yoke:'ไหล่ตัดสี', sides:'แถบข้าง', fade:'ไล่เฉด', dots:'จุดไล่เฉด', shards:'เหลี่ยมเพชร', camo:'ลายพราง', waves:'คลื่น', curve:'โค้งข้าง', chevtone:'เชฟรอนโทน', racing:'ปาดเฉียงข้าง', checkfade:'หมากรุกไล่', piping:'เส้นกุ๊นหน้า', galaxy:'กาแล็กซี', brushside:'พู่กันข้าง', fadeup:'ไล่เฉดขึ้น' };
+const TPL = { solid:'ไม่มีลาย', stripes:'แถบตั้ง', wide:'ริ้วใหญ่', twin:'ริ้วคู่', tonal:'ริ้วโทนเดียว', fadestripe:'ริ้วไล่จาง', brush:'ริ้วพู่กัน', pin:'ริ้วเล็ก', center:'แถบกลาง', hoops:'แถบขวาง', band:'คาดอก', sash:'แถบเฉียง', sash2:'แถบเฉียงคู่', diag:'ลายทแยง', halves:'ครึ่งซีก', quarters:'สี่ส่วน', cross:'กากบาท', vbig:'วีใหญ่', sleeves:'แขนต่างสี', diamond:'ข้าวหลามตัด', pixel:'พิกเซลไล่', check:'ตาหมากรุก', chevron:'เชฟรอน', zig:'ซิกแซก', yoke:'ไหล่ตัดสี', sides:'แถบข้าง', fade:'ไล่เฉด', dots:'จุดไล่เฉด', shards:'เหลี่ยมเพชร', camo:'ลายพราง', waves:'คลื่น', curve:'โค้งข้าง', chevtone:'เชฟรอนโทน', racing:'ปาดเฉียงข้าง', checkfade:'หมากรุกไล่', piping:'เส้นกุ๊นหน้า', galaxy:'กาแล็กซี', brushside:'พู่กันข้าง', fadeup:'ไล่เฉดขึ้น', halfdiag:'ครึ่งเฉียง', slash:'ปาดอก', tricolor:'สามแถบกลาง', hoopfade:'แถบขวางไล่', wavehoops:'คลื่นขวาง', sidefade:'ไล่เฉดข้าง', geo:'เหลี่ยมมุม', lightning:'สายฟ้า', speed:'เส้นสปีด', tiger:'ลายเสือ', flame:'เปลวไฟ', splash:'สาดสี', halftone:'ฮาล์ฟโทน', glitch:'กลิตช์', mosaic:'โมเสก', sunburst:'รัศมี', plaid:'ลายสก็อต', pinwide:'ริ้วเส้นห่าง', pinhoops:'เส้นขวางบาง', barcode:'ริ้วบาร์โค้ด', sashlines:'แถบเฉียงเส้น', boltsash:'สายฟ้าเฉียง', bigshards:'ริ้วเฉียงสลับ', blocks:'บล็อกเรขา', dashes:'ขีดกระจาย', cloudtone:'หมอกโทนเดียว' };
 const SLV = { plain:'ไม่มีลาย', same:'ตามตัวเสื้อ', c2:'สีรอง', c3:'สีเสริม', trim:'สีเดียวกับขอบ', raglan:'แขนแร็กแลน', hoop2:'คาด 2 เส้น', hoop3:'คาด 3 เส้นบาง', pin2:'เส้นเล็ก 2 เส้น', cuff1:'แถบปลายแขนหนา', tri:'คาด 3 สี', hoops:'แถบรอบแขน', band:'แถบกลางแขน', two:'สองสีบนล่าง', fade:'ไล่เฉด', fade3:'ไล่สีเสริม', top:'เส้นไหล่', topwide:'แถบบนแขน', vstripe:'ริ้วตามแขน', under:'แถบใต้แขน', half:'ครึ่งแขน', check:'หมากรุก', slash:'ปาดเฉียง' };
 const COLLARS = [
   { id:'round', name:'คอกลม', add:0, cut:'round' }, { id:'raw', name:'คอกลมเปลือย', add:0, cut:'round' }, { id:'roundx', name:'คอกลมไขว้', add:10, cut:'rx' },
@@ -997,14 +1003,8 @@ const KITS = [
     d:{ tpl:'solid', c1:'#8e1f2c', c2:'#6b1420', c3:'#e2c27e', trim:'#e2c27e', ink:'#e2c27e', outline:null, collar:'v', fabric:'micro', chest:'YOUR TEAM', crest:'rlogo', crestTint:true, crestPos:'center', bgp:'rings', bgpZone:'all', bgpAmt:30, slv:'same' } },
   { id:'ex-dia', team:'ขาวทอง ข้าวหลามตัด', variant:'ลายพื้นหลังโทนเดียว · โลโก้กลางอก', demo:true,
     d:{ tpl:'solid', c1:'#f3efe3', c2:'#e4d8b8', c3:'#b08a45', trim:'#b08a45', ink:'#b08a45', outline:null, collar:'round', fabric:'micro', chest:'YOUR TEAM', crest:'rlogo', crestTint:true, crestPos:'center', bgp:'diamond', bgpZone:'all', bgpAmt:50, slv:'same', frontNum:'off' } },
-  { id:'ex-curve', team:'แดงเลือดหมู โค้งข้าง', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ tpl:'curve', c1:'#a3161c', c2:'#f4f3f0', c3:'#1d2f6f', trim:'#f4f3f0', ink:'#ffffff', outline:null, collar:'v', fabric:'micro', chest:'YOUR TEAM', crest:null, slv:'c2' } },
-  { id:'fcone-a', team:'FC ONE 2026', variant:'ชุดนักเตะ เยือน · งานของ N7', real:true,
-    d:{ tpl:'waves', c1:'#3db54a', c2:'#0a0a0a', c3:'#ffffff', trim:'#0c0c0c', ink:'#ffffff', outline:'#0c0c0c', collar:'round', fabric:'corn', chest:'', crest:'fcone' } },
   { id:'ex-neon', team:'ดำ นีออนชมพูฟ้า', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ tpl:'chevtone', c1:'#141417', c2:'#ff2f92', c3:'#35c4f0', trim:'#ff2f92', ink:'#ffffff', outline:null, collar:'v', fabric:'micro', chest:'YOUR TEAM', crest:null, slv:'tri' } },
-  { id:'anclas-w', team:'ANCLAS FUKUOKA', variant:'ชุดครบรอบ 40 ปี · งานของ N7', real:true,
-    d:{ tpl:'solid', c1:'#fbfbf9', c2:'#f58220', c3:'#0a1440', trim:'#f58220', ink:'#f58220', outline:'#ffffff', collar:'vpolo', fabric:'micro', chest:'', crest:'anclas', sleeve:'FUKUOKA' } },
   { id:'bb-blank', team:'เสื้อเบสบอลเปล่า', variant:'กระดุมยาวตลอดตัว · เริ่มออกแบบเอง', demo:true,
     d:{ kind:'baseball', tpl:'solid', c1:'#f6f1e2', c2:'#1f6b3a', c3:'#e2b23a', trim:'#f6f1e2', ink:'#1f6b3a', outline:null, collar:'v', fabric:'micro', chest:'', crest:null, frontNum:'off', slv:'hoop2' } },
   { id:'bb-green', team:'เบสบอล เขียวครีม', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
@@ -1030,10 +1030,10 @@ const KITS = [
   { id:'jk-hood', team:'แจ็กเก็ต มีฮู้ด', variant:'ซิปยาว แขนยาว · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ kind:'jacket', hood:'on', tpl:'solid', c1:'#1b1b1f', c2:'#c8102e', c3:'#ffffff', trim:'#1b1b1f', ink:'#ffffff', outline:null, collar:'mandarin', fabric:'micro', chest:'', crest:null, frontNum:'off', sleeveLen:'long', slv:'top' } },
   // more ready-made designs so every rail has a real choice
-  { id:'ex-navygold', team:'กรมทอง ริ้วใหญ่', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ tpl:'wide', c1:'#0a1f5c', c2:'#c9a24a', c3:'#ffffff', trim:'#c9a24a', ink:'#ffffff', outline:null, collar:'vbutt', fabric:'micro', chest:'YOUR TEAM', crest:null, slv:'same' } },
-  { id:'ex-galaxy', team:'กาแล็กซี ม่วงฟ้า', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ tpl:'galaxy', c1:'#1a1440', c2:'#7b4dff', c3:'#35c4f0', trim:'#35c4f0', ink:'#ffffff', outline:null, collar:'round', fabric:'star', chest:'YOUR TEAM', crest:null, slv:'fade' } },
+  { id:'ex-dashes', team:'แดง ขีดกระจาย', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
+    d:{ tpl:'dashes', c1:'#b01e2a', c2:'#ffffff', c3:'#ffffff', trim:'#7d1622', ink:'#ffffff', collar:'round', slv:'same', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
+  { id:'ex-pinwide', team:'น้ำเงิน ริ้วเส้นห่าง', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
+    d:{ tpl:'pinwide', c1:'#0b4fc4', c2:'#ffffff', c3:'#ffd200', trim:'#ffffff', ink:'#ffffff', collar:'v', slv:'same', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
   { id:'bb-navy', team:'เบสบอล กรมแดง', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ kind:'baseball', tpl:'solid', c1:'#0a1f5c', c2:'#c8102e', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', outline:'#c8102e', collar:'v', fabric:'micro', chest:'Tigers', crest:null, frontNum:'off', slv:'hoop2', font:'yellowtail' } },
   { id:'bb-black', team:'เบสบอล ดำริ้วทอง', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
@@ -1112,6 +1112,34 @@ const PAINT = {
     c.fillStyle = d.c3; for (let i = 0; i < 420; i++){ const x = hash(i,11)*1024, y = hash(i,23)*1024, r = .6 + hash(i,37)*hash(i,41)*3.2; c.globalAlpha = .25 + hash(i,53)*.6*Math.min(1, y/500); c.beginPath(); c.arc(x,y,r,0,7); c.fill(); } c.globalAlpha = 1; },
   brushside(c, d){ bg(c, d.c1); for (const m of [1,-1]) for (let i = 0; i < 46; i++){ const y = 330 + hash(i,5)*560, x0 = 512 + m*(300 - hash(i,9)*26), len = 40 + hash(i,13)*120, w = 5 + hash(i,17)*13; c.strokeStyle = hash(i,19) > .3 ? d.c2 : d.c3; c.globalAlpha = .55 + hash(i,29)*.45; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 - m*len, y + len*.55); c.stroke(); } c.globalAlpha = 1; c.lineCap = 'butt'; },
   fadeup(c, d){ const g = c.createLinearGradient(0,150,0,700); g.addColorStop(0,d.c2); g.addColorStop(1,d.c1); c.fillStyle = g; c.fillRect(0,0,1024,1024); },
+  halfdiag(c, d){ bg(c, d.c1); c.fillStyle = d.c2; c.beginPath(); c.moveTo(1003,-200); c.lineTo(1300,-200); c.lineTo(1300,1100); c.lineTo(78,1100); c.closePath(); c.fill(); c.strokeStyle = d.c3; c.lineWidth = 11; c.beginPath(); c.moveTo(985,-200); c.lineTo(60,1100); c.stroke(); },
+  slash(c, d){ bg(c, d.c1); c.save(); c.translate(512,470); c.rotate(-.5); [[-74,58,d.c2],[4,24,d.c3],[48,13,d.c2]].forEach(([y, h, col]) => { c.fillStyle = col; c.fillRect(-900,y,1800,h); }); c.restore(); },
+  tricolor(c, d){ bg(c, d.c1); c.fillStyle = d.c2; c.fillRect(402,0,70,1024); c.fillRect(552,0,70,1024); c.fillStyle = d.c3; c.fillRect(477,0,70,1024); },
+  hoopfade(c, d){ bg(c, d.c1); c.fillStyle = d.c2; for (let i = 0, y = 250; i < 9; i++){ const h = 64 - i*7; c.fillRect(0,y,1024,h); y += h + 18 + i*3; } },
+  wavehoops(c, d){ bg(c, d.c1); c.fillStyle = d.c2; for (let y = 250; y < 900; y += 110){ c.beginPath(); for (let x = 0; x <= 1024; x += 16) c.lineTo(x, y + Math.cos((x - 512)/82)*20); for (let x = 1024; x >= 0; x -= 16) c.lineTo(x, y + 48 + Math.cos((x - 512)/82)*20); c.closePath(); c.fill(); } },
+  sidefade(c, d){ const g = c.createLinearGradient(206,0,818,0); g.addColorStop(0,d.c2); g.addColorStop(.4,d.c1); g.addColorStop(.6,d.c1); g.addColorStop(1,d.c2); c.fillStyle = g; c.fillRect(0,0,1024,1024); },
+  geo(c, d){ bg(c, d.c1); const tri = (col, a, pts) => { c.globalAlpha = a; c.fillStyle = col; c.beginPath(); pts.forEach(q => c.lineTo(q[0], q[1])); c.closePath(); c.fill(); };
+    for (const m of [1,-1]){ const X = x => 512 + m*x; tri(d.c2, .45, [[X(306),360],[X(306),920],[X(-40),920]]); tri(d.c2, 1, [[X(306),520],[X(306),920],[X(60),920]]); tri(d.c3, .95, [[X(306),670],[X(306),920],[X(160),920]]); } c.globalAlpha = 1; },
+  lightning(c, d){ bg(c, d.c1); for (const m of [1,-1]){ const X = x => 512 + m*x, pts = [[250,300],[196,480],[258,480],[186,670],[246,670],[170,900]], bolt = (o, w, col) => { c.fillStyle = col; c.beginPath(); pts.forEach(([x, y]) => c.lineTo(X(x + o), y)); pts.slice().reverse().forEach(([x, y]) => c.lineTo(X(x + o + w), y)); c.closePath(); c.fill(); }; bolt(0,52,d.c2); bolt(-24,11,d.c3); } },
+  speed(c, d){ bg(c, d.c1); for (const m of [1,-1]) for (let i = 0; i < 26; i++){ const y = 300 + i*23, len = 70 + hash(i,4)*240, h = 5 + hash(i,6)*9, x0 = 512 + m*320; c.fillStyle = i % 3 === 2 ? d.c3 : d.c2; c.fillRect(Math.min(x0, x0 - m*len), y, len, h); } },
+  tiger(c, d){ bg(c, d.c1); c.fillStyle = d.c2; for (let i = 0; i < 34; i++){ const y = 110 + i*25 + hash(i,2)*14, m = i & 1 ? 1 : -1, len = 170 + hash(i,5)*190, x0 = 512 + m*(312 - hash(i,7)*10), th = 9 + hash(i,9)*13, dip = (hash(i,11) - .3)*60;
+      c.beginPath(); c.moveTo(x0, y - th); c.quadraticCurveTo(x0 - m*len*.5, y - th + dip, x0 - m*len, y + dip*1.4); c.quadraticCurveTo(x0 - m*len*.5, y + th + dip, x0, y + th); c.closePath(); c.fill(); } },
+  flame(c, d){ bg(c, d.c1); const tong = (col, base, amp, seed) => { c.fillStyle = col; c.beginPath(); c.moveTo(0,1024); c.lineTo(0, 920 - base*.3); for (let i = 0; i < 16; i++){ const x = i*64, h = base + amp*hash(i,seed), tip = x + 32 + (hash(i,seed+1) - .5)*34; c.quadraticCurveTo(x + 10, 920 - h*.75, tip, 920 - h); c.quadraticCurveTo(x + 50, 920 - h*.55, x + 64, 920 - base*.3); } c.lineTo(1024,1024); c.closePath(); c.fill(); }; tong(d.c2, 210, 270, 3); tong(mix(d.c2, d.c3, .6), 70, 130, 8); },
+  splash(c, d){ bg(c, d.c1); for (let i = 0; i < 240; i++){ const u = hash(i,3), v = hash(i,5), x = hash(i,7)*1024, y = 930 - u*u*640, r = (1 - u)*(4 + v*v*46) + 2; c.fillStyle = hash(i,9) > .35 ? d.c2 : d.c3; c.beginPath(); c.ellipse(x, y, r, r*(.7 + hash(i,11)*.6), hash(i,13)*3, 0, 7); c.fill(); } },
+  halftone(c, d){ bg(c, d.c1); c.fillStyle = d.c2; for (let r = 0, y = 40; y < 1010; y += 22, r++) for (let x = (r & 1 ? 11 : 0); x < 1035; x += 22){ const t = Math.max(0, Math.min(1, ((1024 - x)*.55 + y - 430)/620)), rad = t*t*14.5; if (rad < .6) continue; c.beginPath(); c.arc(x, y, rad, 0, 7); c.fill(); } },
+  glitch(c, d){ bg(c, d.c1); for (let i = 0; i < 70; i++){ const y = 250 + hash(i,3)*600, w = 60 + hash(i,5)*hash(i,6)*520, x = hash(i,7)*1024 - w/2, h = 4 + hash(i,9)*hash(i,10)*26; c.fillStyle = hash(i,13) > .3 ? d.c2 : d.c3; c.globalAlpha = .5 + hash(i,15)*.5; c.fillRect(x, y, w, h); } c.globalAlpha = 1; },
+  mosaic(c, d){ const hi = [mix(d.c1,d.c2,.3), mix(d.c1,d.c2,.62), d.c2], lo = [d.c1, mix(d.c1,'#ffffff',.12), mix(d.c1,'#000000',.12), d.c1], s = 51.2; for (let j = 0; j < 20; j++) for (let i = 0; i < 20; i++){ const t = Math.max(0, Math.min(1, (j*s - 200)/620)); c.fillStyle = hash(i,j) < .16 + t*.62 ? hi[Math.floor(hash(i+31,j+7)*3)] : lo[Math.floor(hash(i+5,j+3)*4)]; c.fillRect(i*s, j*s, s + .6, s + .6); } },
+  sunburst(c, d){ bg(c, d.c1); c.fillStyle = d.c2; const cx = 512, cy = 1000, R = 1700; for (let k = 1; k < 28; k += 2){ const a0 = Math.PI + k/28*Math.PI - .045, a1 = Math.PI + k/28*Math.PI + .045; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + R*Math.cos(a0), cy + R*Math.sin(a0)); c.lineTo(cx + R*Math.cos(a1), cy + R*Math.sin(a1)); c.closePath(); c.fill(); } },
+  plaid(c, d){ bg(c, d.c1); c.globalAlpha = .55; c.fillStyle = d.c2; for (let x = 512 - 33 - 132*4; x < 1024; x += 132) c.fillRect(x,0,66,1024); for (let y = 100; y < 1024; y += 132) c.fillRect(0,y,1024,66); c.globalAlpha = 1; c.fillStyle = d.c3; for (let x = 512 + 63 - 132*5; x < 1024; x += 132) c.fillRect(x,0,6,1024); for (let y = 196; y < 1024; y += 132) c.fillRect(0,y,1024,6); },
+  pinwide(c, d){ bg(c, d.c1); c.fillStyle = d.c2; for (let x = 512 - 2.5 - 58*9; x < 1024; x += 58) c.fillRect(x,0,5,1024); },
+  pinhoops(c, d){ bg(c, d.c1); for (let y = 250, i = 0; y < 900; y += 46, i++){ c.fillStyle = i % 2 ? d.c3 : d.c2; c.fillRect(0,y,1024,6); } },
+  barcode(c, d){ bg(c, d.c1); c.fillStyle = d.c2; for (let m = 0; m < 2; m++){ let x = 6, i = 0; while (x < 520){ const w = 7 + hash(i,3)*hash(i,4)*46, g = 7 + hash(i,5)*20; c.fillRect(m ? 512 + x : 512 - x - w, 0, w, 1024); x += w + g; i++; } } },
+  sashlines(c, d){ bg(c, d.c1); c.save(); c.translate(512,480); c.rotate(-.95); for (let i = 0; i < 9; i++){ c.fillStyle = i % 3 === 1 ? d.c3 : d.c2; c.fillRect(-900, -80 + i*18, 1800, 10); } c.restore(); },
+  boltsash(c, d){ bg(c, d.c1); const A = [[690,60],[410,500],[515,500],[200,920]], bolt = (o, w, col) => { c.fillStyle = col; c.beginPath(); A.forEach(([x, y]) => c.lineTo(x + o, y)); A.slice().reverse().forEach(([x, y]) => c.lineTo(x + o + w, y)); c.closePath(); c.fill(); }; bolt(0,150,d.c2); bolt(168,16,d.c3); },
+  bigshards(c, d){ const pal = [d.c1, mix(d.c1,d.c2,.5), d.c2, mix(d.c1,'#000000',.22), d.c1]; bg(c, d.c1); c.save(); c.translate(512,512); c.rotate(-.55); for (let y = -900, i = 0; y < 900; i++){ const h = 36 + hash(i,3)*120; c.fillStyle = pal[Math.floor(hash(i,7)*5)]; c.fillRect(-900,y,1800,h+1); y += h; } c.rotate(1.25); c.globalAlpha = .16; c.fillStyle = '#000'; for (let y = -900, i = 0; y < 900; i++){ const h = 50 + hash(i,13)*140; if (i & 1) c.fillRect(-900,y,1800,h); y += h; } c.restore(); c.globalAlpha = 1; },
+  blocks(c, d){ bg(c, d.c1); const pal = [mix(d.c1,d.c2,.35), mix(d.c1,d.c2,.7), d.c2, mix(d.c1,d.c3,.5)]; for (let i = 0; i < 64; i++){ const w = 64 + Math.floor(hash(i,3)*5)*32, h = 32 + Math.floor(hash(i,5)*4)*32, x = Math.floor(hash(i,7)*34)*32 - 32, y = 96 + Math.floor(hash(i,9)*27)*32; c.fillStyle = pal[Math.floor(hash(i,11)*4)]; c.globalAlpha = .85; c.fillRect(x,y,w,h); } c.globalAlpha = 1; },
+  dashes(c, d){ bg(c, d.c1); const t = mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .28); c.lineCap = 'butt'; for (let i = 0; i < 190; i++){ const x = hash(i,3)*1024, y = 80 + hash(i,5)*860, a = hash(i,7)*3.14, l = 16 + hash(i,9)*34; c.strokeStyle = hash(i,11) > .8 ? d.c2 : t; c.lineWidth = 3 + hash(i,13)*4; c.beginPath(); c.moveTo(x - Math.cos(a)*l, y - Math.sin(a)*l); c.lineTo(x + Math.cos(a)*l, y + Math.sin(a)*l); c.stroke(); } },
+  cloudtone(c, d){ bg(c, d.c1); const cols = [mix(d.c1,'#000000',.2), mix(d.c1,'#ffffff',.14), mix(d.c1,d.c2,.3)]; c.globalAlpha = .55; for (let i = 0; i < 90; i++){ const x = hash(i,1)*1024, y = 60 + hash(i,2)*900, a = hash(i,3)*3.14; c.fillStyle = cols[i % 3]; c.beginPath(); for (let k = 0; k < 9; k++){ const t = k/9*6.283, rr = 50 + hash(i,10+k)*90; c.lineTo(x + Math.cos(t+a)*rr*1.4, y + Math.sin(t+a)*rr); } c.closePath(); c.fill(); } c.globalAlpha = 1; },
   solid(c, d){ bg(c, d.c1); },
   stripes(c, d){ bg(c, d.c1); c.fillStyle = d.c2; for (let x = 512-23-92*6; x < 1024; x += 92) c.fillRect(x,0,46,1024); },
   pin(c, d){ bg(c, d.c1); c.fillStyle = d.c2; for (let x = 512-2.5-31*17; x < 1024; x += 31) c.fillRect(x,0,5,1024); },
@@ -1360,7 +1388,7 @@ function drawShorts(c, kit, side, flat){
   c.restore();
 }
 // background pattern: a fine tone-on-tone motif printed over the body art (darker on light cloth, lighter on dark cloth)
-const BGP = { none:'ไม่มี', rings:'วงแหวนคล้อง', diamond:'ข้าวหลามตัด', scale:'เกล็ด', flower:'ดอกประจำยาม', wave:'คลื่น', hex:'รังผึ้ง', n7:'โลโก้ N7', dots:'จุดไล่ขนาด', diag:'เส้นเฉียง', zigzag:'ฟันปลา', tri:'สามเหลี่ยม', star:'ดาว', topo:'เส้นแผนที่', camo:'ลายพราง', cross:'กากบาท', argyle:'ตาราง argyle', lotus:'กลีบบัว' };
+const BGP = { none:'ไม่มี', rings:'วงแหวนคล้อง', diamond:'ข้าวหลามตัด', scale:'เกล็ด', flower:'ดอกประจำยาม', wave:'คลื่น', hex:'รังผึ้ง', n7:'โลโก้ N7', dots:'จุดไล่ขนาด', diag:'เส้นเฉียง', zigzag:'ฟันปลา', tri:'สามเหลี่ยม', star:'ดาว', topo:'เส้นแผนที่', camo:'ลายพราง', cross:'กากบาท', argyle:'ตาราง argyle', lotus:'กลีบบัว', pinline:'ริ้วเส้นเล็ก', grid:'ตารางเส้น', checker:'หมากรุกเล็ก', carbon:'คาร์บอน', brick:'อิฐ', quatre:'โมร็อกโก', marble:'หินอ่อน', plus:'บวก', bolt:'สายฟ้า', ball:'ลูกฟุตบอล', confetti:'คอนเฟตตี', heart:'หัวใจ', cloud:'ก้อนเมฆ', paw:'อุ้งเท้า' };
 const BGZ = [['all','เต็มตัว',0],['center','แถบกลางตัว',0],['top','ไล่จางลงล่าง',0]];
 const BGS = [['soft','จาง',0],['mid','กลาง',0],['strong','ชัด',0]];
 const bgpCache = {};
@@ -1384,6 +1412,20 @@ function bgpLayer(id, col){
   else if (id === 'cross'){ x.lineWidth = 4; for (let y = 16, r = 0; y < 1060; y += 40, r++) for (let xx = (r % 2 ? 20 : 0); xx < 1060; xx += 40){ x.beginPath(); x.moveTo(xx - 7, y - 7); x.lineTo(xx + 7, y + 7); x.moveTo(xx + 7, y - 7); x.lineTo(xx - 7, y + 7); x.stroke(); } }
   else if (id === 'argyle'){ x.globalAlpha = .55; const w = 90, h = 120; for (let r = 0; r*h/2 < 1100; r++) for (let q = -1; q*w < 1100; q++){ if ((q + r) % 2) continue; const cx = q*w + (r % 2 ? w/2 : 0), cy = r*h/2; x.beginPath(); x.moveTo(cx, cy - h/2); x.lineTo(cx + w/2, cy); x.lineTo(cx, cy + h/2); x.lineTo(cx - w/2, cy); x.closePath(); x.fill(); } x.lineWidth = 2; x.setLineDash([6,6]); for (let k = -1200; k < 1200; k += w){ x.beginPath(); x.moveTo(k, 0); x.lineTo(k + 1024*w/h*.75, 1024); x.moveTo(k + 1024, 0); x.lineTo(k + 1024 - 1024*w/h*.75, 1024); x.stroke(); } x.setLineDash([]); }
   else if (id === 'lotus'){ x.lineWidth = 3; const s2 = 60; for (let r = 0; r*s2*.55 < 1100; r++) for (let q = -1; q*s2 < 1100; q++){ const cx = q*s2 + (r % 2 ? s2/2 : 0), cy = r*s2*.55; x.beginPath(); x.moveTo(cx - s2/2, cy); x.quadraticCurveTo(cx - s2/2, cy - s2*.5, cx, cy - s2*.62); x.quadraticCurveTo(cx + s2/2, cy - s2*.5, cx + s2/2, cy); x.stroke(); x.beginPath(); x.moveTo(cx, cy - s2*.62); x.lineTo(cx, cy - s2*.2); x.stroke(); } }
+  else if (id === 'pinline'){ x.lineWidth = 3; for (let xx = 8; xx < 1024; xx += 16){ x.beginPath(); x.moveTo(xx,0); x.lineTo(xx,1024); x.stroke(); } }
+  else if (id === 'grid'){ x.lineWidth = 2.5; for (let k = 0; k <= 1024; k += 32){ x.beginPath(); x.moveTo(k,0); x.lineTo(k,1024); x.moveTo(0,k); x.lineTo(1024,k); x.stroke(); } }
+  else if (id === 'checker'){ x.globalAlpha = .6; const s = 24; for (let r = 0; r*s < 1040; r++) for (let q = r % 2; q*s < 1040; q += 2) x.fillRect(q*s, r*s, s, s); }
+  else if (id === 'carbon'){ const s = 16; for (let r = 0; r*s < 1040; r++) for (let q = 0; q*s < 1040; q++){ if ((q + r) % 2){ x.globalAlpha = .75; x.fillRect(q*s + 1, r*s + 3, s - 2, s - 6); } else { x.globalAlpha = .32; x.fillRect(q*s + 3, r*s + 1, s - 6, s - 2); } } }
+  else if (id === 'brick'){ x.lineWidth = 3; const w = 64, h = 28; for (let r = 0; r*h < 1040; r++){ x.beginPath(); x.moveTo(0, r*h); x.lineTo(1024, r*h); x.stroke(); for (let xx = (r % 2 ? w/2 : 0); xx < 1040; xx += w){ x.beginPath(); x.moveTo(xx, r*h); x.lineTo(xx, r*h + h); x.stroke(); } } }
+  else if (id === 'quatre'){ x.lineWidth = 3; const s = 52; for (let r = 0; r*s < 1080; r++) for (let q = 0; q*s < 1080; q++) for (let k = 0; k < 4; k++){ const a = k*Math.PI/2; x.beginPath(); x.arc(q*s + Math.cos(a)*s*.25, r*s + Math.sin(a)*s*.25, s*.25, a - Math.PI/2, a + Math.PI/2); x.stroke(); } }
+  else if (id === 'marble'){ x.lineWidth = 2.5; for (let i = 0; i < 26; i++){ let px = hash(i,3)*1024, py = -20; const lean = (hash(i,9) - .5)*30; x.beginPath(); x.moveTo(px, py); for (let st = 0; st < 40; st++){ px += (hash(i*50 + st, 7) - .5)*70 + lean; py += 28; x.lineTo(px, py); if (hash(i*50 + st, 11) > .86){ x.lineTo(px + (hash(i*50 + st, 13) - .5)*170, py + 64); x.moveTo(px, py); } } x.stroke(); } }
+  else if (id === 'plus'){ x.lineWidth = 5; for (let y = 18, r = 0; y < 1060; y += 44, r++) for (let xx = (r % 2 ? 22 : 0); xx < 1060; xx += 44){ x.beginPath(); x.moveTo(xx - 8, y); x.lineTo(xx + 8, y); x.moveTo(xx, y - 8); x.lineTo(xx, y + 8); x.stroke(); } }
+  else if (id === 'bolt'){ for (let y = 10, r = 0; y < 1060; y += 58, r++) for (let xx = (r % 2 ? 30 : 0); xx < 1060; xx += 60){ x.beginPath(); [[6,-20],[-8,3],[0,3],[-6,20],[9,-4],[1,-4]].forEach(([a, b]) => x.lineTo(xx + a, y + b)); x.closePath(); x.fill(); } }
+  else if (id === 'ball'){ x.lineWidth = 3; for (let y = 24, r = 0; y < 1070; y += 72, r++) for (let xx = (r % 2 ? 42 : 0); xx < 1090; xx += 84){ circ(xx, y, 17); x.beginPath(); for (let k = 0; k < 5; k++){ const a = -Math.PI/2 + k*Math.PI*.4; x.lineTo(xx + 7*Math.cos(a), y + 7*Math.sin(a)); } x.closePath(); x.fill(); for (let k = 0; k < 5; k++){ const a = -Math.PI/2 + k*Math.PI*.4; x.beginPath(); x.moveTo(xx + 7*Math.cos(a), y + 7*Math.sin(a)); x.lineTo(xx + 17*Math.cos(a), y + 17*Math.sin(a)); x.stroke(); } } }
+  else if (id === 'confetti'){ x.lineWidth = 5; for (let i = 0; i < 520; i++){ const cx = hash(i,3)*1024, cy = hash(i,5)*1024, a = hash(i,7)*3.14, l = 6 + hash(i,9)*7; x.beginPath(); x.moveTo(cx - Math.cos(a)*l, cy - Math.sin(a)*l); x.lineTo(cx + Math.cos(a)*l, cy + Math.sin(a)*l); x.stroke(); } }
+  else if (id === 'heart'){ const s = 11; for (let y = 14, r = 0; y < 1060; y += 52, r++) for (let xx = (r % 2 ? 28 : 0); xx < 1060; xx += 56){ x.beginPath(); x.moveTo(xx, y + s); x.bezierCurveTo(xx - s*1.9, y - s*.2, xx - s*.9, y - s*1.5, xx, y - s*.5); x.bezierCurveTo(xx + s*.9, y - s*1.5, xx + s*1.9, y - s*.2, xx, y + s); x.fill(); } }
+  else if (id === 'cloud'){ const dot = (cx, cy, r) => { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); }; for (let y = 20, r = 0; y < 1060; y += 64, r++) for (let xx = (r % 2 ? 48 : 0); xx < 1090; xx += 96){ dot(xx - 14, y + 3, 9); dot(xx, y - 5, 13); dot(xx + 15, y + 2, 10); x.fillRect(xx - 14, y + 3, 29, 9); } }
+  else if (id === 'paw'){ const dot = (cx, cy, r) => { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); }; for (let y = 22, r = 0; y < 1070; y += 62, r++) for (let xx = (r % 2 ? 34 : 0); xx < 1090; xx += 68){ dot(xx, y + 5, 9); dot(xx - 11, y - 6, 4.6); dot(xx - 4, y - 12, 4.6); dot(xx + 4, y - 12, 4.6); dot(xx + 11, y - 6, 4.6); } }
   else if (id === 'n7' && IMG.n7){ const tw = 46, th = tw*IMG.n7.height/IMG.n7.width, t = tinted(IMG.n7, col, 120, Math.round(120*IMG.n7.height/IMG.n7.width)); for (let r = 0, y = 0; y < 1060; y += th*2.1, r++) for (let xx = (r % 2 ? tw*1.1 : 0) - tw; xx < 1060; xx += tw*2.2){ x.save(); x.translate(xx + tw/2, y + th/2); x.rotate(-.35); x.drawImage(t, -tw/2, -th/2, tw, th); x.restore(); } }
   return bgpCache[key] = cv;
 }
@@ -1996,25 +2038,28 @@ function buildCollar(s){
     default: band('front','round',20,10);
   }
   if (d.kind === 'jacket' && d.hood === 'on'){
-    // a hood lying down the back: two halves joined by a centre seam, full at the shoulders and coming to a soft point, with a rolled rim round the neck
+    // hood A (approved 4 Dec): lies close down the back, full across the shoulders and narrowing to a rounded point, soft flutes in the cloth,
+    // a centre seam topstitched both sides, a rolled rim round the face with metal eyelets, flat cords and metal tips
     const cloth = new THREE.MeshStandardMaterial({ color:new THREE.Color(d.c1).convertSRGBToLinear(), roughness:.88, side:THREE.DoubleSide, bumpMap:s.outer.material.bumpMap, bumpScale:.0005 });
     const lining = new THREE.MeshStandardMaterial({ color:new THREE.Color(mix(d.c1, '#000000', .35)).convertSRGBToLinear(), roughness:.95, side:THREE.DoubleSide });
     const A = SURF.near('back', 512, 172), Lp = SURF.near('back', 424, 152), Rp = SURF.near('back', 600, 152);
     const right = Rp.p.clone().sub(Lp.p).normalize(), nrm = A.n.clone(), down = new THREE.Vector3().crossVectors(right, nrm).normalize(); if (down.y > 0) down.negate();
-    const Wn = Lp.p.distanceTo(Rp.p)*.5, H = 300*PXU, NU = 36, NV = 30, P = [], I = [], U = [];
+    const Wn = Lp.p.distanceTo(Rp.p)*.5, H = 290*PXU, NU = 48, NV = 34, P = [], I = [], U = [];
     for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++){ const u = i/NU*2 - 1, v = j/NV, au = Math.abs(u);
-      const wide = (1.02 + 1.05*Math.pow(Math.sin(Math.PI*Math.min(1, v*1.25)*.5), .9))*(1 - Math.pow(Math.max(0, (v - .5)/.5), 2.1)*.93);     // shoulder-wide, then in to the point
-      const sag = Math.pow(au, 1.7)*(1 - v)*70*PXU;                                                                                           // outer corners sit lower on the shoulders
-      const puff = (16 + 78*Math.pow(Math.sin(Math.PI*Math.pow(v, .72)), 1.1))*PXU*Math.pow(Math.max(0, 1 - au*au), .6);                           // the bag stands off the back
-      const crease = -9*PXU*Math.exp(-Math.pow(u/.07, 2))*Math.sin(Math.PI*v), fold = 5*PXU*Math.sin(u*7 + v*3)*Math.sin(Math.PI*v)*(1 - au);
-      const p = A.p.clone().addScaledVector(right, u*Wn*wide).addScaledVector(down, v*H + sag - 30*PXU*(1 - v)).addScaledVector(nrm, 2.5*MM + puff + crease + fold); P.push(p.x, p.y, p.z); U.push(i/NU*3, v*4); }
+      const tail = v < .22 ? 1 : Math.pow(Math.max(0, 1 - Math.pow((v - .22)/.78, 1.7)), .62), wide = (1.18 + .52*Math.sin(Math.PI*.5*Math.min(1, v/.22)))*(.05 + .95*tail);   // widest across the shoulders, then narrowing all the way to a rounded point
+      const sag = Math.pow(au, 1.7)*(1 - v)*62*PXU;                                                                                           // outer corners sit lower on the shoulders
+      const puff = (7 + 38*Math.pow(Math.sin(Math.PI*Math.pow(v, .7)), 1.2))*PXU*Math.pow(Math.max(0, 1 - au*au), .7);                          // lies close to the back
+      const crease = -6*PXU*Math.exp(-Math.pow(u/.06, 2))*Math.sin(Math.PI*v), fold = (3.6*Math.sin(u*9.5 + v*2.2) + 2*Math.sin(u*17 - v*4))*PXU*Math.sin(Math.PI*v)*(1 - au*au);
+      const p = A.p.clone().addScaledVector(right, u*Wn*wide).addScaledVector(down, v*H + sag - 14*PXU*(1 - v)).addScaledVector(nrm, 2.5*MM + puff + crease + fold); P.push(p.x, p.y, p.z); U.push(i/NU*3, v*4); }
     for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++){ const a = j*(NU+1) + i, b2 = a + 1, c2 = a + NU + 1, e = c2 + 1; I.push(a, c2, b2, b2, c2, e); }
     const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); hg.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); hg.setIndex(I); hg.computeVertexNormals();
     const hood = new THREE.Mesh(hg, cloth); hood.castShadow = true; hood.receiveShadow = true; grp.add(hood);
     // centre seam and the opening's rolled edge
     const tube = (pts, r, mat) => { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length*4, r, 8, false), mat); m.castShadow = true; grp.add(m); return m; };
     const at = (u, v, lift) => { const i = Math.round((u + 1)/2*NU), j = Math.round(v*NV), k = (j*(NU+1) + i)*3; return new THREE.Vector3(P[k], P[k+1], P[k+2]).addScaledVector(nrm, lift || 0); };
-    const seam = []; for (let j = 1; j <= NV; j += 2) seam.push(at(0, j/NV, .8*MM)); tube(seam, 1.1*MM, lining);
+    const seam = []; for (let j = 1; j <= NV - 1; j += 2) seam.push(at(0, j/NV, .9*MM)); tube(seam, 1.3*MM, cloth);
+    const stitch = new THREE.MeshStandardMaterial({ color:new THREE.Color(mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .3)).convertSRGBToLinear(), roughness:.8 });
+    for (const m of [-1, 1]){ const st = []; for (let j = 1; j <= NV - 2; j += 2){ const q = at(0, j/NV, 1.2*MM), r2 = at(m*2/NU, j/NV, 1.2*MM); st.push(q.lerp(r2, .55)); } tube(st, .45*MM, stitch); }
     // rim: up the left front of the neck, over the top edge of the hood, down the right front
     const rim = [], fl = cutPts('front', 'round'), mid = fl.length >> 1;
     for (let k = mid - 1; k >= 0; k -= 2){ const q = SURF.near('front', fl[k][0], fl[k][1] + 6); rim.push(q.p.clone().addScaledVector(q.n, 9*MM)); }
@@ -2023,8 +2068,11 @@ function buildCollar(s){
     tube(rim, 9*MM, cloth);
     // drawstrings with tips
     const cordMat = new THREE.MeshStandardMaterial({ color:new THREE.Color(lum(d.c1) > .6 ? '#2a2a2e' : '#f1efe9').convertSRGBToLinear(), roughness:.7 });
-    for (const m of [-1, 1]){ const pts = []; for (let y = 232; y <= 372; y += 20){ const q = SURF.near('front', 512 + m*(30 + (y - 232)*.05), y); pts.push(q.p.clone().addScaledVector(q.n, (y < 250 ? 10 : 4)*MM)); } tube(pts, 1.6*MM, cordMat);
-      const e = pts[pts.length-1], tip = new THREE.Mesh(new THREE.CylinderGeometry(2.3*MM, 2.3*MM, 16*MM, 10), cordMat); tip.position.copy(e).addScaledVector(down, 0).add(new THREE.Vector3(0, -8*MM, 0)); grp.add(tip); }
+    const metal = new THREE.MeshStandardMaterial({ color:0xc9c9cd, roughness:.28, metalness:1, envMapIntensity:1.2 });
+    for (const m of [-1, 1]){ const pts = []; for (let y = 232; y <= 392; y += 16){ const q = SURF.near('front', 512 + m*(30 + (y - 232)*.06), y); pts.push(q.p.clone().addScaledVector(q.n, (y < 250 ? 10 : 4)*MM)); }
+      const cord = tube(pts, 1.7*MM, cordMat); cord.scale.set(1, 1, 1);
+      const top = SURF.near('front', 512 + m*30, 226), ring = new THREE.Mesh(new THREE.TorusGeometry(3.6*MM, 1.1*MM, 8, 18), metal); ring.position.copy(top.p).addScaledVector(top.n, 10.5*MM); ring.lookAt(ring.position.clone().add(top.n)); grp.add(ring);
+      const e = pts[pts.length-1], tip = new THREE.Mesh(new THREE.CylinderGeometry(2.4*MM, 2.1*MM, 18*MM, 12), metal); tip.position.copy(e).add(new THREE.Vector3(0, -9*MM, 0)); grp.add(tip); }
   }
   // baseball shirts and jackets open all the way down: a full-length placket with buttons, or a zip
   if (full){ const top = d.kind === 'baseball' ? 254 : /^v|^y|polov/.test(C.id) ? 312 : 226, bot = 838;
@@ -2340,7 +2388,8 @@ function navGroup(k){ const g = k === 'show' ? 'show' : groupOf(k); Object.keys(
 navGroup('football');
 setRail('football');
 const SLOTS = [['c1','สีหลัก'],['c2','สีรอง'],['c3','สีเสริม'],['trim','ขอบ ปก'],['ink','ตัวอักษร']];
-const PALETTE = ['#ffffff','#f3f1ec','#111113','#5b5f66','#c8102e','#f58220','#ffd200','#3db54a','#0e7c4a','#19b5c8','#0b62cc','#0a1f5c','#8f70cc','#e84a93'];
+const PALETTE = ['#ffffff','#f3f1ec','#111113','#5b5f66','#c8102e','#7d1622','#f58220','#ffd200','#c9a24a','#3db54a','#0e7c4a','#19b5c8','#0b62cc','#0a1f5c','#8f70cc','#4b2a8a','#e84a93',
+  '#ffc8dd','#ffd9c0','#fff3b0','#c9f2c7','#b5ead7','#bde0fe','#d7c5f5'];   // the last row is pastel
 setTimeout(() => [['neck-cols','trim'],['neck-tips','neckTip']].forEach(([id, key]) => PALETTE.forEach(c => { const b = el('button', { type:'button', 'aria-label':c }); b.style.background = c; b.dataset.c = c; b.addEventListener('click', () => { cur().d[key] = c; changed(); }); $(id).append(b); })), 0);
 const slotBtns = {};
 SLOTS.forEach(([k, name]) => { const sw = el('i'); const b = el('button', { type:'button' }, sw, name); b.addEventListener('click', () => { slot = k; syncDesign(); }); $('slots').append(b); slotBtns[k] = { b, sw }; });
@@ -2381,8 +2430,9 @@ function trimView(key, id){ if (editSh){ zoomT = .3; panYT = -1.35; return; } if
   if (key === 'sleeveLen'){ if (flipped) flip(); spinTarget = 0; zoomT = id === 'long' ? 0 : .3; panYT = id === 'long' ? 0 : .12; }
   else if (key === 'hood'){ if (!flipped) flip(); zoomT = .2; panYT = .25; }
   else if (key === 'frontNum' || key === 'shSide'){ if (flipped) flip(); spinTarget = 0; zoomT = 0; panYT = 0; }
+  else if (key === 'hemStyle') zoomHem();
   else if (key === 'art'){ const d = cur().d; if (id === 'place' && !d.artPos) d.artPos = { side:'front', x:512, y:640, w:320 }; if (id === 'place' && (d.artPos.side === 'back') !== flipped) flip(); spinTarget = 0; zoomT = 0; panYT = 0; repaint(); syncDesign(); }
-  else if (key === 'fit' || /^(set|shTpl|shSlv|shNum|bgpZone|bgpStr|crestPos|brandPos|hemStyle)$/.test(key)){ if (flipped) flip(); spinTarget = 0; zoomT = 0; panYT = 0; }
+  else if (key === 'fit' || /^(set|shTpl|shSlv|shNum|bgpZone|bgpStr|crestPos|brandPos)$/.test(key)){ if (flipped) flip(); spinTarget = 0; zoomT = 0; panYT = 0; }
   else if (key === 'brand' && isGear(cur().d)){ if (cur().d.brand !== 'none'){ const [sd, y] = gearSpotY(cur().d.kind, 'brand'); gearFocus(sd, y, .66); } }
   else if (key === 'frontNum' && isGear(cur().d)){ const [sd, y] = gearSpotY(cur().d.kind, 'num'); gearFocus(sd, y, .45); }
   else if (key === 'brand'){ if (flipped) flip(); spinTarget = 0; zoomT = .5; panYT = .22; }
@@ -2405,9 +2455,15 @@ const bgpBtns = {}; let bgpKey = '';
 Object.keys(BGP).forEach(t => { const cv = el('canvas', { width:92, height:84 }); const b = el('button', { type:'button' }, cv, BGP[t]); b.addEventListener('click', () => { cur().d.bgp = t; if (flipped) flip(); spinTarget = 0; zoomT = 0; panYT = 0; changed(); }); $('bgps').append(b); bgpBtns[t] = { b, cv }; });
 const logo3dBtns = segOf('logo3ds', [['print','พิมพ์ลาย',0],['3d','โลโก้ 3D นูน',25]], 'logoMode');
 const setBtns = segOf('sets', [['off','เสื้ออย่างเดียว',0],['on','เพิ่มกางเกง',180]], 'set');
-const tplBtns = {}, slvBtns = {}, fontBtns = {};
-Object.keys(FONTS).forEach(k => { const sp = el('span', { textContent:'10' }); sp.style.cssText = 'font:' + fontCss({ font:k }, 30) + ';color:var(--ink);line-height:42px;height:42px;display:block;white-space:nowrap;overflow:hidden'; const b = el('button', { type:'button' }, sp, FONTS[k][0]); b._sp = sp; b.addEventListener('click', () => { cur().d.font = k; if (!flipped) flip(); zoomT = 0; panYT = 0; changed(); }); $('fonts').append(b); fontBtns[k] = b; });
-if (document.fonts && document.fonts.load) Promise.all(Object.keys(FONTS).map(k => document.fonts.load(rawFont(k, 40), 'A10ก').catch(() => null))).then(() => { Object.keys(FSCALE).forEach(k => delete FSCALE[k]); Object.keys(fontBtns).forEach(k => { fontBtns[k]._sp.style.font = fontCss({ font:k }, 30); }); shirts.forEach(s => { if (s.raw) return; drawAtlas(s.cv, s.kit, s.res); s.tex.needsUpdate = true; }); });
+const tplBtns = {}, slvBtns = {};
+const FONT_GRIDS = [];   // every typeface picker: tiles that show the customer's own name and number in that typeface
+function fontGrid(box, key, same, view){ const btns = {}, mk = (k, name) => { const sp = el('span', { className:'f-eg' }), b = el('button', { type:'button' }, sp, el('small', { textContent:name })); b._sp = sp; b.addEventListener('click', () => { cur().d[key] = k; view(); changed(); if (view.after) view.after(); }); $(box).append(b); btns[k] = b; };
+  if (same) mk('', 'เหมือนชื่อและเบอร์'); Object.keys(FONTS).forEach(k => mk(k, FONTS[k][0])); $(box).classList.add('fgrid'); FONT_GRIDS.push({ btns, key, same }); return btns; }
+function fontSamples(){ if (picked < 0) return; const k = cur(), d = k.d, r = k.roster[k.row] || k.roster[0] || {}; FONT_GRIDS.forEach(g => { const on = d[g.key] || (g.same ? '' : 'anton'), txt = g.key === 'font' ? ((r.name || 'NAME').slice(0, 7) + ' ' + (r.num || '10')) : (d.backText || 'TEAM 2026').slice(0, 10);
+    Object.keys(g.btns).forEach(f => { const b = g.btns[f], id = f || d.font || 'anton', scr = (FONTS[id] || [])[2]; b.setAttribute('aria-pressed', String(f === on)); b._sp.textContent = scr ? txt.toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()) : txt.toUpperCase(); b._sp.style.font = fontCss({ font:id }, 21); }); }); }
+const fontBtns = fontGrid('fonts', 'font', false, () => { if (!flipped) flip(); zoomT = 0; panYT = 0; });
+fontGrid('bt-fonts', 'backFont', true, () => { if (!flipped) flip(); zoomT = .3; panYT = -.2; });
+if (document.fonts && document.fonts.load) Promise.all(Object.keys(FONTS).map(k => document.fonts.load(rawFont(k, 40), 'A10ก').catch(() => null))).then(() => { Object.keys(FSCALE).forEach(k => delete FSCALE[k]); fontSamples(); shirts.forEach(s => { if (s.raw) return; drawAtlas(s.cv, s.kit, s.res); s.tex.needsUpdate = true; }); });
 Object.keys(SLV).forEach(k => { const cv = el('canvas', { width:92, height:84 }); const b = el('button', { type:'button' }, cv, SLV[k]); b.addEventListener('click', () => { cur().d.slv = k; cur().d.shoulder = false; if (flipped) flip(); spinTarget = .55; zoomT = cur().d.sleeveLen === 'long' ? 0 : .3; panYT = cur().d.sleeveLen === 'long' ? 0 : .12; changed(); }); $('slvs').append(b); slvBtns[k] = { b, cv }; });
 Object.keys(TPL).forEach(k => { const cv = el('canvas', { width:92, height:84 }); const b = el('button', { type:'button' }, cv, TPL[k]); b.addEventListener('click', () => { cur().d.tpl = k; cur().d.tex = null; changed(); }); $('tpls').append(b); tplBtns[k] = { b, cv }; });
 
@@ -2481,8 +2537,8 @@ function syncDesign(){ edgeNote();
   [...$('neck-cols').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === d.trim))); [...$('neck-tips').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === tipOf(d))));
   Object.keys(logo3dBtns).forEach(e => logo3dBtns[e].setAttribute('aria-pressed', String(e === (d.logoMode === '3d' ? '3d' : 'print')))); $('logo3d-note').textContent = logoOf(k) ? 'โลโก้ 3D คือโลโก้ยางนูนทำพิเศษมาติด ไม่ใช่พิมพ์ลาย +25 บาท/จุด ดูตัวอย่างงานจริงด้านล่าง' : 'อัปโหลดโลโก้ก่อน แล้วเลือกให้เป็นโลโก้ 3D นูนได้ (+25 บาท/จุด)';
   $('sh-fabnote').hidden = !editSh; $('logo3d-eg').hidden = d.logoMode !== '3d';
-  Object.keys(fontBtns).forEach(e => fontBtns[e].setAttribute('aria-pressed', String(e === (d.font || 'anton'))));
-  $('bt-font').value = d.backFont || ''; [...$('bt-cols').querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === (d.backInk || ''))));
+  fontSamples(); $('bt-font-name').textContent = d.backFont ? (FONTS[d.backFont] || FONTS.anton)[0] : 'เหมือนชื่อและเบอร์';
+  [...$('bt-cols').querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === (d.backInk || ''))));
   Object.keys(fnumBtns).forEach(e => fnumBtns[e].setAttribute('aria-pressed', String(e === (d.frontNum || 'on'))));
   Object.keys(fitBtns).forEach(e => fitBtns[e].setAttribute('aria-pressed', String(e === (d.fit || 'normal')))); Object.keys(brandBtns).forEach(e => brandBtns[e].setAttribute('aria-pressed', String(e === ((d.kind || 'football') === 'shorts' ? d.brand || 'mark' : chestBrand(d, !!logoOf(k) && crestMid(d))))));
   price();
@@ -2493,12 +2549,12 @@ function syncDesign(){ edgeNote();
 }
 /* ---------- collapsible sections: long option grids sit behind a header that shows the current choice ---------- */
 const ACCS = [];
-function mkAcc(fields, valueFn, open){
+function mkAcc(fields, valueFn, open, title){
   fields = fields.filter(Boolean); const lab = fields[0].querySelector('.lab'), t = el('span', { className:'acc-t' }), v = el('span', { className:'acc-v' }), h = el('button', { type:'button', className:'acc-h' }, t, v, el('i', { textContent:'⌄' })), b = el('div', { className:'acc-b' }), box = el('div', { className:'acc' + (open ? ' open' : '') }, h, b);
   fields[0].before(box); fields.forEach(f => b.append(f)); h.setAttribute('aria-expanded', String(!!open));
   h.addEventListener('click', () => { const on = !box.classList.contains('open'); box.parentElement.querySelectorAll(':scope > .acc.open').forEach(a => { a.classList.remove('open'); a.firstChild.setAttribute('aria-expanded','false'); }); box.classList.toggle('open', on); h.setAttribute('aria-expanded', String(on)); if (on) syncDesign(); if (on) setTimeout(() => box.scrollIntoView({ block:'nearest', behavior:'smooth' }), 30); });
-  ACCS.push({ box, fields, t, v, lab, valueFn }); }
-function accRefresh(){ const k = cur(); ACCS.forEach(a => { a.box.hidden = a.fields.every(f => f.hidden); a.t.textContent = a.lab ? a.lab.textContent.replace(/\s*\(.*$/, '') : ''; try { a.v.textContent = a.valueFn(k, k.d) || ''; } catch(e){ a.v.textContent = ''; } }); }
+  ACCS.push({ box, fields, t, v, lab, valueFn, title }); return box; }
+function accRefresh(){ const k = cur(); ACCS.forEach(a => { a.box.hidden = a.fields.every(f => f.hidden); a.t.textContent = a.title || (a.lab ? a.lab.textContent.replace(/\s*\(.*$/, '') : ''); try { a.v.textContent = a.valueFn(k, k.d) || ''; } catch(e){ a.v.textContent = ''; } }); }
 { const sf = $('sleeves').closest('.field'), lb = el('span', { className:'lab', id:'l-shape' }); lb.textContent = 'แขนและทรงเสื้อ'; lb.hidden = true; sf.prepend(lb); }
 mkAcc([$('sleeves').closest('.field'), $('fits').closest('.field'), $('f-hood')], (k, d) => { const kd = d.kind || 'football'; return [kd === 'shorts' || kd === 'jacket' || kd === 'baseball' ? '' : nameOf(SLEEVES, d.sleeveLen), nameOf(FITLIST, d.fit || 'normal'), kd === 'jacket' ? (d.hood === 'on' ? 'มีฮู้ด' : 'ไม่มีฮู้ด') : ''].filter(Boolean).join(' · '); });
 $('sleeves').closest('.field').querySelector('.lab').classList.add('keep'); $('fits').closest('.field').querySelector('.lab').classList.add('keep'); $('f-hood').querySelector('.lab').classList.add('keep');
@@ -2507,7 +2563,13 @@ mkAcc([$('f-bgp')], (k, d) => (d.bgp || 'none') === 'none' ? 'ไม่มี' :
 mkAcc([$('f-slv')], (k, d) => SLV[d.slv || 'same']);
 mkAcc([$('in-art').closest('.field')], (k, d) => k.art ? 'มีรูป · ' + nameOf(ARTS, d.art || 'place') : 'ยังไม่มี');
 mkAcc([$('in-logo').closest('.field')], (k, d) => !logoOf(k) ? 'ไม่มี' : isGear(d) ? 'กลางด้านหน้า' : ((d.kind || 'football') === 'shorts' ? (d.shSide === 'right' ? 'ขาซ้าย' : 'ขาขวา') : crestMid(d) ? 'กลางอก' : 'อกขวา') + (d.logoMode === '3d' ? ' · 3D' : ''));
-mkAcc([$('fonts').closest('.field')], (k, d) => (FONTS[d.font] || FONTS.anton)[0]);
+mkAcc([$('fonts').closest('.field')], (k, d) => (FONTS[d.font] || FONTS.anton)[0], false, 'แบบตัวอักษร');
+{ const body = $('body-text'), F = id => $(id).closest('.field'), keep = e => { const l = e.querySelector('.lab'); if (l) l.classList.add('keep'); };
+  const front = mkAcc([F('in-chest'), F('fnums')], (k, d) => [(d.kind || 'football') === 'shorts' ? '' : (d.chest || 'ไม่มีข้อความ'), (d.frontNum || 'on') === 'on' ? 'มีเบอร์' : 'ไม่มีเบอร์'].filter(Boolean).join(' · '), false, 'ด้านหน้า');
+  const back = mkAcc([$('f-gname'), $('f-backtext')], (k, d) => { if (isGear(d)){ const r = k.roster[0] || {}; return [r.name, r.num].filter(Boolean).join(' ') || 'ไม่ใส่'; } return d.backText || 'ไม่มีข้อความใต้เบอร์'; }, false, 'ด้านหลัง');
+  const brand = mkAcc([F('brands')], (k, d) => { if (isGear(d)) return nameOf(BRANDS, d.brand || 'mark'); const sh = (d.kind || 'football') === 'shorts', cb = sh ? d.brand || 'mark' : chestBrand(d, !!logoOf(k) && crestMid(d)); return (sh ? '' : 'อก: ') + nameOf(BRANDS, cb) + (sh ? '' : ' · ชาย: ' + nameOf(HEMS, d.hemStyle || 'tag')); }, false, 'โลโก้แบรนด์ N7');
+  [F('in-chest'), F('fnums'), $('f-gname'), $('f-backtext'), F('brands')].forEach(keep);
+  body.append($('in-logo').closest('.acc'), front, back, $('fonts').closest('.acc'), brand, $('in-art').closest('.acc')); }
 $('f-set').after(ACCS[0].box);
 /* ---------- other products: their own options, and which shirt options do not apply ---------- */
 const mkBtn = (box, label, on) => { const b = el('button', { type:'button' }, ...[].concat(label)); b.addEventListener('click', on); $(box).append(b); return b; };
@@ -2531,15 +2593,12 @@ const TXT = (() => { const body = $('body-text'), orig = [...body.children], f =
   const logoLab = $('in-logo').closest('.field').querySelector('.lab'), artLab = $('l-art'), chestLab = document.querySelector('label[for=in-chest]');
   const keep = { logo:logoLab.textContent, art:artLab.textContent, chest:chestLab.textContent, brand:$('l-brand').textContent, font:$('l-font').textContent };
   return { set(kd){ const g = GEAR[kd], on = !!g;
-    if (on){ [hF, f('in-logo'), f('in-chest'), f('fnums'), hB, $('f-gname'), f('brands'), f('fonts'), f('in-art')].forEach(n => body.append(n)); }
-    else orig.forEach(n => body.append(n));
-    hF.hidden = hB.hidden = !on;
     logoLab.textContent = on ? 'โลโก้ทีม (กลางด้านหน้า)' : keep.logo; chestLab.textContent = on ? 'ข้อความด้านหน้า' : keep.chest;
     $('l-brand').textContent = on ? 'โลโก้แบรนด์ N7 (' + (GEAR_BRAND[kd][0] === 'back' ? 'ด้านหลัง' : 'ด้านหน้า') + (GEAR_BRAND[kd][1] > 512 ? ' ล่างสุด' : ' บนสุด') + ')' : keep.brand;
     artLab.textContent = on ? 'รูปหรือลายของคุณเอง (พิมพ์ลงบน' + g.name + ')' : keep.art; $('l-font').textContent = on ? 'แบบตัวอักษร' : keep.font;
     $('f-gname').querySelector('.lab').textContent = 'ชื่อและเบอร์';
     if (brandBtns.round) brandBtns.round.hidden = on; accRefresh0(); } }; })();
-function accRefresh0(){ ACCS.forEach(a => { a.t.textContent = a.lab ? a.lab.textContent.replace(/\s*\(.*$/, '') : ''; }); }
+function accRefresh0(){ ACCS.forEach(a => { a.t.textContent = a.title || (a.lab ? a.lab.textContent.replace(/\s*\(.*$/, '') : ''); }); }
 let txtKind = null;
 function gearUI(f0){ if (picked < 0){ document.body.classList.remove('gk','gk-sock','gk-bib'); return; } const k = cur(), d = k.d, kd = kindOf(d), g = !!GEAR[kd], sock = kd === 'sock', H = (e, v) => { e = typeof e === 'string' ? $(e) : e; if (e) e.hidden = v; };
   const forced = ['f-set','f-slv','f-hood','f-backtext','hems','l-bpos','bposs','cposs','l-cpos','cpos-note', $('fits').closest('.field'), $('sleeves').closest('.field')];
@@ -2563,9 +2622,7 @@ function gearUI(f0){ if (picked < 0){ document.body.classList.remove('gk','gk-so
 { const f0 = syncDesign; syncDesign = function(){ f0(); gearUI(f0); accRefresh(); }; }
 function changed(){ if (editSh && picked >= 0) shirtKit().shLinked = false; repaint(); syncDesign(); resetNote(); track(); }
 $('in-chest').addEventListener('input', e => { cur().d.chest = e.target.value.slice(0,14); if (isGear(cur().d)){ const [sd, y] = gearSpotY(cur().d.kind, 'chest'); if (Math.abs(zoomT - .5) > .02 || flipped) gearFocus(sd, y, .5); } else if (flipped) flip(); repaint(); });
-{ const sel = $('bt-font'); sel.append(el('option', { value:'', textContent:'ตัวอักษรเดียวกับเบอร์' })); Object.keys(FONTS).forEach(k => sel.append(el('option', { value:k, textContent:FONTS[k][0] })));
-  const back = () => { if (!flipped) flip(); zoomT = .3; panYT = -.2; changed(); };
-  sel.addEventListener('change', () => { cur().d.backFont = sel.value || ''; back(); });
+{ const back = () => { if (!flipped) flip(); zoomT = .3; panYT = -.2; changed(); };
   const same = el('button', { type:'button', className:'same', textContent:'สีเดียวกับเบอร์' }); same.dataset.c = ''; same.addEventListener('click', () => { cur().d.backInk = ''; back(); }); $('bt-cols').append(same);
   PALETTE.forEach(col => { const b = el('button', { type:'button', title:col }); b.style.background = col; b.dataset.c = col; b.setAttribute('aria-label', 'สี ' + col); b.addEventListener('click', () => { cur().d.backInk = col; back(); }); $('bt-cols').append(b); });
   const pk = el('input', { type:'color', id:'bt-color' }); pk.setAttribute('aria-label', 'เลือกสีข้อความเอง'); pk.addEventListener('input', e => { cur().d.backInk = e.target.value; if (!flipped) flip(); repaint(); }); $('bt-cols').append(pk); }
@@ -2626,6 +2683,8 @@ function gearFocus(side, py, z){ const d = cur().d, kd = d.kind; if (!GEAR[kd] |
   if ((side === 'back') !== flipped) flip(); spinTarget = flipped ? Math.PI : 0; zoomT = z; panYT = Math.max(-.9, Math.min(.9, (DROP + yb)/(SH*ez))); return true; }
 const gearSpotY = (kd, key) => { const sp = GEAR_SPOT[kd]; return key === 'brand' ? GEAR_BRAND[kd] : key === 'name' ? ['back', sp.b.name[1] + 60] : key === 'logo' ? ['front', sp.f.logo[1]] : key === 'chest' ? ['front', sp.f.chest[1]] : ['front', sp.f.num[1]]; };
 function zoomFab(){ if (flipped) flip(); spinTarget = 0; panYT = -.12; zoomT = 1; }
+function zoomHem(){ if (flipped) flip(); spinTarget = HEM_SPIN; panYT = HEM_PAN; zoomT = HEM_ZOOM; }
+const HEM_SPIN = .3, HEM_PAN = -.5, HEM_ZOOM = .8;
 function zoomCollar(){ if (flipped) flip(); spinTarget = 0; panYT = .4; zoomT = .78; }
 function showTab(t){ if (editSh) setTimeout(() => { if (editSh){ zoomT = .3; panYT = -1.35; } }, 0); ['design','color','text','collar','fabric','team'].forEach(n => { $('tab-' + n).setAttribute('aria-selected', String(n === t)); $('body-' + n).hidden = n !== t; }); document.body.classList.toggle('fab', t === 'fabric');
   if (picked >= 0){ if (t === 'fabric') zoomFab(); else if (t === 'collar') zoomCollar(); else { zoomT = 0; panYT = 0; } } }
@@ -2707,10 +2766,15 @@ addEventListener('keydown', e => { if (picked < 0 || !(e.ctrlKey || e.metaKey) |
 let toastT = 0; function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1400); }
 
 /* ---------- ready-made colour sets: one press recolours the whole garment ---------- */
-const PRESETS = [['แดงขาว',['#c8102e','#ffffff','#111113','#ffffff','#ffffff']],['กรมทอง',['#0a1f5c','#ffd200','#ffffff','#ffd200','#ffffff']],['ดำนีออน',['#141417','#c6ff00','#19b5c8','#c6ff00','#ffffff']],['เขียวขาว',['#0e7c4a','#ffffff','#ffd200','#ffffff','#ffffff']],
+const PRESETS = [['#สีทีมยอดนิยม'],['แดงขาว',['#c8102e','#ffffff','#111113','#ffffff','#ffffff']],['กรมทอง',['#0a1f5c','#ffd200','#ffffff','#ffd200','#ffffff']],['ดำนีออน',['#141417','#c6ff00','#19b5c8','#c6ff00','#ffffff']],['เขียวขาว',['#0e7c4a','#ffffff','#ffd200','#ffffff','#ffffff']],
   ['ม่วงชมพู',['#4b2a8a','#ff2f92','#ffffff','#ff2f92','#ffffff']],['ขาวกรมแดง',['#f6f5f2','#0a1f5c','#c8102e','#0a1f5c','#0a1f5c']],['ส้มดำ',['#f58220','#111113','#ffffff','#111113','#111113']],['ฟ้าขาว',['#19b5c8','#ffffff','#0a1f5c','#0a1f5c','#ffffff']],
-  ['ดำทอง',['#111113','#c9a24a','#ffffff','#c9a24a','#c9a24a']],['เหลืองดำ',['#ffd200','#111113','#ffffff','#111113','#111113']],['ขาวเขียว',['#f6f5f2','#0e7c4a','#c9a24a','#0e7c4a','#0e7c4a']],['เทาส้ม',['#5b5f66','#f58220','#ffffff','#f58220','#ffffff']]];
-PRESETS.forEach(([name, cols]) => { const sw = el('i'); cols.slice(0, 4).forEach(c => { const p = el('span'); p.style.background = c; sw.append(p); });
+  ['ดำทอง',['#111113','#c9a24a','#ffffff','#c9a24a','#c9a24a']],['เหลืองดำ',['#ffd200','#111113','#ffffff','#111113','#111113']],['ขาวเขียว',['#f6f5f2','#0e7c4a','#c9a24a','#0e7c4a','#0e7c4a']],['เทาส้ม',['#5b5f66','#f58220','#ffffff','#f58220','#ffffff']],
+  ['เลือดหมูทอง',['#7d1622','#e2c27e','#e2c27e','#e2c27e','#e2c27e']],['กรมฟ้า',['#0d1838','#2f86e0','#ffffff','#2f86e0','#ffffff']],['ดำชมพูฟ้า',['#141417','#ff2f92','#35c4f0','#ff2f92','#ffffff']],['ขาวดำ',['#f6f5f2','#111113','#8b8f96','#111113','#111113']],
+  ['เขียวเหลือง',['#0e7c4a','#ffd200','#ffffff','#ffd200','#ffffff']],['ส้มกรม',['#f58220','#0a1f5c','#ffffff','#0a1f5c','#ffffff']],['น้ำเงินแดง',['#0b3fa8','#c8102e','#ffffff','#c8102e','#ffffff']],['ดำแดง',['#141417','#c8102e','#ffffff','#c8102e','#ffffff']],
+  ['#พาสเทล น่ารัก ๆ'],['ชมพูนม',['#ffc8dd','#ffffff','#ff8fab','#ff8fab','#c2336b']],['ฟ้าเบบี้',['#bde0fe','#ffffff','#5aa9e6','#5aa9e6','#1d4e89']],['มินต์',['#c9f2c7','#ffffff','#52b788','#52b788','#1b6b4a']],['ลาเวนเดอร์',['#d7c5f5','#ffffff','#9d7fe0','#9d7fe0','#4b2a8a']],
+  ['เหลืองเนย',['#fff3b0','#ffffff','#f6bd60','#f6bd60','#8a5a00']],['พีช',['#ffd9c0','#ffffff','#ff9770','#ff9770','#a8432a']],['สายไหม',['#ffc8dd','#bde0fe','#ffffff','#a2d2ff','#6d4c9f']],['ยูนิคอร์น',['#e0c3fc','#8ec5fc','#ffffff','#f9a8d4','#5b3a9b']],
+  ['ซากุระ',['#ffe5ec','#ffb3c6','#fb6f92','#fb6f92','#b0305c']],['มัทฉะ',['#e9f5db','#b5c99a','#718355','#87986a','#3f4f2a']],['ทะเลหวาน',['#caf0f8','#90e0ef','#ffffff','#48cae4','#03608a']],['ไอศกรีม',['#fdf6e3','#ffc8dd','#b5ead7','#ffb7b2','#7a5c61']]];
+PRESETS.forEach(([name, cols]) => { if (!cols){ $('presets').append(el('h5', { className:'pre-h', textContent:name.slice(1) })); return; } const sw = el('i'); cols.slice(0, 4).forEach(c => { const p = el('span'); p.style.background = c; sw.append(p); });
   const b = el('button', { type:'button' }, sw, name); b.addEventListener('click', () => { const d = cur().d; ['c1','c2','c3','trim','ink'].forEach((k, j) => { d[k] = cols[j]; }); d.outline = null; d.tex = null; changed(); }); $('presets').append(b); });
 
 /* ---------- mobile: the sheet folds down to show the whole garment ---------- */
@@ -3161,7 +3225,7 @@ function trCard(){ const k = shirtKit(), i = TR.sel, r = k.roster[i]; if (!r) re
   [...$('trc-poss').querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === 'cap' ? !!r.cap : b.dataset.p === (r.pos || ''))));
   const w = trDup(k, i); $('trc-warn').hidden = !w; $('trc-warn').textContent = w || '';
   const ph = $('trc-photo'); ph.classList.toggle('has', !!r.photo); ph.style.backgroundImage = r.photo ? 'url(' + r.photo + ')' : '';
-  $('trc-font').value = k.d.font || 'anton'; $('trc-flip').textContent = Math.abs(Math.round(TR.spinT/Math.PI)) % 2 ? 'ดูด้านหลัง' : 'ดูด้านหน้า'; }
+  $('trc-fontname').textContent = (FONTS[k.d.font] || FONTS.anton)[0]; fontSamples(); $('trc-flip').textContent = Math.abs(Math.round(TR.spinT/Math.PI)) % 2 ? 'ดูด้านหลัง' : 'ดูด้านหน้า'; }
 function trSelect(i){ const k = shirtKit(); if (i >= k.roster.length) i = -1; TR.sel = i; TR.spinT = TR.spin = 0; document.body.classList.toggle('team-sel', i >= 0);
   if (i >= 0){ k.row = i; repaint(); } trSync(); trUI(); }
 function trEdit(){ const k = shirtKit(); repaint(); drawBoard(k); const n = k.roster.filter(r => r.name || r.num).length; $('tr-count').textContent = n; $('tr-bar').style.width = Math.min(100, n/qtyOf(k)*100) + '%';
@@ -3187,8 +3251,7 @@ function leaveTeam(now){ if (!TR.on) return; const go = () => { TR.on = false; T
 { const s = el('select', { id:'trc-kids' }); s.setAttribute('aria-label', 'ไซซ์เด็ก'); s.append(el('option', { value:'', textContent:'เด็ก' })); SIZES_KIDS.forEach(z => s.append(el('option', { value:z, textContent:z }))); s.addEventListener('change', () => { const r = shirtKit().roster[TR.sel]; if (r && s.value){ r.size = s.value; trEdit(); } }); $('trc-sizes').append(s); }
 POS.forEach(([p, name]) => { const b = el('button', { type:'button', textContent:p, title:name }); b.dataset.p = p; b.addEventListener('click', () => { const r = shirtKit().roster[TR.sel]; if (r){ r.pos = r.pos === p ? '' : p; trEdit(); } }); $('trc-poss').append(b); });
 { const b = el('button', { type:'button', textContent:'กัปตัน' }); b.dataset.p = 'cap'; b.addEventListener('click', () => { const k = shirtKit(), r = k.roster[TR.sel]; if (r){ const v = !r.cap; k.roster.forEach(q => { q.cap = false; }); r.cap = v; trEdit(); trUI(); } }); $('trc-poss').append(b); }
-Object.keys(FONTS).forEach(f => $('trc-font').append(el('option', { value:f, textContent:FONTS[f][0] })));
-$('trc-font').addEventListener('change', e => { shirtKit().d.font = e.target.value; TR.baseDirty = true; changed(); trSync(); });
+{ const v = () => { TR.baseDirty = true; }; v.after = () => { trSync(); trUI(); }; fontGrid('trc-fonts', 'font', false, v); $('trc-fontbtn').addEventListener('click', () => { const box = $('trc-fonts'); box.hidden = !box.hidden; $('trc-fontbtn').setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden){ fontSamples(); box.scrollIntoView({ block:'end', behavior:'smooth' }); } }); }
 $('trc-name').addEventListener('input', e => { const r = shirtKit().roster[TR.sel]; if (!r) return; r.name = e.target.value.slice(0, 12); if (Math.abs(Math.round(TR.spinT/Math.PI)) % 2) TR.spinT = 0; trEdit(); });
 $('trc-numin').addEventListener('input', e => { const r = shirtKit().roster[TR.sel]; if (!r) return; e.target.value = e.target.value.replace(/\D/g, '').slice(0, 2); r.num = e.target.value; trEdit(); });
 $('trc-name').addEventListener('keydown', e => { if (e.key === 'Enter') $('trc-numin').focus(); }); $('trc-numin').addEventListener('keydown', e => { if (e.key === 'Enter') trAdd(); });
