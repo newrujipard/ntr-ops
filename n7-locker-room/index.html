@@ -662,6 +662,7 @@ body.team-sel .tr-card{display:flex}
     <div class="field" id="f-hood" hidden>
       <span class="lab" id="l-hood">ฮู้ด</span>
       <div class="seg small" id="hoods" role="group" aria-labelledby="l-hood"></div>
+      <div class="seg small" id="masks" role="group" aria-label="ผ้าปิดปาก" style="margin-top:6px" hidden></div>
     </div>
     <div class="field">
       <span class="lab" id="l-fit">ทรงเสื้อ</span>
@@ -933,10 +934,10 @@ $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSi
 /* ---------- images, fonts, model ---------- */
 const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 const IMG = {};
-const modelP = fetch('jersey.json').then(r => r.json()).catch(() => null), aoP = loadImg('ao.png'), shortsP = fetch('shorts.json').then(r => r.json()).catch(() => null), hoodP = fetch('hood.json').then(r => r.json()).catch(() => null);
+const modelP = fetch('jersey.json').then(r => r.json()).catch(() => null), aoP = loadImg('ao.png'), shortsP = fetch('shorts.json').then(r => r.json()).catch(() => null), hoodP = fetch('hood.json').then(r => r.json()).catch(() => null), colP = fetch('collars.json').then(r => r.json()).catch(() => null);
 await Promise.all(Object.keys(ASSETS).map(async k => { IMG[k] = await loadImg(ASSETS[k]); }));
 try { await Promise.race([document.fonts.load('100px Anton'), new Promise(r => setTimeout(r, 2500))]); } catch(e){}
-const MODEL = await modelP, AOIMG = await aoP, SHORTS = await shortsP, HOODM = await hoodP;
+const MODEL = await modelP, AOIMG = await aoP, SHORTS = await shortsP, HOODM = await hoodP, COLM = await colP;   // COLM: collars modelled in Blender on this shirt (scene N7_Collar), stored like the hood as offsets from the nearest shirt vertex
 const NUMFONT = '"Anton","Impact","Arial Narrow",sans-serif';
 const FONTS = { anton:['มาตรฐาน','"Anton"'], bebas:['เรียวสูง','"Bebas Neue"'], oswald:['หนาเรียบ','700 X "Oswald"'], teko:['เหลี่ยมสูง','700 X "Teko"'], shoulders:['บล็อกหนา','900 X "Big Shoulders Display"'], saira:['แคบหนา','800 X "Saira Extra Condensed"'], squada:['เหลี่ยมสปอร์ต','"Squada One"'],
   alfa:['คอลเลจหนา','"Alfa Slab One"'], stencil:['สเตนซิล','"Black Ops One"'], sstencil:['สเตนซิลเรียว','"Saira Stencil One"'], racing:['เอียงสปอร์ต','"Racing Sans One"'], russo:['กว้างเทคโน','"Russo One"'], orbitron:['ฟิวเจอร์','900 X "Orbitron"'], bungee:['บล็อกกว้าง','"Bungee"'],
@@ -965,7 +966,7 @@ const COLLARS = [
   { id:'round', name:'คอกลม', add:0, cut:'round', grp:'คอกลม' }, { id:'roundx', name:'คอกลมไขว้', add:0, cut:'rx', grp:'คอกลม' }, { id:'raw', name:'คอกลมเปลือย', add:20, cut:'round', grp:'คอกลม' }, { id:'nike', name:'คอกลมไนกี้', add:20, cut:'round', grp:'คอกลม' }, { id:'adidas', name:'คอกลม ADIDAS', add:60, cut:'round', hole:'rdeep', grp:'คอกลม' },
   { id:'v', name:'คอวี', add:0, cut:'v', grp:'คอวี' }, { id:'vx', name:'คอวีไขว้', add:0, cut:'v', grp:'คอวี' }, { id:'vflat', name:'คอวีตัด', add:10, cut:'vflat', grp:'คอวี' }, { id:'vbutt', name:'คอวีตัดชน', add:10, cut:'vbutt', grp:'คอวี' }, { id:'y', name:'คอวาย', add:10, cut:'y', grp:'คอวี' },
   { id:'v3', name:'คอวี 3 เหลี่ยม', add:20, cut:'v3', grp:'คอวี' }, { id:'v5', name:'คอวี 5 เหลี่ยม', add:20, cut:'v5', hole:'v5h', grp:'คอวี' }, { id:'vclosed', name:'คอวีเย็บปิด', add:20, cut:'round', grp:'คอวี' }, { id:'vlayer', name:'คอวีซ้อน', add:30, cut:'vl', grp:'คอวี' }, { id:'vfold', name:'คอวีพับ', add:50, cut:'vr', grp:'คอวี' },
-  { id:'polo', name:'คอปก', add:40, cut:'round', polo:true, grp:'คอปก' }, { id:'vpolo', name:'คอวีปก', add:40, cut:'v', polo:true, grp:'คอปก' }, { id:'polovbutt', name:'คอปกวีตัดชน', add:40, cut:'vbutt', hole:'vbh', polo:true, grp:'คอปก' },
+  { id:'polo', name:'คอปก', add:40, cut:'round', polo:true, grp:'คอปก' }, { id:'vpolo', name:'คอวีปก', add:40, cut:'v', polo:true, grp:'คอปก' }, { id:'polovbutt', name:'คอปกวีตัดชน', add:40, cut:'vbd', hole:'vbh', polo:true, grp:'คอปก' },
   { id:'mandarin', name:'คอจีน', add:40, cut:'round', tall:true, grp:'คอปก' }, { id:'polozip', name:'คอปกซิป', add:60, cut:'round', polo:true, grp:'คอปก' } ];
 const COLLAR = {}; COLLARS.forEach(c => COLLAR[c.id] = c);
 const BACKW = { adidas:26, vfold:24, vlayer:22, v5:22, v3:22 };   // band width round the back of the neck, where it differs from 20
@@ -984,7 +985,7 @@ const hasEdge = (d, k) => d.edge === k || !!(d.edges && d.edges[k]), edgeAdd = d
 const addOf = (list, id) => (list.find(x => x[0] === id) || list[0])[2], nameOf = (list, id) => (list.find(x => x[0] === id) || list[0])[1];
 // new garments from Next's price sheet (5 Dec 2026): hawaii shirt, fishing shirt (stand collar or hood, quarter zip), piste (thin full-zip training top).
 // NEW_KINDS = false would keep them off the showroom (they went live in round 54, 5 Dec 2026).
-const NEW_KINDS = true, NEWK = { hawaii:1, fish:1, piste:1 };
+const NEW_KINDS = false, NEWK = { hawaii:1 };   // kinds listed in NEWK stay off the showroom while NEW_KINDS is false (hawaii: owner asked to hold it back, 6 Dec 2026)
 const jacketish = k => k === 'jacket' || k === 'piste', hoodable = k => k === 'jacket' || k === 'fish', fullOpen = k => k === 'baseball' || jacketish(k) || k === 'hawaii';
 const FIXED_NECK = { baseball:1, jacket:1, piste:1, fish:1, hawaii:1 }, NO_SLEEVE = { shorts:1, jacket:1, baseball:1, piste:1, fish:1, hawaii:1 };
 const SET_KINDS = { football:1 }, setOn = d => !!SET_KINDS[d.kind || 'football'] && d.set === 'on';
@@ -1000,7 +1001,7 @@ const fabAdd = (kd, F) => kd === 'bib' ? Math.max(0, F.add - 10) : F.add;
 const unitOf = d => setOn(d) ? 'ชุด' : isGear(d) ? GEAR[d.kind].unit : 'ตัว';
 const PRICE = { base:250, tier:q => q >= 101 ? 20 : q >= 51 ? 10 : 0, size:sizeAdd,
   // ราคาขาย 1-50 ตัว จากชีท N7 Sportwear Thailand (Product Cost): เสื้อบอล/โปโล/เสื้อยืดคิดจาก 250 + คอ, ที่เหลือราคาตายตัว
-  kind:{ baseball:360, jacket:d => d.hood === 'on' ? 740 : 640, shorts:180, hawaii:320, fish:d => d.hood === 'on' ? 440 : 340, piste:470, bib:d => (d.rev === 'on' ? 250 : 180) + fabAdd('bib', FABRIC[d.fabric] || FABRIC.mesh), bag:300, tote:400, sock:d => (SOCK_TYPES.find(t => t[0] === (d.sockType || 'grip')) || SOCK_TYPES[0])[2] } };
+  kind:{ baseball:360, jacket:d => d.hood === 'on' ? 740 : 640, shorts:180, hawaii:320, fish:d => d.hood === 'on' ? 440 + (d.mask === 'on' ? 10 : 0) : 340, piste:470, bib:d => (d.rev === 'on' ? 250 : 180) + fabAdd('bib', FABRIC[d.fabric] || FABRIC.mesh), bag:300, tote:400, sock:d => (SOCK_TYPES.find(t => t[0] === (d.sockType || 'grip')) || SOCK_TYPES[0])[2] } };
 
 /* ---------- kits: six real N7 jobs + one blank shirt to design from scratch ---------- */
 const KITS = [
@@ -1065,20 +1066,12 @@ const KITS = [
     d:{ kind:'baseball', tpl:'pin', c1:'#141417', c2:'#c9a24a', c3:'#ffffff', trim:'#c9a24a', ink:'#c9a24a', outline:null, collar:'v', fabric:'micro', chest:'Your Team', crest:null, frontNum:'off', slv:'same', font:'lobster' } },
   { id:'bb-sky', team:'เบสบอล ฟ้าไล่เฉด', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ kind:'baseball', tpl:'fade', c1:'#9fd6f0', c2:'#0b62cc', c3:'#ffffff', trim:'#0b62cc', ink:'#ffffff', outline:'#0a1f5c', collar:'v', fabric:'micro', chest:'Blue Wave', crest:null, frontNum:'off', slv:'c2', font:'kaushan' } },
-  { id:'polo-green', team:'โปโลเขียว ไหล่ตัดสี', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ kind:'polo', tpl:'yoke', c1:'#0e5e3a', c2:'#f3f1ec', c3:'#c9a24a', trim:'#f3f1ec', ink:'#ffffff', outline:null, collar:'vpolo', fabric:'corn', chest:'', crest:null, frontNum:'off', slv:'c2', neckStripe:'off' } },
   { id:'polo-black', team:'โปโลดำ แถบข้างแดง', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ kind:'polo', tpl:'sides', c1:'#17171a', c2:'#c8102e', c3:'#ffffff', trim:'#c8102e', ink:'#ffffff', outline:null, collar:'polovbutt', fabric:'star', chest:'', crest:null, frontNum:'off', slv:'same', neckStripe:'off' } },
-  { id:'polo-white', team:'โปโลขาว เส้นไหล่กรม', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ kind:'polo', tpl:'solid', c1:'#fbfbf8', c2:'#0a1f5c', c3:'#19b5c8', trim:'#0a1f5c', ink:'#0a1f5c', outline:null, collar:'polo', fabric:'lacoste', chest:'', crest:null, frontNum:'off', slv:'top', edges:{ collar:1, placket:1, sleeve:1 }, neckStripe:'on', neckTip:'#19b5c8' } },
   { id:'polo-zip', team:'โปโลซิป เทา-ส้ม', variant:'คอปกซิป ผ้า S2 · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ kind:'polo', tpl:'racing', c1:'#3a3d44', c2:'#f58220', c3:'#ffffff', trim:'#1d1f24', ink:'#ffffff', outline:null, collar:'polozip', fabric:'s2', chest:'', crest:null, frontNum:'off', slv:'same', neckStripe:'off' } },
   { id:'polo-china', team:'โปโลคอจีน เลือดหมู', variant:'คอจีน กระดุมถึงคอ ผ้ารังผึ้ง · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ kind:'polo', tpl:'piping', c1:'#6e1423', c2:'#d4af37', c3:'#f3f1ec', trim:'#d4af37', ink:'#f3f1ec', outline:null, collar:'mandarin', fabric:'honey', chest:'', crest:null, frontNum:'off', slv:'same', neckStripe:'off' } },
-  { id:'polo-sky', team:'โปโลฟ้า ปกทอมีเส้น', variant:'ปกทอ แขนทอ ริ้วเล็ก · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ kind:'polo', tpl:'pin', c1:'#bfe3f5', c2:'#ffffff', c3:'#0a3d7a', trim:'#0a3d7a', ink:'#0a3d7a', outline:null, collar:'polo', fabric:'grid', chest:'', crest:null, frontNum:'off', slv:'same', edges:{ collar:1, sleeve:1 }, neckStripe:'on', neckTip:'#ffffff' } },
-  { id:'polo-yellow', team:'โปโลเหลือง ปกวีดำ', variant:'คอวีปก ผ้าเม็ดข้าวสาร · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ kind:'polo', tpl:'chevtone', c1:'#f6c21c', c2:'#e0a800', c3:'#17171a', trim:'#17171a', ink:'#17171a', outline:null, collar:'vpolo', fabric:'rice', chest:'', crest:null, frontNum:'off', slv:'c2', edges:{ collar:1 }, neckStripe:'on', neckTip:'#f6c21c' } },
   { id:'tee-navy', team:'เสื้อยืดกรม', variant:'ผ้า Cotton · สกรีนลายของคุณ', demo:true,
     d:{ kind:'tee', tpl:'solid', c1:'#16264f', c2:'#f3f1ec', c3:'#c8102e', trim:'#16264f', ink:'#f3f1ec', outline:null, collar:'raw', fabric:'cotton', chest:'TEAM 2026', crest:null, frontNum:'off' } },
   { id:'tee-over-cream', team:'Oversize ครีม', variant:'ทรง Oversize · ผ้า Cotton', demo:true,
@@ -1275,7 +1268,7 @@ function drawCollar(c, side, d, flat){
   const C = COLLAR[d.collar] || COLLAR.round, t = d.trim, shade = 'rgba(0,0,0,.3)', light = mix(t,'#ffffff',.72);
   const band = (cut, w) => { c.save(); c.shadowColor = 'rgba(0,0,0,.42)'; c.shadowBlur = 10; c.shadowOffsetY = side === 'back' ? 3 : 5; c.strokeStyle = t; c.lineJoin = 'miter'; c.miterLimit = 6; c.lineWidth = w*2; c.beginPath(); cutPath(c, side, cut); c.stroke(); c.restore(); c.strokeStyle = t; c.lineJoin = 'miter'; c.miterLimit = 6; c.lineWidth = w*2; c.beginPath(); cutPath(c, side, cut); c.stroke(); };
   const line = (...p) => { c.strokeStyle = shade; c.lineWidth = 2; c.beginPath(); c.moveTo(p[0],p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i],p[i+1]); c.stroke(); };
-  const strokeP = (pts, w, col, sh) => { c.save(); if (sh){ c.shadowColor = 'rgba(0,0,0,.42)'; c.shadowBlur = 10; c.shadowOffsetY = 5; } c.strokeStyle = col || t; c.lineJoin = 'miter'; c.lineCap = 'butt'; c.lineWidth = w*2; c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo : c.moveTo).call(c, q[0], q[1])); c.stroke(); c.restore(); }, mir = pts => pts.map(q => [1024 - q[0], q[1]]), bodyEdge = mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .1), dark = mix(t,'#000000',.45);
+  const strokeP = (pts, w, col, sh) => { c.save(); if (sh){ c.shadowColor = 'rgba(0,0,0,.42)'; c.shadowBlur = 10; c.shadowOffsetY = 5; } c.strokeStyle = col || t; c.lineJoin = 'miter'; c.lineCap = 'butt'; c.lineWidth = w*2; c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo : c.moveTo).call(c, q[0], q[1])); c.stroke(); c.restore(); }, mir = pts => pts.map(q => [1024 - q[0], q[1]]), bodyEdge = mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .1), dark = lum(t) > .22 ? mix(t,'#000000',.45) : mix(t,'#ffffff',.3);
   const poly = (col, ...p) => { c.fillStyle = col; c.beginPath(); c.moveTo(p[0],p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i],p[i+1]); c.closePath(); c.fill(); };
   const buttons = (...ys) => ys.forEach(y => { c.fillStyle = light; c.beginPath(); c.arc(512,y,5.5,0,7); c.fill(); c.strokeStyle = shade; c.lineWidth = 1.5; c.stroke(); });
   const flaps = tip => { if (!flat) return; for (const m of [1,-1]){ const X = x => 512 + m*x; c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 16; c.shadowOffsetY = 9; poly(t, X(-98),138, 512,tip, X(-48),tip+34, X(-126),198); c.restore(); poly(t, X(-98),138, 512,tip, X(-48),tip+34, X(-126),198); line(512,tip, X(-48),tip+34, X(-126),198); } };
@@ -1310,13 +1303,14 @@ function drawCollar(c, side, d, flat){
     case 'nike': band('round',20); break;
     case 'adidas': { c.strokeStyle = mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .1); c.lineWidth = 12; c.beginPath(); cutPath(c, side, 'rdeep'); c.stroke(); c.save(); c.beginPath(); c.rect(0,0,1024,213); c.clip(); band('rdeep',26); c.restore(); } break;
     case 'vbutt': band('vbutt',20); line(512,254, 512,276); break;
-    case 'y': { const A = cutPts('front','yarm'), O = offPts(A, 20), M = q => [1024 - q[0], q[1]]; poly(mix(t,'#000000',.45), 487,228, 537,228, 514,292, 510,292);
-      for (const f of [q => q, M]){ const pp = [].concat(...A.map(q => f([q[0], q[1]])), ...O.slice().reverse().map(f)); c.save(); c.shadowColor = 'rgba(0,0,0,.42)'; c.shadowBlur = 9; c.shadowOffsetY = 4; poly(t, ...pp); c.restore(); poly(t, ...pp); } poly(t, 508,288, 516,288, 516,324, 508,324); line(512,290, 512,324); } break;
+    case 'y': { const A = cutPts('front','yarm'), O = offPts(A, 20), M = q => [1024 - q[0], q[1]]; poly(dark, 487,228, 537,228, 514,274, 510,274);
+      for (const f of [q => q, M]){ const pp = [].concat(...A.map(q => f([q[0], q[1]])), ...O.slice().reverse().map(f)); c.save(); c.shadowColor = 'rgba(0,0,0,.42)'; c.shadowBlur = 9; c.shadowOffsetY = 4; poly(t, ...pp); c.restore(); poly(t, ...pp); } poly(t, 508,270, 516,270, 516,302, 508,302); line(512,272, 512,302); } break;
     case 'v3': { const A = cutPts('front','v3arm'), B = cutPts('front','v3').filter(q => q[0] >= 486 && q[0] <= 538); strokeP(B, 5, bodyEdge); for (const P of [A, mir(A)]){ strokeP(P, 22, t, 1); strokeP(P, 22, t); } } break;
-    case 'vclosed': poly(mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .16), 428,150, 512,262, 596,150); band('v',19); poly(mix(t,'#000000',.14), 474,257, 550,257, 536,296, 488,296); line(474,257, 550,257); break;
-    case 'v5': poly(dark, 438,210, 586,210, 512,276); band('v5',20); break;
+    case 'vclosed': poly(mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .16), 428,150, 512,262, 596,150); band('v',19); poly(mix(t,'#000000',.14), 482,263, 542,263, 531,300, 493,300); line(482,263, 542,263); break;
+    case 'v5': { poly(dark, 436,216, 588,216, 512,278); const A = cutPts('front','v5arm'), O = A.map((q, i) => { const a = A[Math.max(0,i-1)], b = A[Math.min(A.length-1,i+1)], tx = b[0]-a[0], ty = b[1]-a[1], l = Math.hypot(tx,ty) || 1, w = 23*(q.w == null ? 1 : q.w); return [q[0] - ty/l*w*(ty > 0 ? 1 : -1), q[1] + tx/l*w*(ty > 0 ? 1 : -1)]; });
+      for (const f of [q => q, q => [1024 - q[0], q[1]]]){ const pp = [].concat(...A.map(q => f([q[0], q[1]])), ...O.slice().reverse().map(f)); c.save(); c.shadowColor = 'rgba(0,0,0,.42)'; c.shadowBlur = 9; c.shadowOffsetY = 4; poly(t, ...pp); c.restore(); poly(t, ...pp); } } break;
     case 'vpolo': if (flat) band('v',13); flaps(262); break;
-    case 'polovbutt': poly(dark, 470,224, 554,224, 514,258, 510,258); if (flat){ band('vbutt',13); line(512,254, 512,268); } flaps(254); break;
+    case 'polovbutt': poly(dark, 450,220, 574,220, 520,284, 504,284); if (flat){ band('vbd',13); flaps(240); } break;
     case 'polo': poly(t, 498,214, 526,214, 526,326, 498,326); flaps(226); buttons(264,300); break;
     case 'polozip': poly(t, 506,214, 518,214, 518,430, 506,430); flaps(226); c.strokeStyle = light; c.lineWidth = 2.5; c.setLineDash([3,3]); c.beginPath(); c.moveTo(512,246); c.lineTo(512,424); c.stroke(); c.setLineDash([]); poly(light, 507,424, 517,424, 516,442, 508,442); break;
     case 'mandarin': band('round', flat ? 30 : 9); poly(t, 499,212, 525,212, 525,330, 499,330); line(512,184, 512,214); line(525,214, 525,330); buttons(240,296); break;
@@ -1704,7 +1698,7 @@ function addWind(sh, phase){ sh.uniforms.uTime = WIND; sh.uniforms.uGust = GUST;
   sh.vertexShader = 'uniform float uTime; uniform float uGust; uniform float uPhase;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  float wv = 1.0 - uv.y; float wk = smoothstep(0.40, 0.80, wv);\n  float wa = sin(uTime*1.5 + position.x*4.2 + uPhase)*0.016 + sin(uTime*2.4 + position.x*9.5 - position.y*2.0 + uPhase*1.7)*0.007 + sin(uTime*0.7 + uPhase)*0.010;\n  transformed += normal * (wk*wk*wa*uGust);'); }
 // the inside is drawn by the cloth mesh itself (both faces); a separate inside mesh is kept only for a reversible bib, whose inside is another design
 function innerMode(s){ const two = s.kit.d.kind === 'bib' && s.kit.d.rev === 'on'; s.inner.visible = two; s.outer.material.side = two ? THREE.FrontSide : THREE.DoubleSide; }
-function tileBump(mat, phase){ mat.onBeforeCompile = sh => { addWind(sh, phase || 0); sh.fragmentShader = sh.fragmentShader.replace('#include <bumpmap_pars_fragment>', THREE.ShaderChunk.bumpmap_pars_fragment.replace(/vUv/g, '(vUv*vec2(64.0,32.0))')).replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= 0.96*mix(0.58, 1.0, smoothstep(0.1, 0.9, texture2D(bumpMap, vUv*vec2(64.0,32.0)).r));\n  if (!gl_FrontFacing) diffuseColor.rgb *= 0.6;'); }; mat.customProgramCacheKey = () => 'cloth2'; mat.side = THREE.DoubleSide; return mat; }
+function tileBump(mat, phase){ mat.onBeforeCompile = sh => { addWind(sh, phase || 0); sh.fragmentShader = sh.fragmentShader.replace('#include <bumpmap_pars_fragment>', THREE.ShaderChunk.bumpmap_pars_fragment.replace(/vUv/g, '(vUv*vec2(64.0,32.0))')).replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= 0.96*mix(0.58, 1.0, smoothstep(0.1, 0.9, texture2D(bumpMap, vUv*vec2(64.0,32.0)).r));\n  if (!gl_FrontFacing) diffuseColor.rgb = mix(vec3(0.9), diffuseColor.rgb, 0.14);'); }; mat.customProgramCacheKey = () => 'cloth3'; mat.side = THREE.DoubleSide; return mat; }
 
 /* ---------- three.js scene ---------- */
 if (!window.THREE || !MODEL){ $('fallback').style.display = 'flex'; if (window.THREE) $('fallback').textContent = 'โหลดโมเดลเสื้อไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง'; return; }
@@ -1898,18 +1892,19 @@ function cutPts(side, cut){
   const vee = (tx, ty, n) => { let k = 2; for (; k < 30; k++){ const a = hole[k-1], b = hole[k+1], p = hole[k]; if (p[1] + (tx - p[0])*(b[1] - a[1])/(b[0] - a[0]) <= ty) break; } return hole.slice(0, k + 1).concat(poly([hole[k], [tx,ty]], n).slice(1)); };
   const holeY = x => { for (let i = 1; i <= 30; i++) if (hole[i][0] >= x){ const a = hole[i-1], b = hole[i]; return a[1] + (b[1] - a[1])*(x - a[0])/((b[0] - a[0]) || 1); } return 214.5; };
   if (cut === 'v') return half(vee(512,262,12));
-  if (cut === 'rx') return half(vee(512,223,9));
+  if (cut === 'rx') return half(vee(512,219,9));
   if (cut === 'rdeep') return bez([428,150],[440,256],[584,256],[596,150],30);   // คอกลม ADIDAS: a deeper scoop at the front
   if (cut === 'vr') return half(vee(512,246,12));   // คอวีพับ: a rounder V
   if (cut === 'vl') return half(vee(512,252,12));   // คอวีซ้อน: a wide, shallow V
-  if (cut === 'v5h') return poly([[428,150],[440,212],[584,212],[596,150]], 7);   // คอวี 5 เหลี่ยม: the cloth stops at a straight edge, the insert fills the point below it
-  if (cut === 'vbh') return half(vee(502,254,10).concat([[512,254]])).map(q => [q[0], Math.min(q[1], 226)]);   // คอปกวีตัดชน: same, with the insert in the V
-  if (cut === 'v5arm'){ return poly([[428,150],[440,212]], 7); }
+  if (cut === 'v5h') return poly([[428,150],[440,221],[584,221],[596,150]], 7);   // คอวี 5 เหลี่ยม: the cloth stops at a straight edge, the insert fills the point below it
+  if (cut === 'vbd') return half(vee(505,280,12).concat([[512,280]]));   // คอปกวีตัดชน: a deep V with a squared-off point, measured from real shirts
+  if (cut === 'vbh') return half(vee(505,280,12).concat([[512,280]])).map(q => [q[0], Math.min(q[1], 224)]);   // คอปกวีตัดชน: same, with the insert in the V
+  if (cut === 'v5arm'){ const A = poly([[428,150],[440,216]], 7); for (const u of [.12,.24,.36,.48,.6,.72,.82]){ const q = [440 + 72*u, 216 + 60*u, 0]; q.w = Math.max(.1, 1 - u*1.12); A.push(q); } return A; }   // คอวี 5 เหลี่ยม: the band runs down each side, then thins out to nothing along the lower edge
   if (cut === 'v3arm') return poly([[428,150],[487,258]], 10).map(p => [p[0], Math.max(p[1], holeY(p[0]))]);
   if (cut === 'vflat'){ const A = vee(512,262,12).slice(0,-1), T1 = [512,262], T2 = [512,262]; T1.e = [-.55,.835]; T2.e = [.55,.835]; return A.concat([T1, T2], A.slice().reverse().map(q => [1024 - q[0], q[1]])); }   // คอวีตัด: a sharp V inside, the point of the band cut off flat outside
   if (cut === 'vlayer') return half(poly([[428,150],[446,216],[512,262]], 8).map(p => [p[0], Math.max(p[1], holeY(p[0]))]));   // คอวีซ้อน: sides drop steeply, then a shallow V
   if (cut === 'y'){ const A = vee(487,228,8); return A.concat(A.slice().reverse().map(q => [1024 - q[0], q[1]])); }   // คอวาย: the opening stops at a straight edge; below it sits a dark insert between the two arms
-  if (cut === 'yarm'){ const A = vee(487,228,8); for (let i = 1; i <= 8; i++){ const u = i/8, r = 1 - u; A.push([r*r*487 + 2*r*u*504 + u*u*511, r*r*228 + 2*r*u*258 + u*u*288, 0]); } A.push([511.6,300,0], [511.6,312,0], [511.6,324,0]); return A; }   // left arm of the Y, down to the foot of the stem
+  if (cut === 'yarm'){ const A = vee(487,228,8); for (let i = 1; i <= 8; i++){ const u = i/8, r = 1 - u; A.push([r*r*487 + 2*r*u*504 + u*u*511, r*r*228 + 2*r*u*250 + u*u*270, 0]); } A.push([511.6,281,0], [511.6,292,0], [511.6,302,0]); return A; }   // left arm of the Y, down to the foot of the stem
   if (cut === 'v3') return half(poly([[428,150],[487,258],[512,268]], 9).map(p => [p[0], Math.max(p[1], holeY(p[0]))]));   // คอวี 3 เหลี่ยม: steep straight sides, a shallow V along the bottom (which carries no band)
   if (cut === 'v5') return poly([[428,150],[440,212],[512,274],[584,212],[596,150]], 7);
   if (cut === 'vbutt') return half(vee(502,254,10).concat([[512,254]]));
@@ -1957,10 +1952,10 @@ function bandGeo(side, pts, wOut, rise, thick){
     for (let i = 0; i < n; i++){ const a = Math.max(0,i-1), b = Math.min(n-1,i+1); fr[i].up.copy(ups[a]).add(ups[i]).add(ups[b]).normalize(); fr[i].base.n.copy(ns[a]).add(ns[i]).add(ns[b]).normalize();
       if (i > 0 && i < n-1 && fr[i].mit < 1.05) fr[i].base.p.copy(bs[a]).add(bs[b]).multiplyScalar(.25).addScaledVector(bs[i], .5); } }
   // a point may carry: p[2] = how much of the rise stands there (0..1), p.e = direction the band's end is cut along (a mitred end), p.cap = close that end
-  for (let i = 0; i < n; i++){ const { p, nx, ny, mit, base, up } = fr[i], rs = p[2] == null ? 1 : p[2], e = p.e, ek = e ? 1/((e[0]*nx + e[1]*ny) || 1) : 0, cp = p.cap ? [] : null;
+  for (let i = 0; i < n; i++){ const { p, nx, ny, mit, base, up } = fr[i], rs = p[2] == null ? 1 : p[2], ws = p.w == null ? 1 : p.w, e = p.e, ek = e ? 1/((e[0]*nx + e[1]*ny) || 1) : 0, cp = p.cap ? [] : null;
     if (i) len += Math.hypot(p[0]-pts[i-1][0], p[1]-pts[i-1][1]);
-    for (let r = 0; r < R; r++){ const [d, ext, h] = rows[r]; let q;
-      if (d > 0){ const sfc = e ? SURF.near(side, p[0] + e[0]*d*ek, p[1] + e[1]*d*ek) : SURF.near(side, p[0] + nx*d*mit, p[1] + ny*d*mit); q = sfc.p.clone().addScaledVector(sfc.n, h*thick + .4*MM); if (cp) cp.push(q, sfc.p.clone().addScaledVector(sfc.n, .1*MM)); }
+    for (let r = 0; r < R; r++){ const [d0, ext, h] = rows[r], d = d0*ws; let q;
+      if (d0 > 0){ const sfc = e ? SURF.near(side, p[0] + e[0]*d*ek, p[1] + e[1]*d*ek) : SURF.near(side, p[0] + nx*d*mit, p[1] + ny*d*mit); q = sfc.p.clone().addScaledVector(sfc.n, h*thick + .4*MM); if (cp) cp.push(q, sfc.p.clone().addScaledVector(sfc.n, .1*MM)); }
       else { q = base.p.clone().addScaledVector(up, ext*rs*PXU).addScaledVector(base.n, h*thick + .4*MM); if (cp) cp.push(q, base.p.clone().addScaledVector(base.n, .1*MM)); }
       q.toArray(pos, (i*R + r)*3); uvs[(i*R + r)*2] = len/3; uvs[(i*R + r)*2 + 1] = r/(R-1);
       if (i < n-1 && r < R-1){ const k = i*R + r; idx.push(k, k+R, k+1, k+1, k+R, k+R+1); } }
@@ -2069,9 +2064,9 @@ function buildCollar(s){
   if (!s.prPlain) s.prPlain = new THREE.MeshStandardMaterial({ roughness:.62, envMapIntensity:.7 }); s.prPlain.color.set(d.trim).convertSRGBToLinear();
   const bandMat = knitBand ? s.ribMat : s.prMat; dress(s.flatMat, 'edge', hasEdge(d, 'collar'), hasEdge(d, 'collar') ? null : clothEdge); dress(s.plMat, 'sides', hasEdge(d, 'placket'), hasEdge(d, 'placket') ? null : clothSides); s.flatMat.roughness = hasEdge(d, 'collar') ? .95 : .62; s.plMat.roughness = hasEdge(d, 'placket') ? .95 : .62; const knitC = hasEdge(d, 'collar'), knitP = hasEdge(d, 'placket'); const fabB0 = s.outer.material.bumpMap; let fabB = null; if (fabB0 && fabB0.image){ if (!s.colB || s.colB.src !== fabB0){ if (s.colB) s.colB.t.dispose(); const t = fabB0.clone(), mm = (fabB0.image.width || 64)/4; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(85/mm, 40/mm); t.needsUpdate = true; s.colB = { src:fabB0, t }; } fabB = s.colB.t; } s.flatMat.bumpMap = knitC ? ribTileU : fabB; s.plMat.bumpMap = knitP ? ribTileV : fabB; s.flatMat.bumpScale = knitC ? .006 : s.outer.material.bumpScale; s.plMat.bumpScale = knitP ? .006 : s.outer.material.bumpScale; s.flatMat.roughness = knitC ? .97 : s.outer.material.roughness; s.plMat.roughness = knitP ? .97 : s.outer.material.roughness; s.flatMat.needsUpdate = s.plMat.needsUpdate = true; const bc = lum(d.trim) > .75 ? mix(d.trim,'#000000',.12) : '#f4f2ec'; s.btnMat.color.set(bc).convertSRGBToLinear(); s.btnTopMat.color.set(bc).convertSRGBToLinear();
   const add = (g, mat) => { const m = new THREE.Mesh(g, mat || s.ribMat); m.castShadow = true; m.receiveShadow = true; grp.add(m); };
-  const band = (side, cut, w, rise, th) => add(bandGeo(side, cutPts(side, cut), w, knitBand ? rise : rise*.7, (th || (knitBand ? 2.6 : 1.9))*MM), bandMat);
+  const band = (side, cut, w, rise, th) => add(bandGeo(side, cutPts(side, cut), w, knitBand ? rise : rise*(side === 'back' ? .7 : .45), (th || (knitBand ? 2.6 : 1.4))*MM), bandMat);
   // u runs 0..1 down the left front (0 = tip), 1..2 round the back, 2..3 down the right front (3 = tip)
-  const tipness = u => u < 1 ? 1 - u : u > 2 ? u - 2 : 0, fold = (cut, stopX, tipFall) => add(foldGeo(foldPath(cut, stopX), u => 11*(1 - Math.pow(tipness(u), .55)), u => 34 + (tipFall - 34)*Math.pow(tipness(u), .9)), s.flatMat);
+  const tipness = u => u < 1 ? 1 - u : u > 2 ? u - 2 : 0, fold = (cut, stopX, tipFall, backFall) => add(foldGeo(foldPath(cut, stopX), u => 11*(1 - Math.pow(tipness(u), .55)), u => (backFall || 34) + (tipFall - (backFall || 34))*Math.pow(tipness(u), .9)), s.flatMat);
   const placket = (x0, x1, y0, y1) => add(patchGeo('front', [[x0,y0],[x1,y0],[x1,y1],[x0,y1]], [2.2,2.2,2.2,2.2], true), s.plMat);
   const frameAt = y => { const f = SURF.near('front', 512, y), a = SURF.near('front', 506, y), b = SURF.near('front', 518, y), tx = b.p.clone().sub(a.p).normalize(), tz = new THREE.Vector3().crossVectors(tx, f.n).normalize(); return { f, m:new THREE.Matrix4().makeBasis(tx, f.n, tz) }; };
   const buttons = (...ys) => ys.forEach(y => { const { f, m } = frameAt(y), b = new THREE.Mesh(btnGeo, s.btnMat), top = new THREE.Mesh(btnTopGeo, s.btnTopMat); b.quaternion.setFromRotationMatrix(m); b.position.copy(f.p).addScaledVector(f.n, 2.5*MM); b.castShadow = true;
@@ -2084,17 +2079,23 @@ function buildCollar(s){
   const hooded = hoodable(d.kind) && d.hood === 'on' && HOODM;   // the hood's own band takes the place of the collar
   if (!hooded && !C.polo && C.id !== 'raw' && d.kind !== 'baseball') band('back', 'back', C.tall ? 30 : C.id === 'roundx' ? 24 : BACKW[C.id] || 20, (C.tall ? 30 : C.id === 'v5' ? 17 : 10)*(d.kind === 'fish' ? 1.35 : 1));
   if (d.kind === 'baseball'){ add(bandGeo('back', cutPts('back'), 24, 0, 2*MM), s.flatMat); add(bandGeo('front', cutPts('front', 'bb'), 24, 0, 2*MM), s.flatMat); for (let y = 250; y < 838; y += 84) add(patchGeo('front', [[493,y],[531,y],[531,Math.min(838, y + 86)],[493,Math.min(838, y + 86)]], [2,2,2,2], true, true), s.atMat || (s.atMat = new THREE.MeshStandardMaterial({ map:s.tex, roughness:.92, envMapIntensity:.5 }))); }
-  if (d.kind !== 'baseball' && !hooded) switch (C.id){
+  const CM = COLM && d.kind !== 'baseball' && d.kind !== 'hawaii' && !hooded ? COLM[C.id === 'polozip' ? 'polo' : C.id] || null : null;
+  if (CM){ const SP = s.outer.geometry.attributes.position, mm = { leaf:s.flatMat, band:s.plMat, plain:s.prPlain, rib:s.ribMat };
+    CM.parts.forEach(pt => { const n = pt.near.length, P = new Float32Array(n*3);
+      for (let i = 0; i < n; i++){ const j = pt.near[i], o = i*3; P[o] = SP.getX(j) + pt.off[o]*1e-5*K; P[o+1] = SP.getY(j) + pt.off[o+2]*1e-5*K; P[o+2] = SP.getZ(j) - pt.off[o+1]*1e-5*K; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); if (pt.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(pt.uv), 2)); g.setIndex(pt.idx); g.computeVertexNormals(); add(g, mm[pt.mat] || s.flatMat); });
+    if (C.id === 'polo' && !full){ placket(498,526,214,326); buttons(264,300); } if (C.id === 'polozip' && !full){ placket(505,519,214,436); zipper(222,430); } }
+  if (d.kind !== 'baseball' && !hooded && !CM) switch (C.id){
     case 'raw': break;
     // crossed necks: the right band runs on over the left one and stops in the seam on the left band's outer edge (crossBand)
     case 'vx': case 'roundx': { const cut = C.id === 'vx' ? 'v' : 'rx', th = knitBand ? 2.6 : 1.9; band('front', cut, 20, 9); add(crossGeo(crossBand(cut, 20), 20, (th*1.1 + 1.5)*MM), bandMat); } break;
     case 'v': band('front','v',20,9); break;
-    case 'v5': band('front','v5',20,9); break;
+    case 'v5': for (const mr of [0,1]){ const A = cutPts('front','v5arm').filter(q => q.w == null).map(q => mr ? [1024 - q[0], q[1]] : [q[0], q[1]]), E = A[A.length-1]; E.e = [mr ? 1 : -1, .25]; E.cap = true; add(bandGeo('front', A, 23, knitBand ? 9 : 6.3, (knitBand ? 2.6 : 1.9)*MM), bandMat); } break;
     case 'y': for (const mr of [0,1]){ const A = cutPts('front','yarm').map(q => { const o = mr ? [1024 - q[0], q[1]] : [q[0], q[1]]; if (q.length > 2) o[2] = q[2]; return o; }); A[A.length-1].cap = true; add(bandGeo('front', A, 20, knitBand ? 9 : 6.3, (knitBand ? 2.6 : 1.9)*MM), bandMat); } break;
     case 'v3': { if (!s.bodyMat) s.bodyMat = new THREE.MeshStandardMaterial({ roughness:.7, envMapIntensity:.7 }); s.bodyMat.color.set(mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .06)).convertSRGBToLinear();
       add(bandGeo('front', cutPts('front','v3').filter(q => q[0] >= 486 && q[0] <= 538), 5, 2, 1.3*MM), s.bodyMat);
       for (const mr of [0,1]){ const A = cutPts('front','v3arm').map(q => mr ? [1024 - q[0], q[1]] : [q[0], q[1]]), E = A[A.length-1]; E.e = [mr ? 1 : -1, 0]; E.cap = true; add(bandGeo('front', A, 22, knitBand ? 9 : 6.3, (knitBand ? 2.6 : 1.9)*MM), bandMat); } } break;
-    case 'vclosed': band('front','v',19,5); add(patchGeo('front', [[474,257],[550,257],[536,296],[488,296]], [2.9,2.9,2.9,2.9], true), s.prPlain); break;
+    case 'vclosed': band('front','v',19,5); add(patchGeo('front', [[482,263],[542,263],[531,300],[493,300]], [1,1,1.4,1.4], true), s.prPlain); break;
     case 'vflat': band('front','vflat',20,9); break;
     case 'nike': band('front','round',20,10); break;
     case 'adidas': { if (!s.bodyMat) s.bodyMat = new THREE.MeshStandardMaterial({ roughness:.7, envMapIntensity:.7 }); s.bodyMat.color.set(mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .06)).convertSRGBToLinear();
@@ -2108,8 +2109,8 @@ function buildCollar(s){
     // คอวีพับ: a deep folded V band, thick and rolled, with a pale piping along its outer edge (printed on the cloth)
     case 'vfold': add(bandGeo('front', cutPts('front','vr'), 27, 4, 1.6*MM), s.ribMat); add(bandGeo('front', cutPts('front','vr'), 21, 10, 3.4*MM), s.ribMat); break;
     case 'vbutt': band('front','vbutt',20,9); break;
-    case 'vpolo': add(bandGeo('front', cutPts('front','v'), 13, 2, 1.7*MM), s.prPlain); fold('v', 24, 60); break;
-    case 'polovbutt': add(bandGeo('front', cutPts('front','vbutt'), 13, 2, 1.7*MM), s.prPlain); fold('vbutt', 22, 58); break;
+    case 'vpolo': add(bandGeo('front', cutPts('front','v'), 13, 2, 1.7*MM), s.prPlain); fold('v', 38, 52, 44); break;
+    case 'polovbutt': add(bandGeo('front', cutPts('front','vbd'), 15, 2, 1.7*MM), s.prPlain); fold('vbd', 40, 52, 44); break;
     case 'polo': if (!full) { placket(498,526,214,326); buttons(264,300); } fold('round', 13, 56); break;
     case 'polozip': if (!full) { placket(505,519,214,436); zipper(222,430); } fold('round', 11, 56); break;
     case 'mandarin': { const fishy = d.kind === 'fish', gap = fishy ? 3 : full ? 0 : 12, P = cutPts('front','round');   // the stand is split at the centre front so the placket opens right up to the neck
@@ -2128,6 +2129,9 @@ function buildCollar(s){
       for (let i = 0; i < n; i++){ const j = pt.near[i], o = i*3; P[o] = SP.getX(j) + pt.off[o]*1e-5*K; P[o+1] = SP.getY(j) + pt.off[o+2]*1e-5*K; P[o+2] = SP.getZ(j) - pt.off[o+1]*1e-5*K; }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(pt.idx); g.computeVertexNormals();
       const m = new THREE.Mesh(g, mats[pt.mat] || cloth); m.castShadow = true; m.receiveShadow = true; grp.add(m); });
+    if (d.kind === 'fish' && d.mask === 'on' && COLM && COLM.fishmask) COLM.fishmask.parts.forEach(pt => { const n = pt.near.length, P = new Float32Array(n*3);
+      for (let i = 0; i < n; i++){ const j = pt.near[i], o = i*3; P[o] = SP.getX(j) + pt.off[o]*1e-5*K; P[o+1] = SP.getY(j) + pt.off[o+2]*1e-5*K; P[o+2] = SP.getZ(j) - pt.off[o+1]*1e-5*K; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(pt.idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, cloth); m.castShadow = true; m.receiveShadow = true; grp.add(m); });
   }
   // baseball shirts and jackets open all the way down: a full-length placket with buttons, or a zip
   if (full){ const top = d.kind === 'baseball' ? 254 : /^v|^y|polov/.test(C.id) ? 312 : 226, bot = 838;
@@ -2414,7 +2418,7 @@ const hitMeshes = shirts.map(s => s.outer);
 /* ---------- state ---------- */
 const CAM_MIN = SECS[0].x - Math.max(1.2, (SECS[0].n - 1)/2*GAP + .2), CAM_MAX = CAB_POS + CAB_W/2 - 1.1, LOOP_PULL = 2.4;
 let picked = -1, hover = -1, focus = -1, tagFor = -1, navKey = '', touchMode = matchMedia('(hover: none)').matches, hoverCab = false, flipped = false, spin = 0, spinTarget = 0, camX = SECS[0].x, camXT = SECS[0].x, slot = 'c1';
-let W = 1, Hh = 1, aspect = 1, dist = 12, narrow = false, focusT = 0, zoom = 0, zoomT = 0, panY = 0, panYT = 0;
+let W = 1, Hh = 1, aspect = 1, dist = 12, narrow = false, focusT = 0, zoom = 0, zoomT = 0, panY = 0, panYT = 0, tilt = 0;
 function resize(){
   W = innerWidth; Hh = innerHeight; aspect = W/Hh; narrow = W < 760;
   renderer.setSize(W, Hh, false); camera.aspect = aspect;
@@ -2503,6 +2507,8 @@ const KIND_SET = { hawaii:{ collar:'vpolo', sleeveLen:'short', frontNum:'off' },
 const FNUM = [['on','ใส่เบอร์',0],['off','ไม่ใส่เบอร์',0]];
 const BRANDS = [['mark','N7',0],['full','โลโก้เต็ม',0],['round','ตรากลม',0],['none','ไม่ใส่',0]];
 const shSideBtns = segOf('shsides', [['left','เบอร์ขาซ้าย · โลโก้ขาขวา',0],['right','เบอร์ขาขวา · โลโก้ขาซ้าย',0]], 'shSide');
+const MASK_LIVE = true;   // fishing-shirt hood with a face mask (+10): modelled in Blender (collars.json: fishmask)
+const maskBtns = segOf('masks', [['off','ไม่มีผ้าปิดปาก',0],['on','มีผ้าปิดปาก',10]], 'mask');
 const edgeBtns = segOf('edges', EDGES, 'edge'), sleeveBtns = segOf('sleeves', SLEEVES, 'sleeveLen'), brandBtns = segOf('brands', BRANDS, 'brand'), fitBtns = segOf('fits', FITLIST, 'fit'), artBtns = segOf('arts', ARTS, 'art'), fnumBtns = segOf('fnums', FNUM, 'frontNum'), hoodBtns = segOf('hoods', [['off','ไม่มีฮู้ด',0],['on','มีฮู้ด',0]], 'hood');
 const nStripeBtns = segOf('nstripes', [['on','มีเส้นแถบ',0],['off','ไม่มีเส้น',0]], 'neckStripe');
 const bposBtns = segOf('bposs', [['chest','อกซ้าย',0],['hem','ชายเสื้อซ้าย',0]], 'brandPos'), hemBtns = segOf('hems', HEMS, 'hemStyle'), bgzBtns = segOf('bgzs', BGZ, 'bgpZone'), cposBtns = segOf('cposs', [['chest','อกขวา',0],['center','กลางอก',0]], 'crestPos');
@@ -2555,7 +2561,7 @@ function updateDecals(s){ if (s.decals){ s.decals.forEach(m => { s.outer.remove(
   [rim, face].forEach(m => { m.castShadow = true; m.renderOrder = 2; s.outer.add(m); s.decals.push(m); }); }
 function repaint(){ track();
   const s = shirts[picked], fab = FABRIC[s.kit.d.fabric] || FABRIC.micro; drawAtlas(s.cv, s.kit, s.res); s.tex.needsUpdate = true;
-  const ck = [s.kit.d.collar, s.kit.d.trim, edgeNames(s.kit.d), tipOf(s.kit.d), s.kit.d.kind, s.kit.d.hood, s.kit.d.c1, s.kit.d.neckStripe, s.kit.d.fabric, s.kit.d.rev, s.kit.d.sockType, s.kit.d.kind === 'bib' && s.kit.d.rev === 'on' ? JSON.stringify(s.kit.d.other) + !!s.kit.otherLogo + !!s.kit.otherArt + s.res + s.kit.roster.map(r => r.num + r.name).join() : ''].join(); if (s.ck !== ck){ s.ck = ck; buildCollar(s); } fitSleeve(s); updateDecals(s);
+  const ck = [s.kit.d.collar, s.kit.d.trim, edgeNames(s.kit.d), tipOf(s.kit.d), s.kit.d.kind, s.kit.d.hood, s.kit.d.mask, s.kit.d.c1, s.kit.d.neckStripe, s.kit.d.fabric, s.kit.d.rev, s.kit.d.sockType, s.kit.d.kind === 'bib' && s.kit.d.rev === 'on' ? JSON.stringify(s.kit.d.other) + !!s.kit.otherLogo + !!s.kit.otherArt + s.res + s.kit.roster.map(r => r.num + r.name).join() : ''].join(); if (s.ck !== ck){ s.ck = ck; buildCollar(s); } fitSleeve(s); updateDecals(s);
   s.outer.material.roughness = fab.rough; s.outer.material.bumpMap = bumpTexture(fab.bump || fab.id);
   clearTimeout(thumbTimer); thumbTimer = setTimeout(() => { s.thumbImg.src = thumb(s.kit, 132).toDataURL(); }, 250); syncPair();
 }
@@ -2577,7 +2583,7 @@ function syncDesign(){ edgeNote();
     { $('hems').hidden = $('l-bpos').hidden = kd0 === 'shorts'; Object.keys(hemBtns).forEach(e => hemBtns[e].setAttribute('aria-pressed', String(e === (d.hemStyle || 'tag')))); }
     Object.keys(cposBtns).forEach(e => cposBtns[e].setAttribute('aria-pressed', String(e === (d.crestPos === 'center' ? 'center' : 'chest')))); $('cposs').hidden = kd0 === 'shorts';
     const blocked = d.crestPos === 'center' && !crestMid(d); $('cpos-note').hidden = !(blocked || (d.crestPos === 'center' && !logoOf(k))); $('cpos-note').textContent = !logoOf(k) ? 'อัปโหลดโลโก้ทีมก่อน แล้วโลโก้จะไปอยู่กลางอก' : 'เสื้อแบบนี้มีสาบกระดุมหรือซิปกลางอก จึงวางโลโก้กลางอกไม่ได้ โลโก้จะอยู่ที่อกขวาแทน'; } Object.keys(sleeveBtns).forEach(e => sleeveBtns[e].setAttribute('aria-pressed', String(e === (d.sleeveLen || 'short')))); Object.keys(artBtns).forEach(e => artBtns[e].setAttribute('aria-pressed', String(!!k.art && e === (d.art || 'place')))); $('arts').hidden = !k.art; $('art-size').hidden = !(k.art && (d.art || 'place') === 'place'); if (d.artPos) $('in-artsize').value = d.artPos.w;
-  { const kd = d.kind || 'football'; Object.keys(hoodBtns).forEach(e => hoodBtns[e].setAttribute('aria-pressed', String(e === (d.hood || 'off')))); $('f-hood').hidden = !hoodable(kd);
+  { const kd = d.kind || 'football'; Object.keys(hoodBtns).forEach(e => hoodBtns[e].setAttribute('aria-pressed', String(e === (d.hood || 'off')))); $('f-hood').hidden = !hoodable(kd); Object.keys(maskBtns).forEach(e => maskBtns[e].setAttribute('aria-pressed', String(e === (d.mask || 'off')))); $('masks').hidden = !(MASK_LIVE && kd === 'fish' && d.hood === 'on');
     const fixedNeck = !!FIXED_NECK[kd]; $('collars').hidden = fixedNeck; $('neck-note').hidden = !fixedNeck; $('neck-note').textContent = kd === 'hawaii' ? 'เสื้อฮาวายใช้ปกเชิ้ตเปิดและกระดุมยาวตลอดตัว ไม่ต้องเลือกคอ' : kd === 'fish' ? 'เสื้อตกปลาใช้คอตั้งหรือฮู้ด กับซิปครึ่งอก เลือกฮู้ดได้ในแท็บลาย' : kd === 'piste' ? 'เสื้อพิสเตใช้คอตั้งและซิปยาว ผ้าบางเบา' : kd === 'baseball' ? 'เสื้อเบสบอลใช้คอและสาบกระดุมแบบเบสบอลโดยเฉพาะ ไม่ต้องเลือกคอ เลือกเนื้อผ้าได้ในแท็บเนื้อผ้า' : 'แจ็กเก็ตใช้คอตั้งและซิปยาว เลือกมีฮู้ดหรือไม่มีฮู้ดได้ในแท็บลายและสี';
     Object.keys(collarBtns).forEach(c => { collarBtns[c].hidden = kd === 'polo' ? !(COLLAR[c].polo || c === 'mandarin') : kd === 'tee' ? !/^round$|^raw$|^v$/.test(c) : false; }); Object.keys(collarHeads).forEach(g => { collarHeads[g].hidden = !COLLARS.some(C => C.grp === g && !collarBtns[C.id].hidden); });
     Object.keys(fabBtns).forEach(f => { fabBtns[f].hidden = kd === 'tee' ? f !== 'cotton' : f === 'cotton'; }); document.querySelectorAll('#fabs > .lab').forEach(e => { e.hidden = kd === 'tee'; });
@@ -2742,7 +2748,9 @@ const gearSpotY = (kd, key) => { const sp = GEAR_SPOT[kd]; return key === 'brand
 function zoomFab(){ if (flipped) flip(); spinTarget = 0; panYT = -.12; zoomT = 1; }
 function zoomHem(){ if (flipped) flip(); spinTarget = HEM_SPIN; panYT = HEM_PAN; zoomT = HEM_ZOOM; }
 const HEM_SPIN = .3, HEM_PAN = -.5, HEM_ZOOM = .8;
-function zoomCollar(){ if (flipped) flip(); spinTarget = 0; panYT = .4; zoomT = .78; }
+const COL_PAN = .45, COL_ZOOM = .64, COL_TILT = .42;
+let colPanV = COL_PAN;
+function zoomCollar(){ if (flipped) flip(); spinTarget = 0; colPanV = narrow ? .58 : COL_PAN; panYT = colPanV; zoomT = COL_ZOOM; }
 function showTab(t){ if (editSh) setTimeout(() => { if (editSh){ zoomT = .3; panYT = -1.35; } }, 0); ['design','color','text','collar','fabric','team'].forEach(n => { $('tab-' + n).setAttribute('aria-selected', String(n === t)); $('body-' + n).hidden = n !== t; }); document.body.classList.toggle('fab', t === 'fabric');
   if (picked >= 0){ if (t === 'fabric') zoomFab(); else if (t === 'collar') zoomCollar(); else { zoomT = 0; panYT = 0; } } }
 $('tab-design').addEventListener('click', () => { showTab('design'); if (flipped) flip(); });
@@ -3428,7 +3436,7 @@ function frame(){
   if (picked >= 0) focus = -1; else if (touchMode){ let b = -1, bd = gapOf(railKind)*.62; shirts.forEach((s, i) => { const dd = Math.abs(s.home.x - camX); if (dd < bd){ bd = dd; b = i; } }); focus = b; } else focus = hover;
   { let k = 'show', bd = Math.abs(camXT - CAB_POS); SECS.forEach(S => { const dd = Math.abs(S.x - camXT); if (dd < bd){ bd = dd; k = S.k; } });
     if (k !== navKey){ navKey = k; navGroup(k); Object.keys(railBtns).forEach(q => railBtns[q].setAttribute('aria-pressed', String(q === k))); if (railBtns[k].scrollIntoView && picked < 0) railBtns[k].scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' }); if (k !== 'show' && picked < 0) setRail(k, false); } }
-  zoom = damp(zoom, zoomT, 8, dt); panY = damp(panY, panYT, 8, dt); const ez = zoom*zoom*(3 - 2*zoom); GUST.value = reduce ? 0 : 1 - ez*.85;
+  zoom = damp(zoom, zoomT, 8, dt); panY = damp(panY, panYT, 8, dt); tilt = damp(tilt, picked >= 0 && !flipped && zoomT === COL_ZOOM && panYT === colPanV ? COL_TILT : 0, 6, dt); const ez = zoom*zoom*(3 - 2*zoom); GUST.value = reduce ? 0 : 1 - ez*.85;
   const zoomD = zoomFar + ((narrow ? 1.0 : .82) - zoomFar)*ez;
   const sx = narrow ? 0 : -vis*zoomD*aspect*.17, sy = (narrow ? camY + vis*zoomD*(pv ? .36 : pH ? .45 : .44) : camY - .03) - panY*SH*ez + pH/2*(1 - ez);
   spin = damp(spin, spinTarget, reduce ? 30 : 7, dt);
@@ -3437,7 +3445,7 @@ function frame(){
     if (i === picked){
       tmp.set(camX + sx, sy + DROP, camZ - zoomD); s.grp.position.lerp(tmp, 1 - Math.exp(-Kd*dt));
       if (PAIR.grp.visible){ PAIR.grp.position.set(s.grp.position.x, s.grp.position.y - SH - PAIR_GAP, s.grp.position.z); PAIR.grp.rotation.set(0, 0, 0); }
-      s.rot = damp(s.rot, spin - .2*(1 - ez) + ((reduce || down) ? 0 : Math.sin(t*.7)*.16*(1 - ez)), 9, dt); s.hr = damp(s.hr, s.rot, 9, dt); s.grp.rotation.set(0, 0, 0);
+      s.rot = damp(s.rot, spin - .2*(1 - ez) + ((reduce || down) ? 0 : Math.sin(t*.7)*.16*(1 - ez)), 9, dt); s.hr = damp(s.hr, s.rot, 9, dt); s.grp.rotation.set(tilt, 0, 0);
     } else {
       const isF = i === focus, sway = reduce ? 0 : 1;
       s.lift = damp(s.lift, isF ? 1 : 0, 7, dt); s.part = damp(s.part, fsec === s.sec && !isF ? Math.sign(i - focus)*.52 : 0, 7, dt);
