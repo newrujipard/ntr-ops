@@ -30,7 +30,7 @@
   --ink:#17171a;
   --mute:#6b6862;
   --line:rgba(0,0,0,.14);
-  --panel:rgba(255,255,255,.9);
+  --panel:rgba(250,249,246,.96);
   --accent:#17171a;
   --accent-ink:#ffffff;
   --display:"Chakra Petch","IBM Plex Sans Thai",system-ui,sans-serif;
@@ -62,7 +62,7 @@ body.picked .lead{max-width:min(330px,calc(100% - 48px))}
 
 .strip{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px 24px 16px;overflow-x:auto;scrollbar-width:none;transition:opacity .3s}
 .strip::-webkit-scrollbar{display:none}
-.kit{flex:0 0 auto;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:3px;padding:6px 14px 6px 6px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .2s, background .2s;text-align:left}
+.kit{flex:0 0 auto;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:3px;padding:6px 14px 6px 6px;transition:border-color .2s, background .2s;text-align:left}
 .kit img{width:44px;height:40px;display:block;object-fit:contain}
 .kit b{display:block;font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.04em;line-height:1.2}
 .kit small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
@@ -70,7 +70,7 @@ body.picked .lead{max-width:min(330px,calc(100% - 48px))}
 .kit[aria-pressed="true"]{border-color:var(--accent);background:#fff}
 
 /* design panel */
-.panel{position:fixed;right:24px;top:72px;bottom:92px;width:372px;max-width:calc(100% - 32px);transform:translateX(24px);opacity:0;visibility:hidden;background:var(--panel);border:1px solid var(--line);border-radius:4px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:opacity .35s, transform .35s, visibility .35s;display:flex;flex-direction:column}
+.panel{position:fixed;right:24px;top:72px;bottom:92px;width:372px;max-width:calc(100% - 32px);transform:translateX(24px);opacity:0;visibility:hidden;background:var(--panel);border:1px solid var(--line);border-radius:4px;transition:opacity .35s, transform .35s, visibility .35s;display:flex;flex-direction:column}
 body.picked .panel{opacity:1;visibility:visible;transform:none}
 .p-head{padding:16px 18px 0}
 .p-head h2{font-family:var(--display);font-weight:700;font-size:19px;line-height:1.15;margin:0}
@@ -80,6 +80,29 @@ body.picked .panel{opacity:1;visibility:visible;transform:none}
 .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
 .p-body{flex:1;min-height:0;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:16px}
 .p-body[hidden]{display:none}
+/* design steps: a numbered list beside the panel on wide screens, a scrolling row inside the sheet on phones */
+.stepnav{display:flex;flex-direction:column;gap:2px}
+.stepnav .sn-h{margin:2px 8px 6px;font-size:11px;letter-spacing:.08em;color:var(--mute);font-family:var(--display);font-weight:600}
+.stepnav button{display:grid;grid-template-columns:24px 1fr;grid-template-rows:auto auto;column-gap:9px;align-items:center;text-align:left;background:none;border:0;border-radius:4px;padding:7px 8px;color:var(--ink);cursor:pointer;min-width:0}
+.stepnav button[hidden]{display:none}
+.stepnav i{grid-row:1/3;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--display);font-weight:700;font-size:12px;border:1px solid var(--line);color:var(--mute);background:rgba(255,255,255,.6)}
+.stepnav b{font-family:var(--display);font-weight:600;font-size:13.5px;line-height:1.2;white-space:nowrap}
+.stepnav small{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;min-height:1em}
+.stepnav small .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px;vertical-align:-1px;border:1px solid rgba(0,0,0,.18)}
+.stepnav button:hover{background:rgba(0,0,0,.05)}
+.stepnav button[aria-selected="true"]{background:rgba(0,0,0,.08)}
+.stepnav button[aria-selected="true"] i{background:var(--accent);border-color:var(--accent);color:#fff}
+.stephint{margin:-4px 0 0;font-size:13px;color:var(--mute);line-height:1.5}
+.stephint b{color:var(--ink);font-family:var(--display);font-weight:700;font-size:15px;display:block;margin-bottom:1px}
+.stepnext{display:flex;flex:none;align-items:stretch;gap:8px;margin-top:auto;padding-top:6px}
+.stepnext button{flex:1 1 auto;width:auto;padding:10px 12px;font-size:13.5px}
+.stepnext .prev{flex:0 0 auto}
+.stepnext button[hidden]{display:none}
+#body-collar #l-collar{display:none}
+.secth{margin:6px 0 -6px;font-family:var(--display);font-weight:700;font-size:13.5px;color:var(--ink)}
+@media (min-width:761px){
+  .stepnav{position:absolute;right:calc(100% + 10px);top:0;width:164px;max-height:100%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 6px}
+}
 .p-foot{padding:12px 18px 16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .field{display:flex;flex-direction:column;gap:7px;min-width:0}
 .acc{border:1px solid var(--line);border-radius:4px;background:rgba(255,255,255,.55)}
@@ -92,6 +115,7 @@ body.picked .panel{opacity:1;visibility:visible;transform:none}
 .acc.open .acc-b{display:flex}
 .acc-b > .field > .lab:first-child{display:none}
 .acc-b > .field > .lab.keep{display:block}
+.artlist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.artlist button{position:relative;width:56px;height:56px;padding:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#e9e7e2}.artlist canvas{width:100%;height:100%;display:block}.artlist span{position:absolute;left:3px;top:2px;font-size:10.5px;font-weight:600;color:#fff;background:rgba(0,0,0,.55);border-radius:2px;padding:0 4px}.artlist button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
 .range-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute)}
 .range-row input{flex:1}
 
@@ -111,7 +135,7 @@ details.mini{margin-top:8px;border:1px solid var(--line);border-radius:4px;backg
 
 .opts canvas{width:100%;height:auto;display:block;border-radius:2px}
 .opts em,.fabs em{font-style:normal;color:var(--accent);font-family:var(--display);font-weight:600;font-size:11.5px}
-.fcard{position:fixed;left:24px;top:150px;width:312px;border:1px solid var(--line);border-top:2px solid var(--accent);border-radius:4px;padding:12px;display:none;grid-template-columns:1fr 112px;gap:10px 12px;background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.fcard{position:fixed;left:24px;top:150px;width:312px;border:1px solid var(--line);border-top:2px solid var(--accent);border-radius:4px;padding:12px;display:none;grid-template-columns:1fr 112px;gap:10px 12px;background:var(--panel);}
 body.picked.fab .fcard{display:grid}
 body.fab .lead{opacity:0}
 .fcard img{grid-column:1/-1;width:100%;height:132px;object-fit:cover;border-radius:3px;display:block}
@@ -147,7 +171,7 @@ body.fab .lead{opacity:0}
 .gsec{font-family:var(--display);font-weight:700;font-size:15px;margin:18px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--ink)}.gsec:first-child{margin-top:2px}.gsec[hidden]{display:none}
 body.gk #z-fab,body.gk #logo3ds,body.gk #l-logo3d,body.gk #logo3d-note,body.gk #logo3d-eg{display:none!important}
 .gseg{display:flex;flex-wrap:wrap;gap:6px}.gseg button{border:1px solid var(--line);background:#fff;border-radius:3px;padding:8px 11px;font:inherit;font-size:13px;color:var(--ink)}.gseg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.gseg em{font-style:normal;opacity:.7}.gsw button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}.gsw button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}#gear-from{width:100%;font:inherit;font-size:14px;padding:9px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink)}.g2{display:flex;gap:8px}.g2 input:last-child{flex:0 0 84px;min-width:0}.g2 input:first-child{flex:1;min-width:0}
-body.gk #z-collar,body.gk #tab-collar,body.gk:not(.gk-bib) #tab-fabric,body.gk #tab-team,body.gk-sock #tab-color,body.gk-sock #tab-text{display:none}
+body.gk #tab-shape,body.gk-sock #tab-logo,body.gk #z-collar,body.gk #tab-collar,body.gk:not(.gk-bib) #tab-fabric,body.gk #tab-team,body.gk-sock #tab-color,body.gk-sock #tab-text{display:none}
 .bt-opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.bt-opts select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink)}.bt-opts .swatches button.same{width:auto;padding:0 9px;font-size:12px;background:#fff;border-radius:3px;height:26px}.bt-opts .swatches button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
 .swatches button{width:26px;height:26px;border-radius:3px;border:1px solid rgba(0,0,0,.3);padding:0}
 .swatches input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);border-radius:3px;background:none;cursor:pointer}
@@ -271,7 +295,7 @@ body.picked #kindbar{display:none}
 
 
 /* bar of rails at the bottom, name tag under the garment facing the camera, and the product card */
-.pill{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:calc(100% - 20px);background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:24px;padding:5px;box-shadow:0 10px 34px rgba(0,0,0,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .3s, visibility .3s;z-index:2}
+.pill{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:calc(100% - 20px);background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:24px;padding:5px;box-shadow:0 10px 34px rgba(0,0,0,.1);transition:opacity .3s, visibility .3s;z-index:2}
 #railgroups{display:flex;gap:2px;justify-content:center;overflow-x:auto;scrollbar-width:none}#railgroups::-webkit-scrollbar{display:none}
 #railgroups button{flex:0 0 auto;border:0;background:none;border-radius:999px;padding:9px 16px;font-family:var(--display);font-weight:700;font-size:14px;color:var(--mute);white-space:nowrap;transition:background .2s,color .2s}#railgroups button:hover{color:var(--ink)}#railgroups button[aria-pressed=true]{background:var(--ink);color:#fff}
 #railkinds{display:flex;gap:2px;justify-content:center;overflow-x:auto;scrollbar-width:none;margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}#railkinds[hidden]{display:none}
@@ -290,7 +314,7 @@ body:not(.picked) .lead p:not(.eyebrow){font-size:13.5px}
 .tag.on{opacity:1}
 .tag b{display:block;font-weight:700;font-size:14.5px;letter-spacing:.02em}
 .tag small{display:block;color:var(--mute);font-size:12px;font-family:var(--body)}
-.pcard{position:fixed;right:max(24px,7vw);top:50%;width:336px;max-width:calc(100% - 32px);transform:translate(18px,-50%);opacity:0;visibility:hidden;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px;box-shadow:0 22px 60px rgba(0,0,0,.13);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:opacity .35s, transform .35s, visibility .35s;z-index:2}
+.pcard{position:fixed;right:max(24px,7vw);top:50%;width:336px;max-width:calc(100% - 32px);transform:translate(18px,-50%);opacity:0;visibility:hidden;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px;box-shadow:0 22px 60px rgba(0,0,0,.13);transition:opacity .35s, transform .35s, visibility .35s;z-index:2}
 body.preview .pcard{opacity:1;visibility:visible;transform:translate(0,-50%)}
 .pcard .eyebrow{font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.08em;color:var(--mute);margin:0}
 .pcard h2{font-family:var(--display);font-weight:700;font-size:24px;line-height:1.15;margin:0;text-wrap:balance}
@@ -324,7 +348,7 @@ body.preview .strip{display:none}
 .ph-act{display:flex;gap:6px;flex:none}
 .mini{background:none;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-family:var(--display);font-weight:600;font-size:12.5px;color:var(--mute);white-space:nowrap}
 .mini:hover{color:var(--ink);border-color:rgba(0,0,0,.45)}
-#btn-mini{display:none}
+#btn-mini{display:none}#btn-save-m{display:none}
 .tabs{gap:0;overflow-x:auto;scrollbar-width:none;padding-left:10px;padding-right:10px}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:1 0 auto;padding:9px 8px 10px;font-size:13.5px}
@@ -379,7 +403,25 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#17171a;color:#fff;padding:9px 16px;border-radius:999px;font-size:13.5px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:760px){
-  .panel{height:54%}
+  .stepnav{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px;padding:8px 10px 8px;border-bottom:1px solid var(--line)}
+  .stepnav::-webkit-scrollbar{display:none}
+  .stepnav .sn-h,.stepnav small{display:none}
+  .stepnav button{display:flex;flex:0 0 auto;gap:6px;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.6)}
+  .stepnav i{width:20px;height:20px;font-size:11px}
+  .stepnav b{font-size:13px}
+  .stepnav button[aria-selected="true"]{background:var(--ink);border-color:var(--ink)}.stepnav button[aria-selected="true"] b{color:#fff}
+  body.sheetmin .stepnav{display:none!important}
+  .stephint{display:none}
+  .panel{height:58%}
+  .p-foot{display:grid!important;grid-template-columns:auto 1fr auto;align-items:center;gap:8px!important}
+  .p-foot .pf-row,.p-foot>.two{display:contents}
+  .p-foot #btn-save{display:none}
+  .p-foot #btn-send{width:auto;padding:11px 14px!important;white-space:nowrap}
+  .p-foot .qty .step{width:30px;height:34px}.p-foot .qty input{width:44px}
+  .p-foot #price-note,.p-foot #qty-unit{display:none}.p-foot .price{min-width:0}.p-foot .price b{font-size:17px;white-space:nowrap}
+  .p-foot #btn-send{font-size:13.5px!important}
+  .p-foot .price{align-items:flex-start!important;text-align:left!important}
+  #btn-save-m{display:inline-block}
   #btn-mini{display:inline-block}
   body.sheetmin .panel{height:auto}
   body.sheetmin .tabs, body.sheetmin .p-body{display:none!important}
@@ -442,7 +484,7 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
 .eg3d-th img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .eg3d figcaption{padding:8px 10px;font-size:12.5px;color:var(--mute);line-height:1.45}
 /* ---- team room: a dark dressing room with one shirt on the rail for every member of the squad ---- */
-.tr{display:none;--g:#f3c65a;--tx:#f4f1e9;--mu:#a7a297;--ln:rgba(255,255,255,.15);--cd:rgba(15,16,20,.84);color:var(--tx)}
+.tr{display:none;--g:#f3c65a;--tx:#f4f1e9;--mu:#a7a297;--ln:rgba(255,255,255,.15);--cd:rgba(15,16,20,.94);color:var(--tx)}
 body.team .tr{display:block}
 body.team .panel,body.team .zoomctl,body.team .hint,body.team .lead,body.team .strip,body.team .pill,body.team .pcard,body.team .top .right,body.team .fcard,body.team .tag,body.team #kindbar{display:none!important}
 body.team{background:#0a0b0e}
@@ -453,7 +495,7 @@ body.team .top img{filter:invert(1) brightness(1.7)}
 .tr button{color:inherit;font-family:var(--display);font-weight:600}
 .tr :focus-visible{outline-color:var(--g)}
 .tr-act{position:fixed;right:24px;top:14px;display:flex;gap:8px;z-index:3}
-.tr-ghost{background:rgba(255,255,255,.07);border:1px solid var(--ln);border-radius:999px;padding:7px 14px;font-size:13px;white-space:nowrap;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tr-ghost{background:rgba(255,255,255,.07);border:1px solid var(--ln);border-radius:999px;padding:7px 14px;font-size:13px;white-space:nowrap;}
 .tr-ghost:hover{border-color:rgba(255,255,255,.5)}
 .tr-ttl{position:fixed;left:24px;top:66px;z-index:3;pointer-events:none;max-width:min(420px,calc(100% - 48px))}
 .tr-ttl small{display:block;font-family:var(--display);font-weight:600;font-size:11.5px;letter-spacing:.22em;color:var(--g)}
@@ -473,7 +515,7 @@ body.team-sel .tr-stack{opacity:0;pointer-events:none}
 .tr-bot{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:10px 24px 16px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,rgba(10,11,14,0),rgba(10,11,14,.9) 42%)}
 .tr-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
 .tr-chips::-webkit-scrollbar{display:none}
-.tr-chip{flex:0 0 auto;display:flex;align-items:center;gap:9px;background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:6px 13px 6px 7px;text-align:left;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tr-chip{flex:0 0 auto;display:flex;align-items:center;gap:9px;background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:6px 13px 6px 7px;text-align:left;}
 .tr-chip i{font-style:normal;min-width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.1);font-family:"Anton",var(--display);font-weight:400;font-size:19px;letter-spacing:.02em;padding:0 5px}
 .tr-chip b{display:block;font-size:13px;letter-spacing:.05em;line-height:1.2;text-transform:uppercase;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tr-chip small{display:block;font-size:11.5px;color:var(--mu);line-height:1.25;font-weight:500}
@@ -494,7 +536,7 @@ body.team-sel .tr-stack{opacity:0;pointer-events:none}
 .tr-btn.gold{background:var(--g);border-color:var(--g);color:#17130a!important}
 .tr-btn.line{background:#06c755;border-color:#06c755;color:#fff!important}
 .tr-btn.danger{color:#ff9d8f!important}
-.tr-card{position:fixed;right:24px;top:66px;width:348px;max-width:calc(100% - 32px);max-height:calc(100% - 190px);overflow:auto;z-index:3;background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:16px;display:none;flex-direction:column;gap:13px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.tr-card{position:fixed;right:24px;top:66px;width:348px;max-width:calc(100% - 32px);max-height:calc(100% - 190px);overflow:auto;z-index:3;background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:16px;display:none;flex-direction:column;gap:13px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 body.team-sel .tr-card{display:flex}
 .trc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .trc-tag{font-family:var(--display);font-weight:600;font-size:11.5px;letter-spacing:.2em;color:var(--mu)}
@@ -644,18 +686,21 @@ body.team-sel .tr-card{display:flex}
 <aside class="panel" id="panel" aria-label="ออกแบบเสื้อ">
   <div class="p-head">
     <div><h2 id="p-title">—</h2><p class="sub" id="p-sub"></p></div>
-    <div class="ph-act"><button type="button" class="mini" id="btn-mini" aria-expanded="true">ย่อ</button><button type="button" class="mini" id="btn-back">กลับไปที่ราว</button></div>
+    <div class="ph-act"><button type="button" class="mini" id="btn-save-m">บันทึก</button><button type="button" class="mini" id="btn-mini" aria-expanded="true">ย่อ</button><button type="button" class="mini" id="btn-back">กลับไปที่ราว</button></div>
   </div>
   <div class="shbar" id="shbar" hidden><span>กำลังออกแบบ <b>กางเกง</b> ของชุดนี้</span><button type="button" class="mini" id="sh-back">← กลับไปที่เสื้อ</button></div>
   <div class="bface" id="bface" hidden><span>เอี๊ยม 2 สี · กำลังออกแบบ</span><div class="seg gseg" id="bfaces" role="group" aria-label="ออกแบบด้านไหนของเอี๊ยม"></div></div>
-  <div class="tabs" role="tablist">
-    <button type="button" role="tab" id="tab-design" aria-selected="true" aria-controls="body-design">ลาย</button>
-    <button type="button" role="tab" id="tab-color" aria-selected="false" aria-controls="body-color">สี</button>
-    <button type="button" role="tab" id="tab-text" aria-selected="false" aria-controls="body-text">ชื่อ·โลโก้</button>
-    <button type="button" role="tab" id="tab-collar" aria-selected="false" aria-controls="body-collar">คอ</button>
-    <button type="button" role="tab" id="tab-fabric" aria-selected="false" aria-controls="body-fabric">ผ้า</button>
-    <button type="button" role="tab" id="tab-team" aria-selected="false" aria-controls="body-team">รายชื่อ</button>
-  </div>
+  <nav class="stepnav" id="stepnav" role="tablist" aria-label="ขั้นตอนออกแบบ">
+    <p class="sn-h">ขั้นตอนออกแบบ</p>
+    <button type="button" role="tab" id="tab-design" aria-selected="true" aria-controls="body-design"><i>1</i><b>ลาย</b><small></small></button>
+    <button type="button" role="tab" id="tab-color" aria-selected="false" aria-controls="body-color"><i>2</i><b>สี</b><small></small></button>
+    <button type="button" role="tab" id="tab-collar" aria-selected="false" aria-controls="body-collar"><i>3</i><b>คอเสื้อ</b><small></small></button>
+    <button type="button" role="tab" id="tab-shape" aria-selected="false" aria-controls="body-shape"><i>4</i><b>ทรง·แขน</b><small></small></button>
+    <button type="button" role="tab" id="tab-logo" aria-selected="false" aria-controls="body-logo"><i>5</i><b>โลโก้·รูป</b><small></small></button>
+    <button type="button" role="tab" id="tab-text" aria-selected="false" aria-controls="body-text"><i>6</i><b>ชื่อ·เบอร์</b><small></small></button>
+    <button type="button" role="tab" id="tab-fabric" aria-selected="false" aria-controls="body-fabric"><i>7</i><b>ผ้า</b><small></small></button>
+    <button type="button" role="tab" id="tab-team" aria-selected="false" aria-controls="body-team"><i>8</i><b>รายชื่อ·ไซซ์</b><small></small></button>
+  </nav>
 
   <div class="p-body" id="body-design" role="tabpanel" aria-labelledby="tab-design">
     <div class="field" id="f-sock" hidden><p class="note" style="margin:0 0 12px">ถุงเท้าเป็นของสำเร็จรูปจาก Next ไม่ต้องออกแบบ เลือกแบบ สี และจำนวน แล้วส่งให้แอดมินได้เลย</p><span class="lab">1. แบบ</span><div class="seg gseg" id="socktypes" role="group" aria-label="แบบถุงเท้า"></div><div id="f-cutmark" hidden><span class="lab" style="margin-top:14px">ลายบนถุงเท้า</span><div class="seg gseg" id="cutmarks" role="group" aria-label="ลายบนถุงเท้าตัดข้อ"></div></div><span class="lab" style="margin-top:14px">2. สี <b id="sock-colname" style="font-weight:600;color:var(--ink)"></b></span><div class="swatches gsw" id="sockcols" role="group" aria-label="สีถุงเท้า"></div><span class="lab" style="margin-top:14px">3. จำนวน</span><p class="note" style="margin:0">ใส่จำนวนคู่ที่ช่องด้านล่าง ราคารวมคำนวณให้ทันที</p></div>
@@ -705,6 +750,8 @@ body.team-sel .tr-card{display:flex}
     <p class="note" id="tex-note" hidden>เสื้อตัวนี้ใช้ไฟล์ลายตัวอย่างวางลงตรง ๆ จึงเหมือนต้นฉบับ แต่เปลี่ยนสี ชื่อ และเบอร์ไม่ได้ ถ้ากดเลือกลายด้านบน ระบบจะเปลี่ยนเป็นลายกราฟิกที่แก้ได้</p>
   </div>
 
+  <div class="p-body" id="body-shape" role="tabpanel" aria-labelledby="tab-shape" hidden></div>
+  <div class="p-body" id="body-logo" role="tabpanel" aria-labelledby="tab-logo" hidden></div>
   <div class="p-body" id="body-color" role="tabpanel" aria-labelledby="tab-color" hidden>
     <div class="field">
       <span class="lab" id="l-pre">ชุดสีสำเร็จรูป กดครั้งเดียวเปลี่ยนทั้งตัว</span>
@@ -747,12 +794,15 @@ body.team-sel .tr-card{display:flex}
     </div>
     <div class="field">
       <span class="lab" id="l-art">รูปหรือลายของคุณเอง (พิมพ์ลงบนเสื้อ)</span>
-      <div class="two">
-        <label class="btn filebtn">อัปโหลดรูป<input type="file" id="in-art" accept="image/*" aria-label="อัปโหลดรูปหรือลายของคุณเอง"></label>
-        <button class="btn" type="button" id="btn-noart">เอารูปออก</button>
+      <div class="artlist" id="artlist" role="group" aria-label="รูปที่อัปโหลด" hidden></div>
+      <label class="btn filebtn" id="art-add">+ อัปโหลดรูป<input type="file" id="in-art" accept="image/*" multiple aria-label="อัปโหลดรูปหรือลายของคุณเอง เลือกได้หลายรูป"></label>
+      <p class="note" id="art-note" style="margin:6px 0 0"></p>
+      <div id="art-ed" hidden>
+        <span class="lab keep" id="l-artm" style="margin-top:10px">รูปที่เลือก</span>
+        <div class="seg small" id="arts" role="group" aria-labelledby="l-artm"></div>
+        <div id="art-size" style="margin-top:8px"><label class="note" for="in-artsize">ขนาดรูป</label><input type="range" id="in-artsize" min="40" max="760" step="4" value="320" style="width:100%"></div>
+        <div class="two" style="margin-top:8px"><button class="btn" type="button" id="btn-artside">ย้ายไปด้านหลัง</button><button class="btn" type="button" id="btn-noart">ลบรูปนี้</button></div>
       </div>
-      <div class="seg small" id="arts" role="group" aria-labelledby="l-art" style="margin-top:6px"></div>
-      <div id="art-size" hidden style="margin-top:8px"><label class="note" for="in-artsize">ขนาดรูป · ลากรูปบนเสื้อเพื่อเลื่อนตำแหน่ง หมุนเสื้อไปด้านหลังแล้วลากเพื่อย้ายไปไว้ด้านหลัง</label><input type="range" id="in-artsize" min="60" max="760" step="4" value="320" style="width:100%"></div>
     </div>
     <div class="field">
       <span class="lab">โลโก้ทีม</span>
@@ -1494,9 +1544,7 @@ function drawShorts(c, kit, side, flat){
   const d = kit.d, row = kit.roster[kit.row] || { name:'', num:'' };
   c.save(); c.beginPath(); c.rect(0,0,1024,1024); c.clip();
   (PAINT[d.tpl] || PAINT.solid)(c, d); bgPattern(c, d);
-  if (kit.art){ const im = kit.art, m = d.art || 'place'; if (m === 'all'){ const k = Math.max(1024/im.width, 760/im.height), w = im.width*k, h = im.height*k; c.drawImage(im, 512 - w/2, 450 - h/2, w, h); }
-    else if (m === 'tile'){ const tw = 170, th = tw*im.height/im.width; for (let y = 150 - th/2, r = 0; y < 1024; y += th, r++) for (let x = 512 - tw/2 - tw*4 + (r % 2 ? tw/2 : 0); x < 1024; x += tw) c.drawImage(im, x, y, tw, th); }
-    else { const p = d.artPos || { side:'front', x:380, y:420, w:150 }; if (p.side === side){ const w = p.w, h = w*im.height/im.width; c.drawImage(im, p.x - w/2, p.y - h/2, w, h); } } }
+  paintArts(c, kit, side, { aw:1024, ah:760, ay:450, ty:150, mirror:false, def:{ side:'front', x:380, y:420, w:150 } });
   // side panels
   const sp = d.slv || 'same';
   for (const m of [1,-1]){ const X = x => 512 + m*x, band = (a, b, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(X(a - 96),150); c.lineTo(X(b - 96),150); c.quadraticCurveTo(X(b - 14),300,X(b),620); c.lineTo(X(a),620); c.quadraticCurveTo(X(a - 14),300,X(a - 96),150); c.closePath(); c.fill(); };
@@ -1604,11 +1652,24 @@ function nameNum(c, kit, row, side){ const d = kit.d, C = COLLAR[d.collar] || CO
 /* ---------- reversible bib: one bib, a design on each face. k.d is the face being shown/edited (d.face out|in), d.other the other face ---------- */
 const BIB_SHARED = ['kind', 'rev', 'fabric'];
 function bibOther(d){ const c = lum(d.c1) > .5 ? '#184ac4' : '#fade14'; return { tpl:'solid', c1:c, c2:d.c2, c3:d.c3, trim:mix(c, '#000000', .12), ink:lum(c) > .5 ? '#17171a' : '#ffffff', outline:null, chest:d.chest, crest:d.crest, crestTint:d.crestTint, frontNum:d.frontNum, brand:d.brand, font:d.font, bgp:'none' }; }
-function otherKit(k){ const d = k.d, o = d.other || (d.other = bibOther(d)); return { d:Object.assign({}, o, { kind:'bib', rev:'on', fabric:d.fabric }), logo:k.otherLogo || null, art:k.otherArt || null, roster:k.roster, row:k.row }; }
+// ---------- the customer's own pictures: any number of them, each filling the shirt, tiled, or placed and dragged on it ----------
+// k.arts holds the images, k.d.artL the matching placements { m:'place'|'all'|'tile', side, x, y, w } (in d, so undo and saving keep them).
+// Older designs kept one picture in k.art / d.art / d.artPos; artsOf reads both, artFix moves an old one into the list.
+const ART_MAX = 8;
+const artsOf = kit => { if (kit.arts && kit.arts.length){ const L = (kit.d && kit.d.artL) || []; return kit.arts.map((im, i) => [im, L[i] || { m:'place' }, i]); } return kit.art ? [[kit.art, Object.assign({ m:kit.d.art || 'place' }, kit.d.artPos || {}), 0]] : []; };
+function artFix(k){ if (k.art && !(k.arts && k.arts.length)){ k.arts = [k.art]; k.d.artL = [Object.assign({ m:k.d.art || 'place' }, k.d.artPos || { side:'front', x:512, y:640, w:320 })]; } k.art = null;
+  if (!k.arts) k.arts = []; if (!k.d.artL) k.d.artL = []; k.d.artL.length = k.arts.length; for (let i = 0; i < k.arts.length; i++) if (!k.d.artL[i]) k.d.artL[i] = { m:'place', side:'front', x:512, y:640, w:320 };
+  if (k.artSel == null || k.artSel >= k.arts.length) k.artSel = k.arts.length - 1; return k; }
+function paintArts(c, kit, side, o){ const A = artsOf(kit); if (!A.length) return;
+  A.filter(a => (a[1].m || 'place') !== 'place').concat(A.filter(a => (a[1].m || 'place') === 'place')).forEach(([im, p]) => { const m = p.m || 'place';
+    if (m === 'all'){ const k = Math.max(o.aw/im.width, o.ah/im.height), w = im.width*k, h = im.height*k; c.save(); if (o.mirror && side === 'back'){ c.translate(1024,0); c.scale(-1,1); } c.drawImage(im, 512 - w/2, o.ay - h/2, w, h); c.restore(); }
+    else if (m === 'tile'){ const tw = 170, th = tw*im.height/im.width; c.save(); if (o.mirror && side === 'back'){ c.translate(1024,0); c.scale(-1,1); } for (let y = o.ty - th/2, r = 0; y < 1024; y += th, r++) for (let x = 512 - tw/2 - tw*4 + (r % 2 ? tw/2 : 0); x < 1024; x += tw) c.drawImage(im, x, y, tw, th); c.restore(); }
+    else { const q = p.side ? p : Object.assign({}, o.def, p); if (q.side === side){ const w = q.w, h = w*im.height/im.width; c.drawImage(im, q.x - w/2, q.y - h/2, w, h); } } }); }
+function otherKit(k){ const d = k.d, o = d.other || (d.other = bibOther(d)); return { d:Object.assign({}, o, { kind:'bib', rev:'on', fabric:d.fabric }), logo:k.otherLogo || null, art:k.otherArt || null, arts:k.otherArts || null, roster:k.roster, row:k.row }; }
 function swapFace(k){ rawSwap(k); k.hist = null; }
 function rawSwap(k){ const d = k.d, o = d.other || bibOther(d), mine = Object.assign({}, d); delete mine.other; delete mine.face; BIB_SHARED.forEach(f => delete mine[f]);
   k.d = Object.assign({}, o, { kind:d.kind, rev:d.rev, fabric:d.fabric, face:d.face === 'in' ? 'out' : 'in', other:mine });
-  [k.logo, k.otherLogo] = [k.otherLogo || null, k.logo]; [k.art, k.otherArt] = [k.otherArt || null, k.art]; }
+  [k.logo, k.otherLogo] = [k.otherLogo || null, k.logo]; [k.art, k.otherArt] = [k.otherArt || null, k.art]; [k.arts, k.otherArts] = [k.otherArts || [], k.arts || []]; k.artSel = null; }
 /* ---------- gear artwork ---------- */
 const TOTE_K = 1024/1200, tq = (c, pts) => pts.forEach((p, i) => (i ? c.lineTo : c.moveTo).call(c, p[0]*TOTE_K, p[1]*TOTE_K));
 function gearBez(p0, p1, p2, p3, n){ const o = []; for (let i = 0; i <= n; i++){ const t = i/n, u = 1 - t; o.push([u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0], u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]]); } return o; }
@@ -1636,9 +1697,7 @@ function gearSleeves(c, d){ bg(c, d.c1); for (const m of [1,-1]){ const X = x =>
 function drawGear(c, kit, side, flat){ const d = kit.d, kd = d.kind, row = kit.roster[kit.row] || { name:'', num:'' }, P = gearPx(kd), sp = GEAR_SPOT[kd][side === 'back' ? 'b' : 'f'];
   c.save(); c.beginPath(); c.rect(0,0,1024,1024); c.clip();
   bg(c, d.c1); c.save(); if (side === 'back'){ c.translate(1024,0); c.scale(-1,1); } gearFit(c, kd); (d.tpl === 'sleeves' && kd !== 'tote' ? gearSleeves : PAINT[d.tpl] || PAINT.solid)(c, d); c.restore(); bgPattern(c, d);
-  if (kit.art){ const im = kit.art, m = d.art || 'place'; if (m === 'all'){ const k = Math.max(P.w/im.width, 1024/im.height), w = im.width*k, h = im.height*k; c.drawImage(im, 512 - w/2, 512 - h/2, w, h); }
-    else if (m === 'tile'){ const tw = 170, th = tw*im.height/im.width; for (let y = -th/2, r = 0; y < 1024; y += th, r++) for (let x = 512 - tw/2 - tw*4 + (r % 2 ? tw/2 : 0); x < 1024; x += tw) c.drawImage(im, x, y, tw, th); }
-    else { const p = d.artPos || { side:'front', x:512, y:480, w:220 }; if (p.side === side){ const w = p.w, h = w*im.height/im.width; c.drawImage(im, p.x - w/2, p.y - h/2, w, h); } } }
+  paintArts(c, kit, side, { aw:P.w, ah:1024, ay:512, ty:0, mirror:false, def:{ side:'front', x:512, y:480, w:220 } });
   if (kd === 'tote' && side !== 'back'){ /* nothing printed under the scoop: the white neck band below reads as the collar */ }
   // print: mark, crest, team name, number
   if (!kit.plain){ const gb = GEAR_BRAND[kd]; if ((side === 'back') === (gb[0] === 'back')) gearMark(c, d, 512, gb[1], kd === 'bib' ? 92 : kd === 'tote' ? 80 : 108);
@@ -1698,10 +1757,7 @@ function drawSide(c, kit, side, flat){
   (PAINT[d.tpl] || PAINT.solid)(c, d);
   bgPattern(c, d);
   c.restore();
-  if (kit.art){ const im = kit.art, m = d.art || 'place', fitIn = (cx, cy, bw, bh) => { const k = Math.min(bw/im.width, bh/im.height), w = im.width*k, h = im.height*k; c.drawImage(im, cx - w/2, cy - h/2, w, h); };
-    if (m === 'all'){ const k = Math.max(1024/im.width, 760/im.height), w = im.width*k, h = im.height*k; c.save(); if (side === 'back'){ c.translate(1024,0); c.scale(-1,1); } c.drawImage(im, 512 - w/2, 480 - h/2, w, h); c.restore(); }
-    else if (m === 'tile'){ const tw = 170, th = tw*im.height/im.width; c.save(); if (side === 'back'){ c.translate(1024,0); c.scale(-1,1); } for (let y = 150 - th/2, r = 0; y < 1024; y += th, r++) for (let x = 512 - tw/2 - tw*4 + (r % 2 ? tw/2 : 0); x < 1024; x += tw) c.drawImage(im, x, y, tw, th); c.restore(); }
-    else { const p = d.artPos || { side:'front', x:512, y:640, w:320 }; if (p.side === side){ const w = p.w, h = w*im.height/im.width; c.drawImage(im, p.x - w/2, p.y - h/2, w, h); } } }
+  paintArts(c, kit, side, { aw:1024, ah:760, ay:480, ty:150, mirror:true, def:{ side:'front', x:512, y:640, w:320 } });
   if (d.sleeveLen === 'long' && !flat) forearmWarp(c);
   sleevePrint(c, d);
   if (d.shoulder){ c.strokeStyle = d.c3; c.lineWidth = 7;
@@ -1757,7 +1813,7 @@ function sockThumb(c, d){ const col = d.c1, light = lum(col) > .5, cut = d.sockT
   c.fillStyle = light ? 'rgba(0,0,0,.1)' : 'rgba(255,255,255,.12)'; c.fillRect(cut ? 400 : 380, cut ? 150 : 130, 222, 60); if (!cut && (d.sockType || 'grip') === 'grip'){ c.fillStyle = lum(col) < .12 ? '#fafafa' : '#141418'; for (let i = 0; i < 6; i++) c.fillRect(520 + i*44, 800 + i*20, 22, 22); } }
 function thumb(kit, size, over, crop){
   const sc = scratch.getContext('2d'); sc.clearRect(0,0,1024,1024); sc.save();
-  const k = over ? Object.assign({}, kit, { d:Object.assign({}, kit.d, { chest:'', sleeve:'' }, over, { sleeveLen:'short' }), logo:null, art:over.tpl ? null : kit.art, roster:[{name:'',num:''}], row:0, plain:!!crop }) : Object.assign({}, kit, { d:Object.assign({}, kit.d, { sleeveLen:'short' }) });
+  const k = over ? Object.assign({}, kit, { d:Object.assign({}, kit.d, { chest:'', sleeve:'' }, over, { sleeveLen:'short' }), logo:null, art:over.tpl ? null : kit.art, arts:over.tpl ? null : kit.arts, roster:[{name:'',num:''}], row:0, plain:!!crop }) : Object.assign({}, kit, { d:Object.assign({}, kit.d, { sleeveLen:'short' }) });
   if (k.d.kind === 'sock'){ sockThumb(sc, k.d); sc.restore(); crop = null; over = null; }
   else { if (k.d.kind === 'shorts') shortsOutline(sc); else if (GEAR[k.d.kind]){ sc.beginPath(); sc.rect(0,0,1024,1024); } else outline(sc, 'front', (COLLAR[k.d.collar] || COLLAR.round).hole || (COLLAR[k.d.collar] || COLLAR.round).cut); sc.clip(); drawSide(sc, k, 'front', true); sc.restore(); }
   const r = crop || [80,110,864,778], o = el('canvas', { width:size, height:Math.round(size*r[3]/r[2]) }), x = o.getContext('2d'); if (crop){ x.fillStyle = '#74747c'; x.fillRect(0,0,o.width,o.height); } x.drawImage(scratch, r[0], r[1], r[2], r[3], 0, 0, o.width, o.height); return o;
@@ -2581,6 +2637,7 @@ function fabCard(F){
 }
 const segOf = (box, list, key) => { const m = {}; list.forEach(([id, name, add]) => { const b = el('button', { type:'button' }, name, add ? el('em', { textContent:' +' + add }) : ''); b.addEventListener('click', () => { const d = cur().d;
     if (key === 'kind'){ d.kind = id; Object.assign(d, KIND_SET[id] || {}); if (COLLAR[d.collar] == null) d.collar = 'round'; }
+    else if (key === 'art'){ const k = artFix(cur()), a = k.d.artL[k.artSel]; if (a) a.m = id; }
     else if (key !== 'edge'){ d[key] = id; if (key === 'brand') d.brandPos = null; if (key === 'fit' && id === 'over'){ let n = 0; (shirtKit().roster || []).forEach(r => { const z = sizeFix(d, r.size); if (z !== r.size){ r.size = z; n++; } }); if (n) toast('ทรง Oversize มีไซซ์ S ถึง 2XL ปรับไซซ์ในรายชื่อให้แล้ว ' + n + ' คน'); } } else { const e = {}; EDGES.forEach(x => { if (x[0] !== 'none' && hasEdge(d, x[0])) e[x[0]] = true; }); d.edge = null; if (id === 'none') d.edges = {}; else { if (e[id]) delete e[id]; else e[id] = true; d.edges = e; } }
     changed(); if (key !== 'edge' || hasEdge(d, id)) trimView(key, id); }); $(box).append(b); m[id] = b; }); return m; };
 const EDGE_NOTE = { none:'ขอบแขนและคอใช้ผ้าเดียวกับตัวเสื้อ', collar:'ปกทอ: ปกหรือขอบคอเป็นผ้าทอลายริ้ว มีเส้นคาด 2 เส้น', placket:'สาปทอ: สาบกระดุมเป็นผ้าทอ มีเส้นคาดสองข้าง', sleeve:'แขนทอ: ปลายแขนเป็นผ้าทอลายริ้ว มีเส้นคาด 2 เส้น' };
@@ -2589,7 +2646,7 @@ function trimView(key, id){ if (editSh){ zoomT = .3; panYT = -1.35; return; } if
   else if (key === 'hood'){ if (!flipped) flip(); zoomT = .2; panYT = .25; }
   else if (key === 'frontNum' || key === 'shSide'){ if (flipped) flip(); spinTarget = 0; zoomT = 0; panYT = 0; }
   else if (key === 'hemStyle') zoomHem();
-  else if (key === 'art'){ const d = cur().d; if (id === 'place' && !d.artPos) d.artPos = { side:'front', x:512, y:640, w:320 }; if (id === 'place' && (d.artPos.side === 'back') !== flipped) flip(); spinTarget = 0; zoomT = 0; panYT = 0; repaint(); syncDesign(); }
+  else if (key === 'art'){ const k = artFix(cur()), a = k.d.artL[k.artSel]; if (a && id === 'place'){ if (!a.side) Object.assign(a, { side:'front', x:512, y:640, w:320 }); if ((a.side === 'back') !== flipped) flip(); } spinTarget = 0; zoomT = 0; panYT = 0; repaint(); syncDesign(); }
   else if (key === 'fit' || /^(set|shTpl|shSlv|shNum|bgpZone|bgpStr|crestPos|brandPos)$/.test(key)){ if (flipped) flip(); spinTarget = 0; zoomT = 0; panYT = 0; }
   else if (key === 'brand' && isGear(cur().d)){ if (cur().d.brand !== 'none'){ const [sd, y] = gearSpotY(cur().d.kind, 'brand'); gearFocus(sd, y, .66); } }
   else if (key === 'frontNum' && isGear(cur().d)){ const [sd, y] = gearSpotY(cur().d.kind, 'num'); gearFocus(sd, y, .45); }
@@ -2712,7 +2769,12 @@ const accOpen = id => { const a = $(id).closest('.acc'); return !a || a.classLis
 // Drawing all of them inside every change made dragging a colour feel heavy on phones (each one paints a whole shirt).
 const TQ = new Map(); let TQt = 0;
 function lazyThumb(cv, f){ TQ.set(cv, f); clearTimeout(TQt); TQt = setTimeout(runTQ, 170); }
-function runTQ(){ let n = 0; const t0 = performance.now(); for (const [cv, f] of TQ){ TQ.delete(cv); const x = cv.getContext('2d'); x.clearRect(0,0,cv.width,cv.height); x.drawImage(f(), 0, 0); if (++n >= 2 && performance.now() - t0 > 14) break; } if (TQ.size) TQt = setTimeout(runTQ, 10); }
+const idle = window.requestIdleCallback ? (f => requestIdleCallback(f, { timeout:600 })) : (f => setTimeout(() => f({ timeRemaining:() => 8, didTimeout:false }), 30));
+let TQidle = false;
+function runTQ(){ if (TQidle) return; TQidle = true; idle(dl => { TQidle = false; let n = 0;
+  for (const [cv, f] of TQ){ if (!cv.offsetParent) continue; TQ.delete(cv); const x = cv.getContext('2d'); x.clearRect(0,0,cv.width,cv.height); x.drawImage(f(), 0, 0); n++; if (dl.timeRemaining() < 6 && !dl.didTimeout) break; if (dl.didTimeout && n >= 2) break; }
+  if ([...TQ.keys()].some(cv => cv.offsetParent)) runTQ(); }); }
+const kickTQ = () => { if (TQ.size) setTimeout(runTQ, 60); };   // pictures waiting in a step or section that was hidden get drawn when it opens
 function syncDesign(){ edgeNote();
   const oT = accOpen('tpls'), oS = accOpen('slvs'), oB = accOpen('bgps');
   const k = cur(), d = k.d, ck = [picked, d.kind, d.c1, d.c2, d.c3, d.trim, d.ink, d.collar, d.shoulder, hasEdge(d, 'sleeve')].join(), tk = ck + (d.slv || ''), sk = ck + d.tpl;
@@ -2726,10 +2788,10 @@ function syncDesign(){ edgeNote();
     Object.keys(bgzBtns).forEach(e => bgzBtns[e].setAttribute('aria-pressed', String(e === (d.bgpZone || 'all')))); $('in-bgpamt').value = bgpAmt(d);
     { $('hems').hidden = $('l-bpos').hidden = kd0 === 'shorts'; Object.keys(hemBtns).forEach(e => hemBtns[e].setAttribute('aria-pressed', String(e === (d.hemStyle || 'tag')))); }
     Object.keys(cposBtns).forEach(e => cposBtns[e].setAttribute('aria-pressed', String(e === (d.crestPos === 'center' ? 'center' : 'chest')))); $('cposs').hidden = kd0 === 'shorts';
-    const blocked = d.crestPos === 'center' && !crestMid(d); $('cpos-note').hidden = !(blocked || (d.crestPos === 'center' && !logoOf(k))); $('cpos-note').textContent = !logoOf(k) ? 'อัปโหลดโลโก้ทีมก่อน แล้วโลโก้จะไปอยู่กลางอก' : 'เสื้อแบบนี้มีสาบกระดุมหรือซิปกลางอก จึงวางโลโก้กลางอกไม่ได้ โลโก้จะอยู่ที่อกขวาแทน'; } Object.keys(sleeveBtns).forEach(e => sleeveBtns[e].setAttribute('aria-pressed', String(e === (d.sleeveLen || 'short')))); Object.keys(artBtns).forEach(e => artBtns[e].setAttribute('aria-pressed', String(!!k.art && e === (d.art || 'place')))); $('arts').hidden = !k.art; $('art-size').hidden = !(k.art && (d.art || 'place') === 'place'); if (d.artPos) $('in-artsize').value = d.artPos.w;
+    const blocked = d.crestPos === 'center' && !crestMid(d); $('cpos-note').hidden = !(blocked || (d.crestPos === 'center' && !logoOf(k))); $('cpos-note').textContent = !logoOf(k) ? 'อัปโหลดโลโก้ทีมก่อน แล้วโลโก้จะไปอยู่กลางอก' : 'เสื้อแบบนี้มีสาบกระดุมหรือซิปกลางอก จึงวางโลโก้กลางอกไม่ได้ โลโก้จะอยู่ที่อกขวาแทน'; } Object.keys(sleeveBtns).forEach(e => sleeveBtns[e].setAttribute('aria-pressed', String(e === (d.sleeveLen || 'short')))); artUI(k);
   $('f-slvlogo').hidden = !slvOk(d); $('btn-uncut').hidden = !(k.logo && k.logo.orig);
   { const kd = d.kind || 'football'; Object.keys(hoodBtns).forEach(e => hoodBtns[e].setAttribute('aria-pressed', String(e === (d.hood || 'off')))); $('f-hood').hidden = !hoodable(kd); Object.keys(maskBtns).forEach(e => maskBtns[e].setAttribute('aria-pressed', String(e === (d.mask || 'off')))); $('masks').hidden = !(MASK_LIVE && kd === 'fish' && d.hood === 'on');
-    const fixedNeck = !!FIXED_NECK[kd]; $('collars').hidden = fixedNeck; $('neck-note').hidden = !fixedNeck; $('neck-note').textContent = kd === 'hawaii' ? 'เสื้อฮาวายใช้ปกเชิ้ตเปิดและกระดุมยาวตลอดตัว ไม่ต้องเลือกคอ' : kd === 'fish' ? 'เสื้อตกปลาใช้คอตั้งหรือฮู้ด กับซิปครึ่งอก เลือกฮู้ดได้ในแท็บลาย' : kd === 'piste' ? 'เสื้อพิสเตใช้คอตั้งและซิปยาว ผ้าบางเบา' : kd === 'baseball' ? 'เสื้อเบสบอลใช้คอและสาบกระดุมแบบเบสบอลโดยเฉพาะ ไม่ต้องเลือกคอ เลือกเนื้อผ้าได้ในแท็บเนื้อผ้า' : 'แจ็กเก็ตใช้คอตั้งและซิปยาว เลือกมีฮู้ดหรือไม่มีฮู้ดได้ในแท็บลายและสี';
+    const fixedNeck = !!FIXED_NECK[kd]; $('collars').hidden = fixedNeck; $('neck-note').hidden = !fixedNeck; $('neck-note').textContent = kd === 'hawaii' ? 'เสื้อฮาวายใช้ปกเชิ้ตเปิดและกระดุมยาวตลอดตัว ไม่ต้องเลือกคอ' : kd === 'fish' ? 'เสื้อตกปลาใช้คอตั้งหรือฮู้ด กับซิปครึ่งอก เลือกฮู้ดได้ในขั้นทรง·แขน' : kd === 'piste' ? 'เสื้อพิสเตใช้คอตั้งและซิปยาว ผ้าบางเบา' : kd === 'baseball' ? 'เสื้อเบสบอลใช้คอและสาบกระดุมแบบเบสบอลโดยเฉพาะ ไม่ต้องเลือกคอ เลือกเนื้อผ้าได้ในขั้นผ้า' : 'แจ็กเก็ตใช้คอตั้งและซิปยาว เลือกมีฮู้ดหรือไม่มีฮู้ดได้ในขั้นทรง·แขน';
     Object.keys(collarBtns).forEach(c => { collarBtns[c].hidden = kd === 'polo' ? !(COLLAR[c].polo || c === 'mandarin') : kd === 'tee' ? !/^round$|^raw$|^v$/.test(c) : false; }); Object.keys(collarHeads).forEach(g => { collarHeads[g].hidden = !COLLARS.some(C => C.grp === g && !collarBtns[C.id].hidden); });
     Object.keys(fabBtns).forEach(f => { fabBtns[f].hidden = kd === 'tee' ? f !== 'cotton' : f === 'cotton'; }); document.querySelectorAll('#fabs > .lab').forEach(e => { e.hidden = kd === 'tee'; });
     $('tpls').closest('.field').hidden = kd === 'tee'; if (kd === 'tee') $('f-slv').hidden = true;
@@ -2758,16 +2820,15 @@ const ACCS = [];
 function mkAcc(fields, valueFn, open, title){
   fields = fields.filter(Boolean); const lab = fields[0].querySelector('.lab'), t = el('span', { className:'acc-t' }), v = el('span', { className:'acc-v' }), h = el('button', { type:'button', className:'acc-h' }, t, v, el('i', { textContent:'⌄' })), b = el('div', { className:'acc-b' }), box = el('div', { className:'acc' + (open ? ' open' : '') }, h, b);
   fields[0].before(box); fields.forEach(f => b.append(f)); h.setAttribute('aria-expanded', String(!!open));
-  h.addEventListener('click', () => { const on = !box.classList.contains('open'); box.parentElement.querySelectorAll(':scope > .acc.open').forEach(a => { a.classList.remove('open'); a.firstChild.setAttribute('aria-expanded','false'); }); box.classList.toggle('open', on); h.setAttribute('aria-expanded', String(on)); if (on) syncDesign(); if (on) setTimeout(() => box.scrollIntoView({ block:'nearest', behavior:'smooth' }), 30); });
+  h.addEventListener('click', () => { const on = !box.classList.contains('open'); box.parentElement.querySelectorAll(':scope > .acc.open').forEach(a => { a.classList.remove('open'); a.firstChild.setAttribute('aria-expanded','false'); }); box.classList.toggle('open', on); h.setAttribute('aria-expanded', String(on)); if (on){ syncDesign(); kickTQ(); } if (on) setTimeout(() => box.scrollIntoView({ block:'nearest', behavior:'smooth' }), 30); });
   ACCS.push({ box, fields, t, v, lab, valueFn, title }); return box; }
 function accRefresh(){ const k = cur(); ACCS.forEach(a => { a.box.hidden = a.fields.every(f => f.hidden); a.t.textContent = a.title || (a.lab ? a.lab.textContent.replace(/\s*\(.*$/, '') : ''); try { a.v.textContent = a.valueFn(k, k.d) || ''; } catch(e){ a.v.textContent = ''; } }); }
 { const sf = $('sleeves').closest('.field'), lb = el('span', { className:'lab', id:'l-shape' }); lb.textContent = 'แขนและทรงเสื้อ'; lb.hidden = true; sf.prepend(lb); }
-mkAcc([$('sleeves').closest('.field'), $('fits').closest('.field'), $('f-hood')], (k, d) => { const kd = d.kind || 'football'; return [NO_SLEEVE[kd] ? '' : nameOf(SLEEVES, d.sleeveLen), nameOf(FITLIST, d.fit || 'normal'), hoodable(kd) ? (d.hood === 'on' ? 'มีฮู้ด' : 'ไม่มีฮู้ด') : ''].filter(Boolean).join(' · '); });
 $('sleeves').closest('.field').querySelector('.lab').classList.add('keep'); $('fits').closest('.field').querySelector('.lab').classList.add('keep'); $('f-hood').querySelector('.lab').classList.add('keep');
 mkAcc([$('tpls').closest('.field')], (k, d) => d.tex ? 'ไฟล์ลายตัวอย่าง' : TPL[d.tpl], true);
 mkAcc([$('f-bgp')], (k, d) => (d.bgp || 'none') === 'none' ? 'ไม่มี' : BGP[d.bgp]);
 mkAcc([$('f-slv')], (k, d) => SLV[d.slv || 'same']);
-mkAcc([$('in-art').closest('.field')], (k, d) => k.art ? 'มีรูป · ' + nameOf(ARTS, d.art || 'place') : 'ยังไม่มี');
+mkAcc([$('in-art').closest('.field')], (k, d) => { const n = artsOf(k).length; return n ? 'มี ' + n + ' รูป' : 'ยังไม่มี'; });
 mkAcc([$('in-logo').closest('.field')], (k, d) => !logoOf(k) ? 'ไม่มี' : isGear(d) ? 'กลางด้านหน้า' : ((d.kind || 'football') === 'shorts' ? (d.shSide === 'right' ? 'ขาซ้าย' : 'ขาขวา') : crestMid(d) ? 'กลางอก' : 'อกขวา') + (d.logoMode === '3d' ? ' · 3D' : ''));
 mkAcc([$('f-slvlogo')], (k, d) => { const t = sd => (k.slv && k.slv[sd] ? 'รูป' : '') + (k.slv && k.slv[sd] && d['slv' + sd] ? '+' : '') + (d['slv' + sd] ? 'ข้อความ' : ''); const R = t('R'), L = t('L'); return !R && !L ? 'ไม่มี' : [R && 'ขวา: ' + R, L && 'ซ้าย: ' + L].filter(Boolean).join(' · '); });
 mkAcc([$('fonts').closest('.field')], (k, d) => (FONTS[d.font] || FONTS.anton)[0], false, 'แบบตัวอักษร');
@@ -2776,8 +2837,43 @@ mkAcc([$('fonts').closest('.field')], (k, d) => (FONTS[d.font] || FONTS.anton)[0
   const back = mkAcc([$('f-gname'), $('f-backtext')], (k, d) => { if (isGear(d)){ const r = k.roster[0] || {}; return [r.name, r.num].filter(Boolean).join(' ') || 'ไม่ใส่'; } return d.backText || 'ไม่มีข้อความใต้เบอร์'; }, false, 'ด้านหลัง');
   const brand = mkAcc([F('brands')], (k, d) => { if (isGear(d)) return nameOf(BRANDS, d.brand || 'mark'); const sh = (d.kind || 'football') === 'shorts', cb = sh ? d.brand || 'mark' : chestBrand(d, !!logoOf(k) && crestMid(d)); return (sh ? '' : 'อก: ') + nameOf(BRANDS, cb) + (sh ? '' : ' · ชาย: ' + nameOf(HEMS, d.hemStyle || 'tag')); }, false, 'โลโก้แบรนด์ N7');
   [F('in-chest'), F('fnums'), $('f-gname'), $('f-backtext'), F('brands')].forEach(keep);
-  body.append($('in-logo').closest('.acc'), front, back, $('f-slvlogo').closest('.acc'), $('fonts').closest('.acc'), brand, $('in-art').closest('.acc')); }
-$('f-set').after(ACCS[0].box);
+  body.append(front, back, $('fonts').closest('.acc')); front.classList.add('open'); front.firstChild.setAttribute('aria-expanded','true');
+  const lg = $('body-logo'); lg.append($('in-logo').closest('.acc'), $('in-art').closest('.acc'), $('f-slvlogo').closest('.acc'), brand); const la = $('in-logo').closest('.acc'); la.classList.add('open'); la.firstChild.setAttribute('aria-expanded','true'); }
+// ---------- design steps ----------
+// Fields are regrouped into eight steps in the order a team usually decides: look, colours, collar, shape, logos, names, fabric, players.
+// The fields keep their ids and handlers; only where they sit changes.
+const STEP_LIST = ['design','color','collar','shape','logo','text','fabric','team'];
+const STEP_HINT = { design:['ลายเสื้อ','เลือกลายตัวเสื้อก่อน แล้วค่อยแต่งลายแขนหรือลายพื้นหลังเพิ่มได้'], color:['สีเสื้อ','กดชุดสีเพื่อเปลี่ยนทั้งตัวในครั้งเดียว หรือเลือกทีละส่วนด้านล่าง'],
+  collar:['คอเสื้อ','คอแต่ละแบบราคาต่างกัน ตัวเลขใต้รูปคือราคาที่บวกต่อตัว'], shape:['ทรงและแขน','แขนสั้นหรือยาว ทรงเสื้อ และสั่งกางเกงเป็นชุด'],
+  logo:['โลโก้และรูป','โลโก้ทีม รูปหรือลายของคุณเอง (ใส่ได้หลายรูป) และโลโก้หรือข้อความบนแขน'], text:['ชื่อและเบอร์','ชื่อทีมบนหน้าอก เบอร์ ข้อความด้านหลัง และแบบตัวอักษร ชื่อนักเตะแต่ละคนใส่ในขั้นรายชื่อ'],
+  fabric:['เนื้อผ้า','กดผ้าแต่ละแบบเพื่อดูความหนา การระบายอากาศ และข้อดีข้อเสีย'] };
+{ const F = id => $(id).closest('.field'), A = id => $(id).closest('.acc');
+  const shape = $('body-shape'); shape.append($('f-set'), F('sleeves'), F('fits'), $('f-hood')); [F('sleeves'), F('fits'), $('f-hood')].forEach(f => { const l = f.querySelector('.lab'); if (l) l.classList.add('keep'); });
+  const des = $('body-design'); des.append(A('tpls'), A('slvs'), A('bgps'), $('tex-note'));
+  const col = $('body-color'), nc = $('f-neckcol'); nc.prepend(el('p', { className:'secth', textContent:'สีคอเสื้อ' })); col.append(nc);
+  STEP_LIST.forEach(n => { const body = $('body-' + n); if (!body || n === 'team') return; const h = STEP_HINT[n]; if (h) body.prepend(el('p', { className:'stephint' }, el('b', { textContent:h[0] }), h[1]));
+    const prev = el('button', { type:'button', className:'btn prev', textContent:'← ย้อน' }), next = el('button', { type:'button', className:'btn main next' }), row = el('div', { className:'stepnext' }, prev, next);
+    prev.addEventListener('click', () => goStep(n, -1)); next.addEventListener('click', () => goStep(n, 1)); body.append(row); }); }
+const stepOn = n => { const t = $('tab-' + n); return t && !t.hidden && getComputedStyle(t).display !== 'none'; };
+function goStep(from, dir){ let i = STEP_LIST.indexOf(from); do { i += dir; } while (i >= 0 && i < STEP_LIST.length && !stepOn(STEP_LIST[i])); const n = STEP_LIST[i]; if (!n) return; $('tab-' + n).click(); }
+function stepNav(){ if (picked < 0) return; const k = cur(), d = k.d, kd = d.kind || 'football', g = isGear(d), V = {};
+  const dots = (...c) => c.map(x => '<span class="dot" style="background:' + x + '"></span>').join('');
+  V.design = d.tex ? 'ไฟล์ลายตัวอย่าง' : kd === 'sock' ? nameOf(SOCK_TYPES, d.sockType || 'grip') : TPL[d.tpl] || '';
+  V.color = dots(d.c1, d.c2, d.c3);
+  V.collar = FIXED_NECK[kd] ? 'ตามแบบ' : (COLLAR[d.collar] || COLLAR.round).name.replace('เสื้อ','') + (edgeNames(d) !== 'ปกติ' ? ' · ' + edgeNames(d) : '');
+  V.shape = [NO_SLEEVE[kd] ? '' : nameOf(SLEEVES, d.sleeveLen), nameOf(FITLIST, d.fit || 'normal'), hoodable(kd) ? (d.hood === 'on' ? 'มีฮู้ด' : 'ไม่มีฮู้ด') : '', setOn(shirtKit().d) ? 'มีกางเกง' : ''].filter(Boolean).join(' · ');
+  { const n = artsOf(k).length, sl = (k.slv && (k.slv.R || k.slv.L)) || d.slvR || d.slvL; V.logo = [logoOf(k) ? 'โลโก้' : '', n ? n + ' รูป' : '', sl ? 'แขน' : ''].filter(Boolean).join(' · ') || 'ยังไม่ใส่'; }
+  V.text = [(kd === 'shorts' ? '' : d.chest || ''), (FONTS[d.font] || FONTS.anton)[0]].filter(Boolean).join(' · ');
+  V.fabric = (FABRIC[d.fabric] || FABRIC.micro).name;
+  { const r = (shirtKit().roster || []).filter(x => x.name || x.num).length; V.team = r ? r + ' คน' : 'ยังไม่ใส่'; }
+  $('tab-collar').hidden = kd === 'shorts';
+  // a step whose every option is hidden for this product (e.g. no patterns on a cotton tee) is left out of the list
+  STEP_LIST.forEach(n => { if (n === 'team' || n === 'collar') return; const body = $('body-' + n); $('tab-' + n).hidden = ![...body.children].some(e => !e.hidden && !e.classList.contains('stephint') && !e.classList.contains('stepnext') && getComputedStyle(e).display !== 'none'); });
+  { const sel = STEP_LIST.find(n => $('tab-' + n).getAttribute('aria-selected') === 'true'); if (sel && !stepOn(sel)){ const f = STEP_LIST.find(stepOn); if (f) setTimeout(() => showTab(f), 0); } }
+  STEP_LIST.forEach(n => { const t = $('tab-' + n), sm = t.querySelector('small'); if (sm.innerHTML !== V[n]) sm.innerHTML = V[n] || ''; });
+  const on = STEP_LIST.filter(stepOn); STEP_LIST.forEach(n => { const t = $('tab-' + n); t.querySelector('i').textContent = on.indexOf(n) + 1 || ''; });
+  STEP_LIST.forEach(n => { const body = $('body-' + n), row = body && body.querySelector('.stepnext'); if (!row) return; const i = on.indexOf(n), nx = on[i + 1], pv = on[i - 1];
+    row.querySelector('.prev').hidden = !pv; const b = row.querySelector('.next'); b.hidden = !nx; if (nx) b.textContent = 'ถัดไป: ' + $('tab-' + nx).querySelector('b').textContent + ' →'; }); }
 /* ---------- other products: their own options, and which shirt options do not apply ---------- */
 const mkBtn = (box, label, on) => { const b = el('button', { type:'button' }, ...[].concat(label)); b.addEventListener('click', on); $(box).append(b); return b; };
 const brevBtns = {}; [['off','1 สี', 180],['on','2 สี กลับด้านได้', 250]].forEach(([id, n, p]) => { brevBtns[id] = mkBtn('brevs', [n, el('em', { textContent:'  ' + p + ' บาท' })], () => { const k = cur(); if (id === 'off' && k.d.face === 'in') swapFace(k); k.d.rev = id; k.variant = id === 'on' ? 'กลับด้านใส่ได้ 2 สี' : 'เอี๊ยมซ้อม 1 สี'; if (id === 'on'){ if (!k.d.other) k.d.other = bibOther(k.d); k.d.face = k.d.face || 'out'; } changed(); price(); if (id === 'on') toast('เอี๊ยม 2 สี: ใช้ปุ่มด้านนอก / ด้านใน ด้านบนเพื่อออกแบบแต่ละด้าน'); }); });
@@ -2792,7 +2888,7 @@ function gearFromList(){ const sel = $('gear-from'); sel.textContent = ''; sel.a
   SEEN.forEach(i => { const k = KITS[i], ed = snapOf(k) !== k._s0; sel.append(el('option', { value:String(i), textContent:(ed ? 'ที่คุณออกแบบ · ' : 'ที่เปิดดู · ') + secOf(kindOf(k.d)).name + ' ' + k.team })); });
   sel.hidden = !SEEN.length; $('gf-note').textContent = SEEN.length ? 'ดึงลาย สี ข้อความ และโลโก้จากเสื้อที่คุณเปิดดูหรือออกแบบไว้ มาใส่ชิ้นนี้ แล้วปรับต่อได้' : 'ยังไม่ได้เปิดดูเสื้อตัวไหน เปิดเสื้อบนราวแล้วออกแบบก่อน แล้วกลับมาดึงลายมาใส่ได้'; }
 { const sel = $('gear-from');
-  sel.addEventListener('change', () => { const src = KITS[+sel.value], k = cur(); if (!sel.value || !src) return; ['tpl','c1','c2','c3','trim','ink','outline','bgp','bgpZone','bgpAmt','chest','crest','crestTint','font','art'].forEach(f => { k.d[f] = src.d[f]; }); k.d.tex = null; k.logo = src.logo; k.art = src.art; if (k.d.kind === 'tote' && k.d.trim === k.d.c1) k.d.trim = k.d.c2; k.team = GEAR[k.d.kind].name + ' ลาย' + src.team; sel.value = ''; changed(); toast('ดึงลายจาก ' + src.team + ' มาแล้ว ปรับต่อได้เลย'); }); }
+  sel.addEventListener('change', () => { const src = KITS[+sel.value], k = cur(); if (!sel.value || !src) return; ['tpl','c1','c2','c3','trim','ink','outline','bgp','bgpZone','bgpAmt','chest','crest','crestTint','font','art'].forEach(f => { k.d[f] = src.d[f]; }); k.d.tex = null; k.logo = src.logo; artFix(src); k.arts = src.arts.slice(); k.art = null; k.d.artL = JSON.parse(JSON.stringify(src.d.artL || [])); k.artSel = null; if (k.d.kind === 'tote' && k.d.trim === k.d.c1) k.d.trim = k.d.c2; k.team = GEAR[k.d.kind].name + ' ลาย' + src.team; sel.value = ''; changed(); toast('ดึงลายจาก ' + src.team + ' มาแล้ว ปรับต่อได้เลย'); }); }
 $('in-gname').addEventListener('input', e => { const k = cur(); k.roster[0] = Object.assign(k.roster[0] || { size:'M' }, { name:e.target.value.slice(0,14) }); if (!flipped || Math.abs(zoomT - .45) > .02){ const [sd, y] = gearSpotY(k.d.kind, 'name'); gearFocus(sd, y, .45); } repaint(); });
 $('in-gnum').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,''); const k = cur(); k.roster[0] = Object.assign(k.roster[0] || { size:'M' }, { num:e.target.value }); if (!flipped){ const [sd, y] = gearSpotY(k.d.kind, 'name'); gearFocus(sd, y, .45); } repaint(); });
 let gearWas = false; const SEEN = [];
@@ -2814,7 +2910,7 @@ function gearUI(f0){ if (picked < 0){ document.body.classList.remove('gk','gk-so
   H('f-gfrom', !g || sock); H('f-brev', kd !== 'bib'); H('bface', !(kd === 'bib' && d.rev === 'on')); document.body.classList.toggle('gk-bib', kd === 'bib');
   Object.keys(fabBtns).forEach(f => { const em = fabBtns[f].querySelector('em'); if (em) em.textContent = addTxt(fabAdd(kd, FABRIC[f])); }); H('f-sock', !sock); H('f-gname', !g || sock);
   if (txtKind !== (g ? kd : null)){ txtKind = g ? kd : null; TXT.set(kd); }
-  if (!g){ $('tab-design').textContent = 'ลาย'; return; } gearWas = true; $('tab-design').textContent = sock ? 'แบบและสี' : 'ลาย';
+  if (!g){ $('tab-design').querySelector('b').textContent = 'ลาย'; return; } gearWas = true; $('tab-design').querySelector('b').textContent = sock ? 'แบบและสี' : 'ลาย';
   forced.forEach(e => H(e, true)); H($('tpls').closest('.field'), sock); if (sock){ H('f-bgp', true); H('f-bgpopt', true); } else H($('in-chest').closest('.field'), false);
   $('l-tpl').textContent = 'ลาย' + GEAR[kd].name; $('l-fnum').textContent = 'เบอร์ด้านหน้า';
   Object.keys(brevBtns).forEach(e => brevBtns[e].setAttribute('aria-pressed', String(e === (d.rev === 'on' ? 'on' : 'off')))); Object.keys(bfaceBtns).forEach(e => bfaceBtns[e].setAttribute('aria-pressed', String(e === (d.face || 'out')))); $('brev-note').textContent = d.rev === 'on' ? 'เอี๊ยมตัวเดียว ด้านนอกกับด้านในคนละสี ใส่กลับด้านได้ เลือก "ด้านนอก / ด้านใน" ที่แถบด้านบนเพื่อออกแบบแต่ละด้าน ลาย สี ข้อความ โลโก้ แยกกันได้ทั้งหมด' : 'ผ้าตาข่ายเป็นผ้ามาตรฐานของเอี๊ยม เปลี่ยนผ้าได้ที่แท็บผ้า';
@@ -2825,8 +2921,8 @@ function gearUI(f0){ if (picked < 0){ document.body.classList.remove('gk','gk-so
   if (!sock){ $('l-brand').textContent = 'โลโก้แบรนด์ N7 (' + (GEAR_BRAND[kd][0] === 'back' ? 'ด้านหลัง' : 'ด้านหน้า') + (GEAR_BRAND[kd][1] > 512 ? ' ล่างสุด' : ' บนสุด') + ')'; $('in-logo').closest('.field').querySelector('.lab').textContent = 'โลโก้ทีม (กลางด้านหน้า)'; }
   if (!sock){ brandBtns.round.hidden = true; Object.keys(brandBtns).forEach(e => brandBtns[e].setAttribute('aria-pressed', String(e === (d.brand || 'mark')))); }
   const r0 = k.roster[0] || {}; if (document.activeElement !== $('in-gname')) $('in-gname').value = r0.name || ''; if (document.activeElement !== $('in-gnum')) $('in-gnum').value = r0.num || '';
-  const hid = ['collar','team'].concat(kd === 'bib' ? [] : ['fabric'], sock ? ['color','text'] : []); if (hid.some(t => $('tab-' + t).getAttribute('aria-selected') === 'true')) showTab('design'); }
-{ const f0 = syncDesign; syncDesign = function(){ f0(); gearUI(f0); accRefresh(); }; }
+  const hid = ['collar','team','shape'].concat(kd === 'bib' ? [] : ['fabric'], sock ? ['color','text','logo'] : []); if (hid.some(t => $('tab-' + t).getAttribute('aria-selected') === 'true')) showTab('design'); }
+{ const f0 = syncDesign; syncDesign = function(){ f0(); gearUI(f0); accRefresh(); stepNav(); }; }
 function changed(){ if (editSh && picked >= 0) shirtKit().shLinked = false; repaint(); syncDesign(); resetNote(); track(); }
 $('in-chest').addEventListener('input', e => { cur().d.chest = e.target.value.slice(0,14); if (isGear(cur().d)){ const [sd, y] = gearSpotY(cur().d.kind, 'chest'); if (Math.abs(zoomT - .5) > .02 || flipped) gearFocus(sd, y, .5); } else if (flipped) flip(); repaint(); });
 { const back = () => { if (!flipped) flip(); zoomT = .3; panYT = -.2; changed(); };
@@ -2837,11 +2933,27 @@ $('in-backtext').addEventListener('input', e => { cur().d.backText = e.target.va
 $('in-backtext').addEventListener('change', () => changed());
 $('in-logo').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return;
   loadLogo(f).then(img => { if (img){ cur().logo = img; if (flipped) flip(); changed(); if (isGear(cur().d)){ const [sd, y] = gearSpotY(cur().d.kind, 'logo'); gearFocus(sd, y, .55); } } e.target.value = ''; }); });
-$('in-art').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return;
-  loadImg(URL.createObjectURL(f)).then(img => { if (img){ const k = cur(); k.art = img; k.d.tex = null; k.d.art = 'place'; k.d.artPos = { side:flipped ? 'back' : 'front', x:512, y:flipped ? 700 : 640, w:320 }; changed(); } e.target.value = ''; }); });
+$('in-art').addEventListener('change', e => { const fs = [...(e.target.files || [])]; e.target.value = ''; if (!fs.length) return; const k0 = artFix(cur()), room = ART_MAX - k0.arts.length;
+  if (room <= 0){ toast('ใส่รูปได้สูงสุด ' + ART_MAX + ' รูป ลบรูปเดิมก่อนแล้วเพิ่มใหม่'); return; } if (fs.length > room) toast('ใส่ได้อีก ' + room + ' รูป ระบบใช้ ' + room + ' รูปแรก');
+  Promise.all(fs.slice(0, room).map(f => loadImg(URL.createObjectURL(f)))).then(imgs => { const k = artFix(cur()); imgs.filter(Boolean).forEach(img => { const n = k.arts.length, back = flipped;
+      k.arts.push(img); const sp = [[512,600,300],[380,440,150],[644,440,150],[512,780,200],[360,640,150],[664,640,150],[512,420,150],[512,700,150]][n % 8]; k.d.artL.push({ m:'place', side:back ? 'back' : 'front', x:sp[0], y:sp[1] + (back ? 40 : 0), w:sp[2] }); k.artSel = k.arts.length - 1; });
+    k.d.tex = null; changed(); if (imgs.filter(Boolean).length > 1) toast('เพิ่ม ' + imgs.filter(Boolean).length + ' รูปแล้ว ลากแต่ละรูปบนเสื้อเพื่อจัดตำแหน่ง'); }); });
 $('in-bgpamt').addEventListener('input', e => { cur().d.bgpAmt = +e.target.value; repaint(); }); $('in-bgpamt').addEventListener('change', e => { cur().d.bgpAmt = +e.target.value; changed(); });
-$('in-artsize').addEventListener('input', e => { const d = cur().d; if (d.artPos){ d.artPos.w = +e.target.value; repaint(); } });
-$('btn-noart').addEventListener('click', () => { cur().art = null; changed(); });
+$('in-artsize').addEventListener('input', e => { const k = artFix(cur()), a = k.d.artL[k.artSel]; if (a){ a.w = +e.target.value; repaint(); } });
+$('btn-artside').addEventListener('click', () => { const k = artFix(cur()), a = k.d.artL[k.artSel]; if (!a) return; a.m = 'place'; a.side = a.side === 'back' ? 'front' : 'back'; a.y = a.side === 'back' ? 660 : 600; if ((a.side === 'back') !== flipped) flip(); spinTarget = flipped ? Math.PI : 0; changed(); });
+$('btn-noart').addEventListener('click', () => { const k = artFix(cur()); if (!k.arts.length) return; k.arts.splice(k.artSel, 1); k.d.artL.splice(k.artSel, 1); k.artSel = Math.min(k.artSel, k.arts.length - 1); changed(); });
+// the row of uploaded pictures: tap one to pick it, then change its mode, size or side, or drag it on the shirt
+let artKey = '';
+function artUI(k){ const A = artsOf(k), sel = A.length ? Math.min(k.artSel == null ? A.length - 1 : k.artSel, A.length - 1) : -1, box = $('artlist'), key = A.map(a => a[0].src ? a[0].src.slice(-24) : a[2]).join('|') + '#' + sel;
+  if (key !== artKey){ artKey = key; box.textContent = '';
+    A.forEach(([im, p, i]) => { const cv = el('canvas', { width:112, height:112 }), x = cv.getContext('2d'), q = Math.min(96/im.width, 96/im.height); x.fillStyle = '#e9e7e2'; x.fillRect(0,0,112,112); x.drawImage(im, 56 - im.width*q/2, 56 - im.height*q/2, im.width*q, im.height*q);
+      const b = el('button', { type:'button', title:'รูปที่ ' + (i + 1) }, cv, el('span', { textContent:String(i + 1) })); b.setAttribute('aria-label', 'เลือกรูปที่ ' + (i + 1)); b.setAttribute('aria-pressed', String(i === sel));
+      b.addEventListener('click', () => { const kk = artFix(cur()); kk.artSel = i; const a = kk.d.artL[i]; if (a && (a.m || 'place') === 'place' && (a.side === 'back') !== flipped){ flip(); spinTarget = flipped ? Math.PI : 0; } syncDesign(); }); box.append(b); }); }
+  box.hidden = !A.length; $('art-ed').hidden = sel < 0; $('art-add').hidden = A.length >= ART_MAX; $('art-add').firstChild.textContent = A.length ? '+ เพิ่มรูปอีก' : '+ อัปโหลดรูป';
+  $('art-note').textContent = A.length ? 'กดเลือกรูป แล้วลากรูปบนเสื้อเพื่อย้าย ใส่ได้สูงสุด ' + ART_MAX + ' รูป' : 'ใส่ได้หลายรูป เช่น ลายเส้น รูปทีม สปอนเซอร์ PNG พื้นโปร่งใสสวยที่สุด';
+  if (sel < 0) return; const a = A[sel][1], m = a.m || 'place';
+  Object.keys(artBtns).forEach(e => artBtns[e].setAttribute('aria-pressed', String(e === m))); $('art-size').hidden = m !== 'place'; $('btn-artside').hidden = m !== 'place';
+  $('in-artsize').value = a.w || 320; $('btn-artside').textContent = (a.side || 'front') === 'back' ? 'ย้ายไปด้านหน้า' : 'ย้ายไปด้านหลัง'; $('l-artm').textContent = 'รูปที่ ' + (sel + 1) + ' จาก ' + A.length; }
 let slvLast = 'R';
 { const look = sd => { if (flipped) flip(); spinTarget = sd === 'R' ? 1.05 : -1.05; zoomT = .32; panYT = .2; };
   ['R','L'].forEach(sd => {
@@ -2906,13 +3018,16 @@ const HEM_SPIN = .3, HEM_PAN = -.5, HEM_ZOOM = .8;
 const COL_PAN = .45, COL_ZOOM = .64, COL_TILT = .42;
 let colPanV = COL_PAN;
 function zoomCollar(){ if (flipped) flip(); spinTarget = 0; colPanV = narrow ? .58 : COL_PAN; panYT = colPanV; zoomT = COL_ZOOM; }
-function showTab(t){ if (editSh) setTimeout(() => { if (editSh){ zoomT = .3; panYT = -1.35; } }, 0); ['design','color','text','collar','fabric','team'].forEach(n => { $('tab-' + n).setAttribute('aria-selected', String(n === t)); $('body-' + n).hidden = n !== t; }); document.body.classList.toggle('fab', t === 'fabric');
+function showTab(t){ if (editSh) setTimeout(() => { if (editSh){ zoomT = .3; panYT = -1.35; } }, 0); STEP_LIST.forEach(n => { $('tab-' + n).setAttribute('aria-selected', String(n === t)); $('body-' + n).hidden = n !== t; }); kickTQ(); { const b = $('body-' + t); if (b) b.scrollTop = 0; const tb = $('tab-' + t); if (narrow && tb && tb.scrollIntoView) tb.scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' }); } document.body.classList.toggle('fab', t === 'fabric');
   if (picked >= 0){ if (t === 'fabric') zoomFab(); else if (t === 'collar') zoomCollar(); else { zoomT = 0; panYT = 0; } } }
 $('tab-design').addEventListener('click', () => { showTab('design'); if (flipped) flip(); });
 $('tab-collar').addEventListener('click', () => showTab('collar'));
 $('tab-color').addEventListener('click', () => { showTab('color'); if (flipped) flip(); });
 $('tab-text').addEventListener('click', () => { showTab('text'); if (flipped) flip(); });
 $('tab-fabric').addEventListener('click', () => showTab('fabric'));
+$('btn-save-m').addEventListener('click', () => $('btn-save').click());
+$('tab-shape').addEventListener('click', () => { showTab('shape'); if (flipped) flip(); });
+$('tab-logo').addEventListener('click', () => { showTab('logo'); if (flipped) flip(); });
 $('tab-team').addEventListener('click', () => enterTeam());
 
 const LEAD0 = { eyebrow:$('eyebrow').textContent, headline:$('headline').textContent, blurb:$('blurb').textContent };
@@ -2964,21 +3079,21 @@ function orderText(){ const k = shirtKit(), d = k.d;
       'จำนวนที่จะสั่ง: ' + qtyOf(k) + ' ' + g.unit, 'ราคาประมาณ: ' + u + ' บาท/' + g.unit + ' รวม ' + (u*qtyOf(k)).toLocaleString('en-US') + ' บาท', 'รหัสแบบ: ' + codeOf(k)].join('\n'); }
   const lines = ['สนใจสั่งเสื้อกับ N7', ...(k.ref ? ['แบบอ้างอิงจากตู้โชว์: ' + k.ref] : []), 'แบบตั้งต้น: ' + k.team + ' (' + k.variant + ')', 'ลาย: ' + TPL[d.tpl] + (d.slv && d.slv !== 'same' ? '  ลายแขน: ' + SLV[d.slv] : ''), 'ลายพื้นหลัง: ' + ((d.bgp || 'none') === 'none' ? 'ไม่มี' : BGP[d.bgp] + ' (' + nameOf(BGZ, d.bgpZone || 'all') + ', ความชัด ' + Math.round(bgpAmt(d)) + '%)'), 'ตำแหน่งโลโก้ทีม: ' + (crestMid(d) ? 'กลางอก' : 'อกขวา'), 'โลโก้ N7 บนอก: ' + nameOf(BRANDS, chestBrand(d, !!logoOf(k) && crestMid(d))), 'แท็กแบรนด์ชายเสื้อซ้าย: ' + nameOf(HEMS, d.hemStyle || 'tag'), 'คอ: ' + COLLAR[d.collar].name + '  ผ้า: ' + FABRIC[d.fabric].name, 'ขอบเสื้อ: ' + edgeNames(d), 'ประเภท: ' + nameOf(KINDS, d.kind) + '  แขน: ' + nameOf(SLEEVES, d.sleeveLen) + '  ทรง: ' + nameOf(FITLIST.slice(1).concat(FITLIST.slice(0,1)), d.fit),
     'สี: หลัก ' + d.c1 + ' / รอง ' + d.c2 + ' / เสริม ' + d.c3 + ' / ขอบ ' + d.trim + ' / ตัวอักษร ' + d.ink,
-    'แบบตัวอักษร: ' + (FONTS[d.font] || FONTS.anton)[0], 'ชื่อทีมบนอก: ' + (d.chest ? d.chest.toUpperCase() : '-'), ...(slvOk(d) ? ['แขนขวา: ' + [k.slv && k.slv.R ? 'มีรูป' : '', slvLines(d.slvR || d.sleeve).join(' / ')].filter(Boolean).join(' + ') || '-', 'แขนซ้าย: ' + [k.slv && k.slv.L ? 'มีรูป' : '', slvLines(d.slvL).join(' / ')].filter(Boolean).join(' + ') || '-'] : []), 'ข้อความใต้เบอร์ด้านหลัง: ' + (d.backText ? d.backText + (d.backFont ? ' (ตัวอักษร ' + FONTS[d.backFont][0] + ')' : '') + (d.backInk ? ' (สี ' + d.backInk + ')' : '') : '-'), 'รูป/ลายของลูกค้า: ' + (k.art ? 'มี (' + nameOf(ARTS, d.art || 'place') + ') จะส่งไฟล์ตามในแชต' : '-'), 'โลโก้ทีม: ' + (k.logo ? 'มี จะส่งไฟล์ตามในแชต' : (d.crest ? 'ใช้ตามแบบตั้งต้น' : 'ไม่มี')),
+    'แบบตัวอักษร: ' + (FONTS[d.font] || FONTS.anton)[0], 'ชื่อทีมบนอก: ' + (d.chest ? d.chest.toUpperCase() : '-'), ...(slvOk(d) ? ['แขนขวา: ' + [k.slv && k.slv.R ? 'มีรูป' : '', slvLines(d.slvR || d.sleeve).join(' / ')].filter(Boolean).join(' + ') || '-', 'แขนซ้าย: ' + [k.slv && k.slv.L ? 'มีรูป' : '', slvLines(d.slvL).join(' / ')].filter(Boolean).join(' + ') || '-'] : []), 'ข้อความใต้เบอร์ด้านหลัง: ' + (d.backText ? d.backText + (d.backFont ? ' (ตัวอักษร ' + FONTS[d.backFont][0] + ')' : '') + (d.backInk ? ' (สี ' + d.backInk + ')' : '') : '-'), 'รูป/ลายของลูกค้า: ' + (artsOf(k).length ? artsOf(k).length + ' รูป (' + artsOf(k).map(a => a[1].m === 'all' ? 'เต็มตัว' : a[1].m === 'tile' ? 'เรียงเป็นลาย' : (a[1].side === 'back' ? 'หลัง' : 'หน้า')).join(', ') + ') จะส่งไฟล์ตามในแชต' : '-'), 'โลโก้ทีม: ' + (k.logo ? 'มี จะส่งไฟล์ตามในแชต' : (d.crest ? 'ใช้ตามแบบตั้งต้น' : 'ไม่มี')),
     'โลโก้ทีม: ' + (!logoOf(k) ? 'ไม่มี' : d.logoMode === '3d' ? 'โลโก้ 3D นูน (+25 บาท/จุด)' : 'พิมพ์ลาย') + (setOn(d) && logoOf(shortsOf(k)) ? '  กางเกง: ' + (shortsOf(k).d.logoMode === '3d' ? 'โลโก้ 3D นูน' : 'พิมพ์ลาย') : ''), ...(setOn(d) ? (() => { const q = shortsOf(k).d; return ['ชุดบอล: เสื้อ + กางเกง' + (!k.sh || k.shLinked ? ' (กางเกงลายตามเสื้อ)' : ' (กางเกงออกแบบแยก)'), 'กางเกง: ลาย ' + TPL[q.tpl] + '  แถบข้าง ' + SLV[q.slv || 'same'] + '  ผ้า ' + (FABRIC[q.fabric] || FABRIC.micro).name + '  เบอร์ที่ขา ' + ((q.frontNum || 'on') === 'on' ? (q.shSide === 'right' ? 'ขาขวา' : 'ขาซ้าย') : 'ไม่ใส่') + (logoOf(shortsOf(k)) ? '  โลโก้ทีม ' + (q.shSide === 'right' ? 'ขาซ้าย' : 'ขาขวา') : '') + '  โลโก้ N7 ' + (q.brand === 'none' ? 'ไม่ใส่' : 'ขาซ้าย'), 'สีกางเกง: หลัก ' + q.c1 + ' / รอง ' + q.c2 + ' / เสริม ' + q.c3]; })() : ['สั่งเฉพาะเสื้อ (ไม่เอากางเกง)']), ...(k.teamName ? ['ชื่อทีม: ' + k.teamName] : []), 'จำนวนที่จะสั่ง: ' + qtyOf(k) + (setOn(d) ? ' ชุด' : ' ตัว'), 'รายชื่อที่กรอกแล้ว ' + k.roster.length + ' ตัว (เบอร์ / ชื่อ / ไซซ์):', ...k.roster.map(r => (r.num || '-') + ' / ' + ((r.name || '-').toUpperCase()) + ' / ' + r.size + (r.pos ? ' / ' + r.pos : '') + (r.cap ? ' (กัปตัน)' : '')), 'รวมไซซ์: ' + sizeCount(k).join(', '), 'ราคาประมาณ ' + $('price-note').textContent.split(' (')[0].split(' · ')[0] + ' รวม ' + $('price-total').textContent + ' (รอแอดมินยืนยัน)'];
   return lines.join('\n'); }
 
 
 /* ---------- undo / redo: every change to a garment's design is one step back ---------- */
-const snapOf = k => JSON.stringify({ d:k.d, sh:k.sh ? k.sh.d : null, shl:!!k.shLinked, logo:!!k.logo, art:!!k.art, slv:[!!(k.slv && k.slv.R), !!(k.slv && k.slv.L)] });
+const snapOf = k => JSON.stringify({ d:k.d, sh:k.sh ? k.sh.d : null, shl:!!k.shLinked, logo:!!k.logo, art:(k.arts || []).length + (k.art ? 1 : 0), slv:[!!(k.slv && k.slv.R), !!(k.slv && k.slv.L)] });
 let restoring = false, histTimer = 0;
-function histOf(k){ if (!k.hist) k.hist = { u:[], r:[], last:snapOf(k), logo:k.logo, art:k.art, slv:k.slv }; return k.hist; }
+function histOf(k){ if (!k.hist) k.hist = { u:[], r:[], last:snapOf(k), logo:k.logo, art:k.art, arts:(k.arts || []).slice(), slv:k.slv }; return k.hist; }
 function track(){ if (restoring || picked < 0) return; clearTimeout(histTimer); const k = shirtKit(); histTimer = setTimeout(() => { const h = histOf(k), now = snapOf(k);
-  if (now !== h.last){ h.u.push({ s:h.last, logo:h.logo, art:h.art, slv:h.slv }); if (h.u.length > 80) h.u.shift(); h.r.length = 0; h.last = now; h.logo = k.logo; h.art = k.art; h.slv = k.slv; } histBtns(); saveSoon(); }, 280); }
+  if (now !== h.last){ h.u.push({ s:h.last, logo:h.logo, art:h.art, arts:h.arts, slv:h.slv }); if (h.u.length > 80) h.u.shift(); h.r.length = 0; h.last = now; h.logo = k.logo; h.art = k.art; h.arts = (k.arts || []).slice(); h.slv = k.slv; } histBtns(); saveSoon(); }, 280); }
 function histBtns(){ const h = picked >= 0 ? histOf(shirtKit()) : null; $('b-undo').disabled = !h || !h.u.length; $('b-redo').disabled = !h || !h.r.length; }
 function histGo(dir){ if (picked < 0) return; clearTimeout(histTimer); const k = shirtKit(), h = histOf(k), from = dir < 0 ? h.u : h.r, to = dir < 0 ? h.r : h.u; if (!from.length) return;
-  to.push({ s:h.last, logo:h.logo, art:h.art, slv:h.slv }); const st = from.pop(), o = JSON.parse(st.s);
-  restoring = true; k.d = o.d; if (o.sh){ if (!k.sh) k.sh = makeSh(k); k.sh.d = o.sh; } else if (k.sh && !editSh) k.sh = undefined; k.shLinked = o.shl; if (!setOn(k.d) && editSh) editSh = false; k.logo = st.logo; k.art = st.art; k.slv = st.slv; h.last = st.s; h.logo = st.logo; h.art = st.art; h.slv = st.slv;
+  to.push({ s:h.last, logo:h.logo, art:h.art, arts:h.arts, slv:h.slv }); const st = from.pop(), o = JSON.parse(st.s);
+  restoring = true; k.d = o.d; if (o.sh){ if (!k.sh) k.sh = makeSh(k); k.sh.d = o.sh; } else if (k.sh && !editSh) k.sh = undefined; k.shLinked = o.shl; if (!setOn(k.d) && editSh) editSh = false; k.logo = st.logo; k.art = st.art; k.arts = (st.arts || []).slice(); k.slv = st.slv; h.last = st.s; h.logo = st.logo; h.art = st.art; h.slv = st.slv;
   $('in-chest').value = k.d.chest || ''; $('in-backtext').value = k.d.backText || ''; $('in-slvR').value = k.d.slvR || ''; $('in-slvL').value = k.d.slvL || ''; repaint(); syncDesign(); restoring = false; histBtns(); toast(dir < 0 ? 'ย้อนกลับแล้ว' : 'ทำซ้ำแล้ว'); }
 $('b-undo').addEventListener('click', () => histGo(-1)); $('b-redo').addEventListener('click', () => histGo(1));
 addEventListener('keydown', e => { if (picked < 0 || !(e.ctrlKey || e.metaKey) || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
@@ -3493,7 +3608,7 @@ function trAdd(){ const k = shirtKit(), Rr = k.roster, last = Rr[Rr.length - 1],
 function trDel(){ const k = shirtKit(), Rr = k.roster, i = TR.sel; if (i < 0) return; if (Rr.length === 1){ Rr[0].name = ''; Rr[0].num = ''; Rr[0].pos = ''; Rr[0].cap = false; $('trc-name').value = ''; $('trc-numin').value = ''; trEdit(); return; }
   Rr.splice(i, 1); TR.mates.forEach(M => { M.key = ''; }); trSelect(-1); k.row = Math.min(k.row, Rr.length - 1); repaint(); }
 function enterTeam(){ if (picked < 0 || TR.on || TR.busy) return; TR.busy = true; if (editSh) editShorts(false);
-  TR.lastTab = (['design','color','text','collar','fabric'].find(n => $('tab-' + n).getAttribute('aria-selected') === 'true')) || 'design';
+  TR.lastTab = (STEP_LIST.filter(n => n !== 'team').find(n => $('tab-' + n).getAttribute('aria-selected') === 'true')) || 'design';
   $('tr-fade').classList.add('on'); setTimeout(() => { if (!TR.scene) buildRoom(); const k = shirtKit(), d = k.d; TR.on = true; TR.busy = false; TR.sel = -1; TR.hover = -1; TR.baseDirty = true; TR.w0 = 0; TR.spin = TR.spinT = 0; TR.cx = TR.cxT = 0; TR.foc = 0; zoomT = 0; panYT = 0; GUST.value = reduce ? 0 : 1;
     document.body.classList.add('team'); document.body.classList.remove('team-sel');
     const ok = c => lum(c) > .06, ac = ok(d.c1) && lum(d.c1) < .9 ? d.c1 : ok(d.c2) && lum(d.c2) < .9 ? d.c2 : '#f3c65a'; TR.accent.color.copy(lin(mix(ac, '#ffffff', .25))); TR.glow.color.copy(lin(ac)); TR.bottle.color.copy(lin(ac));
@@ -3551,7 +3666,10 @@ function teamFrame(dt, t){ const Kd = reduce ? 30 : 5.5, vis = Math.tan(camera.f
 /* ---------- pointer ---------- */
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
 function sheetAt(e){ if (picked < 0) return null; ptr.set(e.clientX/W*2-1, -(e.clientY/Hh*2-1)); ray.setFromCamera(ptr, camera); const h = ray.intersectObject(editSh && PAIR.grp.visible ? PAIR.outer : shirts[picked].outer, false); if (!h.length || !h[0].uv) return null; const u = h[0].uv.x, back = u >= .5; return { side:back ? 'back' : 'front', x:(u - (back ? .5 : 0))*2048, y:(1 - h[0].uv.y)*1024 }; }
-function artHit(e){ const k = picked >= 0 ? cur() : null; if (!k || !k.art || (k.d.art || 'place') !== 'place' || !k.d.artPos) return null; const p = sheetAt(e), a = k.d.artPos; if (!p || p.side !== a.side) return null; const h = a.w*k.art.height/k.art.width; return Math.abs(p.x - a.x) <= a.w/2 + 12 && Math.abs(p.y - a.y) <= h/2 + 12 ? { dx:a.x - p.x, dy:a.y - p.y } : null; }
+function artHit(e){ const k = picked >= 0 && !editSh ? cur() : null; if (!k || !artsOf(k).length) return null; artFix(k); const p = sheetAt(e); if (!p) return null;
+  const order = k.d.artL.map((a, i) => i).filter(i => (k.d.artL[i].m || 'place') === 'place'); if (order.includes(k.artSel)){ order.splice(order.indexOf(k.artSel), 1); order.push(k.artSel); }
+  for (let j = order.length - 1; j >= 0; j--){ const i = order[j], a = k.d.artL[i], im = k.arts[i]; if (p.side !== a.side) continue; const h = a.w*im.height/im.width;
+    if (Math.abs(p.x - a.x) <= a.w/2 + 12 && Math.abs(p.y - a.y) <= h/2 + 12){ if (k.artSel !== i){ k.artSel = i; syncDesign(); } return { i, dx:a.x - p.x, dy:a.y - p.y }; } } return null; }
 function hitAt(e){ ptr.set(e.clientX/W*2-1, -(e.clientY/Hh*2-1)); ray.setFromCamera(ptr, camera); const h = ray.intersectObjects(hitMeshes.filter((m, i) => shirts[i].grp.visible), false); if (!h.length && picked >= 0 && PAIR.grp.visible && ray.intersectObject(PAIR.outer, false).length) return -3; return h.length ? h[0].object.userData.i : (picked < 0 && ray.intersectObject(cabHit, false).length ? -2 : -1); }
 const touches = new Map(); let pinch = 0;
 const setZoom = v => { zoomT = Math.max(0, Math.min(1, v)); if (zoomT < .05) panYT = 0; };
@@ -3562,7 +3680,7 @@ canvas.addEventListener('pointermove', e => {
   if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
   if (touches.size === 2 && picked >= 0){ const [a, b] = [...touches.values()], dd = Math.hypot(a[0]-b[0], a[1]-b[1]); if (pinch) setZoom(zoomT + (dd - pinch)/260); pinch = dd; return; }
   if (down){ const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.abs(dx) > 6 || Math.abs(dy) > 6) down.moved = true;
-    if (down.moved && down.art){ const p = sheetAt(e); if (p){ const a = cur().d.artPos; a.side = p.side; a.x = Math.max(120, Math.min(904, p.x + down.art.dx)); a.y = Math.max(150, Math.min(880, p.y + down.art.dy)); if (!down.raf){ down.raf = true; requestAnimationFrame(() => { if (down) down.raf = false; repaint(); }); } } }
+    if (down.moved && down.art){ const p = sheetAt(e), a = cur().d.artL && cur().d.artL[down.art.i]; if (p && a){ a.side = p.side; a.x = Math.max(120, Math.min(904, p.x + down.art.dx)); a.y = Math.max(150, Math.min(880, p.y + down.art.dy)); if (!down.raf){ down.raf = true; requestAnimationFrame(() => { if (down) down.raf = false; repaint(); }); } } }
     else if (down.moved){ if (picked >= 0){ spinTarget = down.spin + dx*.0085; if (zoomT > .1) panYT = Math.max(PAIR.grp.visible ? -1.7 : -.55, Math.min(.55, down.pan + dy/Hh*1.2)); } else camXT = pullCam(down.cam - dx*(dist*.62/Hh)); }
   } else if (e.pointerType === 'mouse'){ touchMode = false; const h = hitAt(e); hoverCab = h === -2; hover = (picked >= 0 && h !== picked) ? -1 : h; canvas.style.cursor = h >= 0 ? (picked === h ? 'grab' : 'pointer') : h === -2 ? 'pointer' : ''; }
 });
@@ -3590,7 +3708,8 @@ function frame(){
   if (++Q.n % Q.every === 0) renderer.shadowMap.needsUpdate = true; qualityWatch();
   if (LOWP && (++fno & 1) && performance.now() - lastAct > 900 && (TR.on ? Math.abs(TR.cx - TR.cxT) + Math.abs(TR.spin - TR.spinT) < .004 : Math.abs(camX - camXT) + Math.abs(zoom - zoomT) + Math.abs(spin - spinTarget) + Math.abs(focusT - (picked >= 0 ? 1 : 0)) < .006)){ requestAnimationFrame(frame); return; }
   const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime, Kd = reduce ? 30 : 5.5; WIND.value = t;
-  if (rawLeft && !TR.on){ const s = shirts.find(s => s.raw && Math.abs(s.home.x - camX) < 10.5) || (Math.abs(CAB_POS - camX) < 17 ? caseShirts.find(s => s.raw) : null); if (s) wake(s); }
+  if (rawLeft && !TR.on){ const s = shirts.find(s => s.raw && Math.abs(s.home.x - camX) < 10.5) || (Math.abs(CAB_POS - camX) < 17 ? caseShirts.find(s => s.raw) : null); if (s) wake(s);
+    else if (!down && picked < 0 && performance.now() - lastAct > 700 && performance.now() - (frame.pw || 0) > 400 && Math.abs(camX - camXT) < .05){ frame.pw = performance.now(); let b = null, bd = 24; shirts.forEach(q => { const dd = Math.abs(q.home.x - camX); if (q.raw && dd < bd){ bd = dd; b = q; } }); if (b) wake(b); } }
   if (TR.on){ teamFrame(dt, t); renderer.render(TR.scene, camera); requestAnimationFrame(frame); return; }
   if (picked >= 0) camXT = shirts[picked].home.x; else if (looping){ /* mid-jump */ } else if (camXT > CAM_MAX + LOOP_PULL) loopTo(SECS[0].x, 'วนกลับมาที่ราวแรก'); else if (camXT < CAM_MIN - LOOP_PULL) loopTo(CAB_POS, 'วนไปที่ตู้โชว์ผลงาน'); else if (!down) camXT = damp(camXT, clampCam(camXT), 6, dt);
   camX = damp(camX, camXT, reduce ? 30 : 4.2, dt);
@@ -3606,7 +3725,7 @@ function frame(){
     if (k !== navKey){ navKey = k; navGroup(k); Object.keys(railBtns).forEach(q => railBtns[q].setAttribute('aria-pressed', String(q === k))); if (railBtns[k].scrollIntoView && picked < 0) railBtns[k].scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' }); if (k !== 'show' && picked < 0) setRail(k, false); } }
   zoom = damp(zoom, zoomT, 8, dt); panY = damp(panY, panYT, 8, dt); tilt = damp(tilt, picked >= 0 && !flipped && zoomT === COL_ZOOM && panYT === colPanV ? COL_TILT : 0, 6, dt); const ez = zoom*zoom*(3 - 2*zoom); GUST.value = reduce ? 0 : 1 - ez*.85;
   const zoomD = zoomFar + ((narrow ? 1.0 : .82) - zoomFar)*ez;
-  const sx = narrow ? 0 : -vis*zoomD*aspect*.17, sy = (narrow ? camY + vis*zoomD*(pv ? .36 : pH ? .45 : .44) : camY - .03) - panY*SH*ez + pH/2*(1 - ez);
+  const sx = narrow ? 0 : -vis*zoomD*aspect*(.17 + (picked >= 0 ? 174/W : 0)), sy = (narrow ? camY + vis*zoomD*(pv ? .36 : pH ? .45 : .44) : camY - .03) - panY*SH*ez + pH/2*(1 - ez);
   spin = damp(spin, spinTarget, reduce ? 30 : 7, dt);
   const fsec = focus >= 0 ? shirts[focus].sec : null;
   shirts.forEach((s, i) => {
@@ -3668,12 +3787,12 @@ function payloadOf(k){
   const d = JSON.parse(JSON.stringify(k.d)); delete d.tex;
   const D = { v:1, d, sh:k.sh ? JSON.parse(JSON.stringify(k.sh.d)) : null, shl:!!k.shLinked, qty:k.qty || 0, team:k.team || '', variant:k.variant || '', teamName:k.teamName || '',
     roster:(k.roster || []).map(r => ({ name:r.name || '', num:r.num || '', size:r.size || 'M', pos:r.pos || '', cap:!!r.cap })),
-    logo:imgData(k.logo), art:imgData(k.art), shLogo:k.sh ? imgData(k.sh.logo) : null, otherLogo:imgData(k.otherLogo), slvR:imgData(k.slv && k.slv.R), slvL:imgData(k.slv && k.slv.L) };
-  if (JSON.stringify(D).length > 850000){ D.slvR = D.slvL = null; } if (JSON.stringify(D).length > 850000){ D.logo = D.art = D.shLogo = D.otherLogo = null; D.noImg = true; }
+    logo:imgData(k.logo), art:null, arts:artsOf(k).map(a => imgData(a[0])), shLogo:k.sh ? imgData(k.sh.logo) : null, otherLogo:imgData(k.otherLogo), slvR:imgData(k.slv && k.slv.R), slvL:imgData(k.slv && k.slv.L) };
+  if (JSON.stringify(D).length > 850000){ D.slvR = D.slvL = null; } if (JSON.stringify(D).length > 850000){ D.logo = D.art = D.shLogo = D.otherLogo = null; D.arts = []; D.noImg = true; }
   return D;
 }
 function thumbOfKit(k){ try { return thumb(k, 220).toDataURL('image/jpeg', .8); } catch(e){ return ''; } }
-const fpOf = k => snapOf(k) + JSON.stringify(k.roster || []) + (k.qty || 0) + (k.logo ? (k.logo.src || '').slice(-40) : '') + (k.art ? (k.art.src || '').slice(-40) : '') + (k.slv && k.slv.R ? (k.slv.R.src || '').slice(-40) : '') + (k.slv && k.slv.L ? (k.slv.L.src || '').slice(-40) : '');
+const fpOf = k => snapOf(k) + JSON.stringify(k.roster || []) + (k.qty || 0) + (k.logo ? (k.logo.src || '').slice(-40) : '') + artsOf(k).map(a => (a[0].src || '').slice(-40)).join() + (k.slv && k.slv.R ? (k.slv.R.src || '').slice(-40) : '') + (k.slv && k.slv.L ? (k.slv.L.src || '').slice(-40) : '');
 // write one design; id stays with the garment while the customer keeps working on it
 async function writeKit(k, status, id){
   const { F, auth, db } = await fbLoad(); const u = auth.currentUser; if (!u) throw new Error('no user');
@@ -3792,11 +3911,11 @@ async function openSaved(x){
   if (i < 0 || !D.d){ toast('เปิดแบบนี้ไม่ได้'); return; }
   closeAcc(); if (picked >= 0 && accReal()) await saveNow();
   pick(i, 'design'); const k = shirts[i].kit;
-  const [logo, art, shLogo, otherLogo, slvR, slvL] = await Promise.all([D.logo, D.art, D.shLogo, D.otherLogo, D.slvR, D.slvL].map(u => u ? loadImg(u) : null));
+  const [logo, art, shLogo, otherLogo, slvR, slvL] = await Promise.all([D.logo, D.art, D.shLogo, D.otherLogo, D.slvR, D.slvL].map(u => u ? loadImg(u) : null)), arts = (await Promise.all((D.arts || []).map(u => u ? loadImg(u) : null))).filter(Boolean);
   restoring = true;
   k.d = D.d; k.shLinked = !!D.shl; if (D.sh){ if (!k.sh) k.sh = makeSh(k); k.sh.d = D.sh; k.sh.logo = shLogo || null; } else k.sh = undefined;
   k.roster = D.roster && D.roster.length ? D.roster : [{ name:'YOUR NAME', num:'10', size:'M' }]; k.row = 0; k.qty = D.qty || k.qty; if (D.teamName) k.teamName = D.teamName;
-  k.logo = logo || null; k.art = art || null; k.otherLogo = otherLogo || null; k.slv = { R:slvR || null, L:slvL || null }; k.hist = undefined;
+  k.logo = logo || null; k.art = art || null; k.arts = arts; k.artSel = null; if (k.art) artFix(k); k.otherLogo = otherLogo || null; k.slv = { R:slvR || null, L:slvL || null }; k.hist = undefined;
   k.saveId = x.id; k.saveMade = true; k.saveSt = x.status; k.savedFp = '';
   $('in-chest').value = k.d.chest || ''; $('in-backtext').value = k.d.backText || '';
   repaint(); syncDesign(); drawRoster(); restoring = false; histBtns(); k.savedFp = fpOf(k);
