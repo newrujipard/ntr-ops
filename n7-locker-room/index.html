@@ -80,18 +80,27 @@ body.picked .panel{opacity:1;visibility:visible;transform:none}
 .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
 .p-body{flex:1;min-height:0;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:16px}
 .p-body[hidden]{display:none}
-/* design steps: a numbered list beside the panel on wide screens, a scrolling row inside the sheet on phones */
-.stepnav{display:flex;flex-direction:column;gap:2px}
-.stepnav .sn-h{margin:2px 8px 6px;font-size:11px;letter-spacing:.08em;color:var(--mute);font-family:var(--display);font-weight:600}
-.stepnav button{display:grid;grid-template-columns:24px 1fr;grid-template-rows:auto auto;column-gap:9px;align-items:center;text-align:left;background:none;border:0;border-radius:4px;padding:7px 8px;color:var(--ink);cursor:pointer;min-width:0}
+/* design steps: a numbered list beside the panel on wide screens (1280 px and up), a scrolling row of chips inside the panel elsewhere */
+.stepnav{display:flex;flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px;padding:10px 14px 10px;border-bottom:1px solid var(--line)}
+.stepnav::-webkit-scrollbar{display:none}
+.stepnav .sn-h,.stepnav small{display:none}
+.stepnav button{display:flex;flex:0 0 auto;align-items:center;gap:6px;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.6);color:var(--ink);cursor:pointer}
 .stepnav button[hidden]{display:none}
-.stepnav i{grid-row:1/3;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--display);font-weight:700;font-size:12px;border:1px solid var(--line);color:var(--mute);background:rgba(255,255,255,.6)}
-.stepnav b{font-family:var(--display);font-weight:600;font-size:13.5px;line-height:1.2;white-space:nowrap}
-.stepnav small{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;min-height:1em}
-.stepnav small .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px;vertical-align:-1px;border:1px solid rgba(0,0,0,.18)}
-.stepnav button:hover{background:rgba(0,0,0,.05)}
-.stepnav button[aria-selected="true"]{background:rgba(0,0,0,.08)}
+.stepnav i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--display);font-weight:700;font-size:11px;border:1px solid var(--line);color:var(--mute);background:rgba(255,255,255,.6)}
+.stepnav b{font-family:var(--display);font-weight:600;font-size:13px;line-height:1.2;white-space:nowrap}
+.stepnav button[aria-selected="true"]{background:var(--ink);border-color:var(--ink)}.stepnav button[aria-selected="true"] b{color:#fff}
 .stepnav button[aria-selected="true"] i{background:var(--accent);border-color:var(--accent);color:#fff}
+.stepnav small .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px;vertical-align:-1px;border:1px solid rgba(0,0,0,.18)}
+@media (min-width:1280px){
+  .stepnav{position:absolute;right:calc(100% + 10px);top:0;width:164px;max-height:100%;overflow-y:auto;flex-direction:column;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 6px}
+  .stepnav .sn-h{display:block;margin:2px 8px 6px;font-size:11px;letter-spacing:.08em;color:var(--mute);font-family:var(--display);font-weight:600}
+  .stepnav button{display:grid;grid-template-columns:24px 1fr;grid-template-rows:auto auto;column-gap:9px;text-align:left;border:0;border-radius:4px;padding:7px 8px;background:none;min-width:0}
+  .stepnav i{grid-row:1/3;width:24px;height:24px;font-size:12px}
+  .stepnav b{font-size:13.5px}
+  .stepnav small{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;min-height:1em}
+  .stepnav button:hover{background:rgba(0,0,0,.05)}
+  .stepnav button[aria-selected="true"]{background:rgba(0,0,0,.08)}.stepnav button[aria-selected="true"] b{color:var(--ink)}
+}
 .stephint{margin:-4px 0 0;font-size:13px;color:var(--mute);line-height:1.5}
 .stephint b{color:var(--ink);font-family:var(--display);font-weight:700;font-size:15px;display:block;margin-bottom:1px}
 .stepnext{display:flex;flex:none;align-items:stretch;gap:8px;margin-top:auto;padding-top:6px}
@@ -100,9 +109,7 @@ body.picked .panel{opacity:1;visibility:visible;transform:none}
 .stepnext button[hidden]{display:none}
 #body-collar #l-collar{display:none}
 .secth{margin:6px 0 -6px;font-family:var(--display);font-weight:700;font-size:13.5px;color:var(--ink)}
-@media (min-width:761px){
-  .stepnav{position:absolute;right:calc(100% + 10px);top:0;width:164px;max-height:100%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 6px}
-}
+
 .p-foot{padding:12px 18px 16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .field{display:flex;flex-direction:column;gap:7px;min-width:0}
 .acc{border:1px solid var(--line);border-radius:4px;background:rgba(255,255,255,.55)}
@@ -403,13 +410,7 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#17171a;color:#fff;padding:9px 16px;border-radius:999px;font-size:13.5px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:760px){
-  .stepnav{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px;padding:8px 10px 8px;border-bottom:1px solid var(--line)}
-  .stepnav::-webkit-scrollbar{display:none}
-  .stepnav .sn-h,.stepnav small{display:none}
-  .stepnav button{display:flex;flex:0 0 auto;gap:6px;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.6)}
-  .stepnav i{width:20px;height:20px;font-size:11px}
-  .stepnav b{font-size:13px}
-  .stepnav button[aria-selected="true"]{background:var(--ink);border-color:var(--ink)}.stepnav button[aria-selected="true"] b{color:#fff}
+  .stepnav{padding:8px 10px}
   body.sheetmin .stepnav{display:none!important}
   .stephint{display:none}
   .panel{height:58%}
@@ -3018,7 +3019,7 @@ const HEM_SPIN = .3, HEM_PAN = -.5, HEM_ZOOM = .8;
 const COL_PAN = .45, COL_ZOOM = .64, COL_TILT = .42;
 let colPanV = COL_PAN;
 function zoomCollar(){ if (flipped) flip(); spinTarget = 0; colPanV = narrow ? .58 : COL_PAN; panYT = colPanV; zoomT = COL_ZOOM; }
-function showTab(t){ if (editSh) setTimeout(() => { if (editSh){ zoomT = .3; panYT = -1.35; } }, 0); STEP_LIST.forEach(n => { $('tab-' + n).setAttribute('aria-selected', String(n === t)); $('body-' + n).hidden = n !== t; }); kickTQ(); { const b = $('body-' + t); if (b) b.scrollTop = 0; const tb = $('tab-' + t); if (narrow && tb && tb.scrollIntoView) tb.scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' }); } document.body.classList.toggle('fab', t === 'fabric');
+function showTab(t){ if (editSh) setTimeout(() => { if (editSh){ zoomT = .3; panYT = -1.35; } }, 0); STEP_LIST.forEach(n => { $('tab-' + n).setAttribute('aria-selected', String(n === t)); $('body-' + n).hidden = n !== t; }); kickTQ(); { const b = $('body-' + t); if (b) b.scrollTop = 0; const tb = $('tab-' + t); if (W < 1280 && tb && tb.scrollIntoView) tb.scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' }); } document.body.classList.toggle('fab', t === 'fabric');
   if (picked >= 0){ if (t === 'fabric') zoomFab(); else if (t === 'collar') zoomCollar(); else { zoomT = 0; panYT = 0; } } }
 $('tab-design').addEventListener('click', () => { showTab('design'); if (flipped) flip(); });
 $('tab-collar').addEventListener('click', () => showTab('collar'));
@@ -3725,7 +3726,7 @@ function frame(){
     if (k !== navKey){ navKey = k; navGroup(k); Object.keys(railBtns).forEach(q => railBtns[q].setAttribute('aria-pressed', String(q === k))); if (railBtns[k].scrollIntoView && picked < 0) railBtns[k].scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' }); if (k !== 'show' && picked < 0) setRail(k, false); } }
   zoom = damp(zoom, zoomT, 8, dt); panY = damp(panY, panYT, 8, dt); tilt = damp(tilt, picked >= 0 && !flipped && zoomT === COL_ZOOM && panYT === colPanV ? COL_TILT : 0, 6, dt); const ez = zoom*zoom*(3 - 2*zoom); GUST.value = reduce ? 0 : 1 - ez*.85;
   const zoomD = zoomFar + ((narrow ? 1.0 : .82) - zoomFar)*ez;
-  const sx = narrow ? 0 : -vis*zoomD*aspect*(.17 + (picked >= 0 ? 174/W : 0)), sy = (narrow ? camY + vis*zoomD*(pv ? .36 : pH ? .45 : .44) : camY - .03) - panY*SH*ez + pH/2*(1 - ez);
+  const sx = narrow ? 0 : -vis*zoomD*aspect*(.17 + (picked >= 0 && W >= 1280 ? 174/W : 0)), sy = (narrow ? camY + vis*zoomD*(pv ? .36 : pH ? .45 : .44) : camY - .03) - panY*SH*ez + pH/2*(1 - ez);
   spin = damp(spin, spinTarget, reduce ? 30 : 7, dt);
   const fsec = focus >= 0 ? shirts[focus].sec : null;
   shirts.forEach((s, i) => {
