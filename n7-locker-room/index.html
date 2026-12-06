@@ -2077,10 +2077,10 @@ function buildCollar(s){
     const { f, m } = frameAt(y0 + 6), sl = new THREE.Mesh(sliderGeo, zipMetal), pl = new THREE.Mesh(pullGeo, zipMetal), down = new THREE.Vector3().setFromMatrixColumn(m, 2);
     sl.quaternion.setFromRotationMatrix(m); sl.position.copy(f.p).addScaledVector(f.n, 4.2*MM); pl.quaternion.copy(sl.quaternion); pl.position.copy(sl.position).addScaledVector(down, 15*PXU).addScaledVector(f.n, .9*MM); sl.castShadow = pl.castShadow = true; grp.add(sl, pl); };
   const hooded = hoodable(d.kind) && d.hood === 'on' && HOODM;   // the hood's own band takes the place of the collar
-  if (!hooded && !C.polo && C.id !== 'raw' && d.kind !== 'baseball') band('back', 'back', C.tall ? 30 : C.id === 'roundx' ? 24 : BACKW[C.id] || 20, (C.tall ? 30 : C.id === 'v5' ? 17 : 10)*(d.kind === 'fish' ? 1.35 : 1));
+  const CM = COLM && d.kind !== 'baseball' && d.kind !== 'hawaii' && !hooded ? COLM[C.id === 'polozip' ? 'polo' : C.id === 'nike' ? 'round' : C.id] || null : null;
+  if (!hooded && !C.polo && C.id !== 'raw' && d.kind !== 'baseball' && !(CM && CM.parts.some(q => q.mat === 'neck'))) band('back', 'back', C.tall ? 30 : C.id === 'roundx' ? 24 : BACKW[C.id] || 20, (C.tall ? 30 : C.id === 'v5' ? 17 : 10)*(d.kind === 'fish' ? 1.35 : 1));
   if (d.kind === 'baseball'){ add(bandGeo('back', cutPts('back'), 24, 0, 2*MM), s.flatMat); add(bandGeo('front', cutPts('front', 'bb'), 24, 0, 2*MM), s.flatMat); for (let y = 250; y < 838; y += 84) add(patchGeo('front', [[493,y],[531,y],[531,Math.min(838, y + 86)],[493,Math.min(838, y + 86)]], [2,2,2,2], true, true), s.atMat || (s.atMat = new THREE.MeshStandardMaterial({ map:s.tex, roughness:.92, envMapIntensity:.5 }))); }
-  const CM = COLM && d.kind !== 'baseball' && d.kind !== 'hawaii' && !hooded ? COLM[C.id === 'polozip' ? 'polo' : C.id] || null : null;
-  if (CM){ const SP = s.outer.geometry.attributes.position, mm = { leaf:s.flatMat, band:s.plMat, plain:s.prPlain, rib:s.ribMat };
+  if (CM){ const SP = s.outer.geometry.attributes.position, mm = { leaf:s.flatMat, band:s.plMat, plain:s.prPlain, rib:s.ribMat, neck:bandMat, tape:s.tapeMat || (s.tapeMat = new THREE.MeshStandardMaterial({ color:0xf1f1ee, roughness:.8, side:THREE.DoubleSide })) };
     CM.parts.forEach(pt => { const n = pt.near.length, P = new Float32Array(n*3);
       for (let i = 0; i < n; i++){ const j = pt.near[i], o = i*3; P[o] = SP.getX(j) + pt.off[o]*1e-5*K; P[o+1] = SP.getY(j) + pt.off[o+2]*1e-5*K; P[o+2] = SP.getZ(j) - pt.off[o+1]*1e-5*K; }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); if (pt.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(pt.uv), 2)); g.setIndex(pt.idx); g.computeVertexNormals(); add(g, mm[pt.mat] || s.flatMat); });
