@@ -3904,7 +3904,7 @@ function fbLoad(){
     ACC.fb = { A, U, F, app, auth, db };
     U.onAuthStateChanged(auth, u => { const was = ACC.user && ACC.user.uid; ACC.user = u;
       if (was && u && u.uid !== was) KITS.forEach(k => { k.saveId = null; k.saveMade = false; });   // a different account owns nothing saved so far
-      ACC.list = null; accUI(); });
+      ACC.list = null; accUI(); if (ADM.code) admRoute(); });
     $('acc-btn').hidden = false; return ACC.fb;
   }).catch(e => { console.warn('accounts unavailable', e); ACC.p = null; throw e; });
   return ACC.p;
@@ -3921,11 +3921,11 @@ function payloadOf(k){
   const d = JSON.parse(JSON.stringify(k.d)); delete d.tex;
   const D = { v:1, d, sh:k.sh ? JSON.parse(JSON.stringify(k.sh.d)) : null, shl:!!k.shLinked, qty:k.qty || 0, team:k.team || '', variant:k.variant || '', teamName:k.teamName || '',
     roster:(k.roster || []).map(r => ({ name:r.name || '', num:r.num || '', size:r.size || 'M', pos:r.pos || '', cap:!!r.cap })),
-    logo:imgData(k.logo), art:null, arts:artsOf(k).map(a => imgData(a[0])), shLogo:k.sh ? imgData(k.sh.logo) : null, otherLogo:imgData(k.otherLogo), slvR:imgData(k.slv && k.slv.R), slvL:imgData(k.slv && k.slv.L) };
+    logo:imgData(k.logo), art:null, arts:artsOf(k).map(a => imgData(a[0])), shLogo:k.sh ? imgData(k.sh.logo) : null, otherLogo:imgData(k.otherLogo), slvR:imgData(k.slv && k.slv.R), slvL:imgData(k.slv && k.slv.L), text:(() => { try { return picked >= 0 && k === shirtKit() ? orderText() : ''; } catch(e){ return ''; } })() };
   if (JSON.stringify(D).length > 850000){ D.slvR = D.slvL = null; } if (JSON.stringify(D).length > 850000){ D.logo = D.art = D.shLogo = D.otherLogo = null; D.arts = []; D.noImg = true; }
   return D;
 }
-function thumbOfKit(k){ try { return thumb(k, 220).toDataURL('image/jpeg', .8); } catch(e){ return ''; } }
+function thumbOfKit(k){ try { return thumb(k, 440).toDataURL('image/jpeg', .82); } catch(e){ return ''; } }
 const fpOf = k => snapOf(k) + JSON.stringify(k.roster || []) + (k.qty || 0) + (k.logo ? (k.logo.src || '').slice(-40) : '') + artsOf(k).map(a => (a[0].src || '').slice(-40)).join() + (k.slv && k.slv.R ? (k.slv.R.src || '').slice(-40) : '') + (k.slv && k.slv.L ? (k.slv.L.src || '').slice(-40) : '');
 // write one design; id stays with the garment while the customer keeps working on it
 async function writeKit(k, status, id){
@@ -3939,7 +3939,7 @@ async function writeKit(k, status, id){
 }
 function accSt(t, cls){ ACC.st = t; const s = $('acc-st'); s.textContent = t; s.className = 'accst' + (cls ? ' ' + cls : ''); s.hidden = !t; }
 async function saveNow(){
-  if (!accReal() || picked < 0) return; const k = shirtKit(); if (k.saving) return;
+  if (ADM.view || !accReal() || picked < 0) return; const k = shirtKit(); if (k.saving) return;
   const fp = fpOf(k); if (fp === k.savedFp) return; if (!k.saveId && !(k.hist && k.hist.u.length)) return;   // nothing changed since it was opened
   k.saving = true; accSt('กำลังบันทึก…');
   try {
@@ -3949,11 +3949,12 @@ async function saveNow(){
   } catch(e){ console.warn('save failed', e); accSt('บันทึกไม่สำเร็จ', 'bad'); }
   k.saving = false; if (fpOf(k) !== k.savedFp) saveSoon();
 }
-function saveSoon(){ clearTimeout(ACC.timer); if (accReal()) ACC.timer = setTimeout(saveNow, 2500); else if (picked >= 0 && shirtKit().hist && shirtKit().hist.u.length && ACC.fb) accSt('เข้าสู่ระบบเพื่อเก็บแบบนี้', 'nudge'); }
+function saveSoon(){ clearTimeout(ACC.timer); if (ADM.view) return; if (accReal()) ACC.timer = setTimeout(saveNow, 2500); else if (picked >= 0 && shirtKit().hist && shirtKit().hist.u.length && ACC.fb) accSt('เข้าสู่ระบบเพื่อเก็บแบบนี้', 'nudge'); }
 addEventListener('pagehide', () => { if (accReal()) saveNow(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && accReal()) saveNow(); });
 // the design the customer sends to LINE is kept under the code in their message, so the team can open it from that code
 async function accSent(k){
+  if (ADM.view) return;
   try { const { U, auth } = await fbLoad(); if (!auth.currentUser) await U.signInAnonymously(auth);
     const code = codeOf(k); await writeKit(k, 'sent', code).catch(() => {});   // the same design sent before keeps its first copy
     if (accReal()){ k.saveSt = 'sent'; k.savedFp = ''; saveNow(); }
@@ -4055,6 +4056,114 @@ async function openSaved(x){
   repaint(); syncDesign(); drawRoster(); restoring = false; histBtns(); k.savedFp = fpOf(k);
   toast('เปิดแบบ ' + x.code + (D.noImg ? ' (รูปที่อัปโหลดใหญ่เกิน ต้องใส่ใหม่)' : ''));
 }
+/* ---------- staff mode: ?admin=N7-XXXX opens a customer's saved design for นิว / เบส / ออม (Google sign-in, verified email),
+   with a bar to download the factory pack: a 2D sheet (front / back flats, spec, colours, roster, sizes) + flats, logos and the
+   order text, zipped. Customers never see this bar: the design can only be read by its owner or an admin (database rules). ---------- */
+const ADMINS = ['n7jerseyofficial@gmail.com', 'newrujipard7@gmail.com', 'kittipot.bt@gmail.com', 'rachata.c13295@gmail.com'];
+const isAdminUser = u => !!(u && !u.isAnonymous && u.emailVerified && ADMINS.includes(String(u.email || '').toLowerCase()));
+const ADM = { code:(new URLSearchParams(location.search).get('admin') || '').trim().toUpperCase(), done:false, view:false, doc:null, bar:null };
+function admStyle(){ if ($('adm-css')) return; const s = el('style', { id:'adm-css' }); s.textContent = 'body.adm .lead{display:none}#admbar{position:fixed;left:24px;bottom:96px;z-index:60;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;justify-content:center;max-width:calc(100% - 24px);background:#141416;color:#fff;border-radius:999px;padding:8px 10px 8px 18px;box-shadow:0 10px 30px rgba(0,0,0,.28);font:500 14px "IBM Plex Sans Thai",sans-serif}'
+  + '#admbar b{font:700 15px "Chakra Petch",sans-serif;letter-spacing:.04em}#admbar .tag{background:#e8b04a;color:#141416;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}#admbar button,#admbar a{border:0;border-radius:999px;padding:8px 14px;font:600 13.5px "IBM Plex Sans Thai",sans-serif;cursor:pointer;text-decoration:none;background:#2a2a2e;color:#fff}'
+  + '#admbar .go{background:#fff;color:#141416}#admbar button:disabled{opacity:.55;cursor:wait}#admbar>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;max-width:280px}@media (max-width:760px){#admbar{left:12px;right:12px;bottom:auto;top:62px;flex-wrap:wrap;white-space:normal;border-radius:16px;padding:8px 10px}#admbar>span:nth-child(2){max-width:100%}}'; document.head.append(s); }
+function admBar(html, btns){ admStyle(); if (!ADM.bar){ ADM.bar = el('div', { id:'admbar', role:'region', ariaLabel:'โหมดแอดมิน' }); document.body.append(ADM.bar); }
+  ADM.bar.textContent = ''; ADM.bar.append(el('span', { className:'tag', textContent:'แอดมิน' })); const t = el('span'); t.innerHTML = html; ADM.bar.append(t, ...btns); }
+function admBtn(text, fn, go){ const b = el('button', { type:'button', textContent:text, className:go ? 'go' : '' }); b.addEventListener('click', fn); return b; }
+const admListUrl = () => location.pathname.replace(/[^/]*$/, '') + 'admin/';
+async function admSign(){ try { const { U, auth } = await fbLoad(), p = new U.GoogleAuthProvider(); p.setCustomParameters({ prompt:'select_account' }); await U.signInWithPopup(auth, p); } catch(e){ if (e.code !== 'auth/popup-closed-by-user') toast('เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง'); } }
+async function admRoute(){
+  if (!ADM.code || ADM.done) return; const u = ACC.user;
+  if (!isAdminUser(u)){ admBar('เปิดแบบ <b>' + esc(ADM.code) + '</b> ต้องเข้าสู่ระบบด้วยบัญชีแอดมิน' + (u && !u.isAnonymous ? ' (' + esc(u.email || '') + ' ไม่มีสิทธิ์)' : ''), [admBtn('เข้าสู่ระบบด้วย Google', admSign, true)]); return; }
+  ADM.done = true; admBar('กำลังเปิดแบบ <b>' + esc(ADM.code) + '</b>…', []);
+  try { const { F, db } = await fbLoad(), s = await F.getDoc(F.doc(db, 'designs', ADM.code));
+    if (!s.exists()){ admBar('ไม่พบแบบ <b>' + esc(ADM.code) + '</b>', [el('a', { href:admListUrl(), textContent:'กลับไปรายการแบบ' })]); return; }
+    ADM.doc = Object.assign({ id:s.id }, s.data()); ADM.view = true; document.body.classList.add('adm');
+    await openSaved(ADM.doc); admReady();
+  } catch(e){ console.warn(e); ADM.done = false; admBar('เปิดแบบไม่สำเร็จ (' + esc(e.code || e.message || '') + ')', [admBtn('ลองอีกครั้ง', admRoute, true)]); } }
+function admReady(){ const x = ADM.doc, zipB = admBtn('ดาวน์โหลดไฟล์ส่งโรงงาน', () => admPack(zipB, true), true), pngB = admBtn('ใบงาน PNG', () => admPack(pngB, false));
+  admBar('<b>' + esc(x.code) + '</b> · ' + esc(x.name || '') + ' · ' + (x.status === 'sent' ? 'ลูกค้าส่งแล้ว' : 'แบบร่าง'), [zipB, pngB, el('a', { href:admListUrl(), textContent:'รายการแบบ' })]); }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+// one side of the garment laid flat, as the factory's 2D sheet shows it: S px square, cropped to the garment
+function flatSide(kit, side, S){ S = S || 2048; const o = el('canvas', { width:S, height:S }), c = o.getContext('2d'), k = Object.assign({}, kit, { d:Object.assign({}, kit.d, { sleeveLen:'short' }) }), kd = k.d.kind || 'football', C = COLLAR[k.d.collar] || COLLAR.round;
+  const shape = () => { if (kd === 'shorts') shortsOutline(c); else if (GEAR[kd]){ c.beginPath(); c.rect(0, 0, 1024, 1024); } else outline(c, side, C.hole || C.cut); };
+  c.scale(S/1024, S/1024);
+  if (kd === 'sock'){ sockThumb(c, k.d); return cropA(o); }
+  c.save(); shape(); c.clip(); drawSide(c, k, side, true); c.restore();
+  if (!GEAR[kd]){ c.save(); shape(); c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 1.6; c.lineJoin = 'round'; c.stroke(); c.restore(); }
+  return cropA(o); }
+function factoryText(k){ let L = []; try { L = orderText().split('\n'); } catch(e){}
+  return L.filter(t => t && !/^(สนใจสั่ง|ราคา|รวม|รายชื่อที่กรอก|รหัสแบบ)/.test(t) && !(t.indexOf(':') < 0 && t.split(' / ').length > 2)).map(t => t.replace(/\s*\(\+?\d+\s*บาท[^)]*\)/g, '')); }
+function sizeTotals(k){ const m = {}; (k.roster || []).forEach(r => { const z = r.size || 'M'; m[z] = (m[z] || 0) + 1; }); const ord = SIZES_KIDS.concat(SIZES_ADULT); return Object.keys(m).sort((a, b) => ord.indexOf(a) - ord.indexOf(b)).map(z => [z, m[z]]); }
+// the factory sheet: A4 portrait at 300 dpi wide (2480 px), as tall as the roster needs
+function factorySheet(k, code){
+  const d = k.d, kd = d.kind || 'football', W = 2480, M = 140, DISP = '"Chakra Petch","IBM Plex Sans Thai",sans-serif', BODY = '"IBM Plex Sans Thai","Chakra Petch",sans-serif';
+  const isSet = setOn(d) && kd !== 'shorts', F = flatSide(k, 'front'), B = kd === 'sock' ? null : flatSide(k, 'back'), sk = isSet ? shortsOf(k) : null, SF = sk ? flatSide(sk, 'front', 1536) : null, SB = sk ? flatSide(sk, 'back', 1536) : null;
+  const spec = factoryText(k), roster = (k.roster || []).filter(r => r.name || r.num), cols = 3, per = Math.max(1, Math.ceil(roster.length/cols)), rowH = 58;
+  const meas = el('canvas', { width:10, height:10 }).getContext('2d'); meas.font = '500 34px ' + BODY;
+  const wrap = (t, w) => { const out = []; let cur = ''; for (const ch of t.split(/(\s+)/)){ if (meas.measureText(cur + ch).width > w && cur.trim()){ out.push(cur.trimEnd()); cur = ch.trimStart(); } else cur += ch; } if (cur.trim()) out.push(cur.trimEnd()); return out; };
+  const specL = []; spec.forEach(t => wrap(t, W - 2*M - 40).forEach((x, i) => specL.push([x, i > 0])));
+  const yFlat = 330, hFlat = 1180, ySet = yFlat + hFlat + 60, hSet = isSet ? 760 : 0, ySpec = ySet + hSet + (isSet ? 80 : 0), yCol = ySpec + 90 + specL.length*50 + 40, yRos = yCol + 240, H = Math.max(3508, yRos + 110 + per*rowH + 170 + 220);
+  const cv = el('canvas', { width:W, height:H }), c = cv.getContext('2d');
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+  // header
+  c.fillStyle = '#141416'; c.fillRect(0, 0, W, 230); const lg = whiteLogo(), lh = 96; c.drawImage(lg, M, 66, lh*lg.width/lg.height, lh);
+  c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.6)'; c.font = '600 34px ' + DISP; c.fillText('FACTORY SHEET · ใบงานออกแบบ', W - M, 92);
+  c.fillStyle = '#fff'; c.font = '700 78px ' + DISP; c.fillText(code, W - M, 176);
+  c.textAlign = 'left'; c.fillStyle = '#141416'; c.font = '700 46px ' + DISP; const nm = String(d.chest || k.teamName || k.team || '').toUpperCase(); c.fillText((nm.length > 40 ? nm.slice(0, 39) + '…' : nm) || secOf(kd).name, M, 300);
+  c.textAlign = 'right'; c.fillStyle = '#6b6b70'; c.font = '500 32px ' + BODY; const now = new Date(); c.fillText(secOf(kd).name + ' · ' + qtyOf(k) + ' ' + unitOf(d) + ' · ' + now.getDate() + '/' + (now.getMonth() + 1) + '/' + now.getFullYear(), W - M, 300); c.textAlign = 'left';
+  // flats
+  const box = (im, x, y, w, h, lab) => { c.fillStyle = '#f4f4f2'; c.fillRect(x, y, w, h); if (im){ const s = Math.min((w - 80)/im.width, (h - 120)/im.height); c.drawImage(im, x + (w - im.width*s)/2, y + 40 + (h - 120 - im.height*s)/2, im.width*s, im.height*s); }
+    c.fillStyle = '#8a8a90'; c.font = '600 30px ' + DISP; try { c.letterSpacing = '8px'; } catch(e){} c.fillText(lab, x + 30, y + h - 30); try { c.letterSpacing = '0px'; } catch(e){} };
+  const half = (W - 2*M - 40)/2;
+  if (B){ box(F, M, yFlat, half, hFlat, 'FRONT · ด้านหน้า'); box(B, M + half + 40, yFlat, half, hFlat, 'BACK · ด้านหลัง'); } else box(F, M, yFlat, W - 2*M, hFlat, 'ITEM');
+  if (isSet){ box(SF, M, ySet, half, hSet, 'SHORTS FRONT · กางเกงหน้า'); box(SB, M + half + 40, ySet, half, hSet, 'SHORTS BACK · กางเกงหลัง'); }
+  // spec
+  c.fillStyle = '#141416'; c.font = '700 44px ' + DISP; c.fillText('รายละเอียดแบบ', M, ySpec + 50);
+  specL.forEach(([t, cont], i) => { const y = ySpec + 110 + i*50, ci = t.indexOf(':'); c.font = '500 34px ' + BODY;
+    if (!cont && ci > 0 && ci < 40){ c.fillStyle = '#6b6b70'; const a = t.slice(0, ci + 1); c.fillText(a, M + 20, y); const w = c.measureText(a + ' ').width; c.fillStyle = '#141416'; c.fillText(t.slice(ci + 1).trim(), M + 20 + w, y); }
+    else { c.fillStyle = '#141416'; c.fillText(t, M + (cont ? 60 : 20), y); } });
+  // colours with their codes
+  c.fillStyle = '#141416'; c.font = '700 44px ' + DISP; c.fillText('สี', M, yCol + 50);
+  [['c1','หลัก'],['c2','รอง'],['c3','เสริม'],['trim','ขอบ'],['ink','ตัวอักษร']].filter(([q]) => d[q]).forEach(([q, n], j) => { const x = M + j*440, y = yCol + 90;
+    c.fillStyle = d[q]; c.fillRect(x, y, 110, 110); c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 2; c.strokeRect(x + 1, y + 1, 108, 108);
+    c.fillStyle = '#6b6b70'; c.font = '500 30px ' + BODY; c.fillText(n, x + 134, y + 42); c.fillStyle = '#141416'; c.font = '700 38px ' + DISP; c.fillText(String(d[q]).toUpperCase(), x + 134, y + 92); });
+  // roster
+  c.fillStyle = '#141416'; c.font = '700 44px ' + DISP; c.fillText('รายชื่อ · เบอร์ · ไซซ์  (' + roster.length + ' ' + unitOf(d) + (qtyOf(k) > roster.length ? ' จากทั้งหมด ' + qtyOf(k) : '') + ')', M, yRos + 50);
+  const cw = (W - 2*M - 2*40)/cols;
+  if (!roster.length){ c.fillStyle = '#6b6b70'; c.font = '500 34px ' + BODY; c.fillText('ยังไม่มีรายชื่อ รอลูกค้าส่งตามในแชต', M + 20, yRos + 120); }
+  roster.forEach((r, i) => { const col = Math.floor(i/per), row = i % per, x = M + col*(cw + 40), y = yRos + 90 + row*rowH;
+    if (row % 2 === 0){ c.fillStyle = '#f4f4f2'; c.fillRect(x, y, cw, rowH); }
+    c.fillStyle = '#9a9aa0'; c.font = '500 28px ' + BODY; c.fillText(String(i + 1), x + 14, y + 40);
+    c.fillStyle = '#141416'; c.font = '700 34px ' + DISP; c.fillText(String(r.num || '-'), x + 80, y + 41);
+    c.font = '600 31px ' + BODY; const n = String(r.name || '-'); c.fillText(n.length > 16 ? n.slice(0, 15) + '…' : n, x + 170, y + 40);
+    c.textAlign = 'right'; c.font = '700 31px ' + DISP; c.fillText((r.size || 'M') + (r.cap ? ' (C)' : ''), x + cw - 16, y + 40); c.textAlign = 'left'; });
+  const yTot = yRos + 90 + per*rowH + 70, tot = sizeTotals(k);
+  c.fillStyle = '#141416'; c.font = '700 36px ' + DISP; c.fillText('รวมไซซ์: ' + (tot.length ? tot.map(([z, n]) => z + ' × ' + n).join('   ') : '-'), M, yTot);
+  // footer
+  c.fillStyle = '#f4f4f2'; c.fillRect(0, H - 150, W, 150); c.fillStyle = '#6b6b70'; c.font = '500 30px ' + BODY;
+  c.fillText('ภาพ 2D สำหรับดูแบบ · โลโก้และรูปของลูกค้าแนบเป็นไฟล์แยกในชุดไฟล์นี้ · N7 Sportwear · LINE: N7 Sportwear', M, H - 62);
+  return { cv, F, B, SF, SB };
+}
+const canvasBlob = cv => new Promise(r => cv.toBlob(r, 'image/png'));
+function dlBlob(blob, name){ const a = document.createElement('a'), url = URL.createObjectURL(blob); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000); }
+let zipLib = null;
+function loadZip(){ return zipLib || (zipLib = new Promise((res, rej) => { if (window.JSZip) return res(window.JSZip); const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; s.onload = () => res(window.JSZip); s.onerror = () => { zipLib = null; rej(new Error('zip')); }; document.head.append(s); })); }
+async function admPack(btn, zip){
+  if (picked < 0) return; const k = shirtKit(), code = (ADM.doc && ADM.doc.code) || codeOf(k), t0 = btn.textContent; btn.disabled = true; btn.textContent = 'กำลังทำไฟล์…';
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const S = factorySheet(k, code), sheet = await canvasBlob(S.cv);
+    if (!zip){ dlBlob(sheet, code + '-factory-sheet.png'); toast('ดาวน์โหลดใบงานแล้ว'); return; }
+    const JSZip = await loadZip(), z = new JSZip(), f = z.folder(code);
+    f.file(code + '-factory-sheet.png', sheet); f.file(code + '-front.png', await canvasBlob(S.F)); if (S.B) f.file(code + '-back.png', await canvasBlob(S.B));
+    if (S.SF){ f.file(code + '-shorts-front.png', await canvasBlob(S.SF)); f.file(code + '-shorts-back.png', await canvasBlob(S.SB)); }
+    const D = (ADM.doc && ADM.doc.data) || payloadOf(k), pics = [['logo', D.logo], ['shorts-logo', D.shLogo], ['bib-inside-logo', D.otherLogo], ['sleeve-right', D.slvR], ['sleeve-left', D.slvL], ...(D.arts || []).map((u, i) => ['picture-' + (i + 1), u])];
+    for (const [n, u] of pics) if (u){ const m = /^data:image\/(\w+);base64,/.exec(u); if (m) f.file(code + '-' + n + '.' + (m[1] === 'jpeg' ? 'jpg' : m[1]), u.slice(m[0].length), { base64:true }); }
+    const ros = (k.roster || []).filter(r => r.name || r.num);
+    f.file(code + '-order.txt', '﻿' + ['รหัสแบบ: ' + code, 'ชื่อแบบ: ' + (d0 => d0.chest || k.teamName || k.team || '')(k.d), 'จำนวน: ' + qtyOf(k) + ' ' + unitOf(k.d), ''].concat(factoryText(k), ['', 'รวมไซซ์: ' + sizeTotals(k).map(([z, n]) => z + ' x ' + n).join(', ')]).join('\r\n'));
+    f.file(code + '-roster.csv', '﻿' + [['ลำดับ','เบอร์','ชื่อ','ไซซ์','ตำแหน่ง','กัปตัน']].concat(ros.map((r, i) => [i + 1, r.num || '', r.name || '', r.size || 'M', r.pos || '', r.cap ? 'C' : ''])).map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n'));
+    if (D.noImg) f.file('อ่านก่อน.txt', '﻿รูปที่ลูกค้าอัปโหลดใหญ่เกิน ระบบไม่ได้เก็บไว้ ขอไฟล์โลโก้จากลูกค้าในแชต LINE');
+    dlBlob(await z.generateAsync({ type:'blob' }), code + '-N7-factory.zip'); toast('ดาวน์โหลดไฟล์ส่งโรงงานแล้ว');
+  } catch(e){ console.error(e); toast('ทำไฟล์ไม่สำเร็จ ลองอีกครั้ง'); }
+  finally { btn.disabled = false; btn.textContent = t0; } }
 function openAcc(){ $('accbox').classList.add('open'); drawAcc(); $('close-acc').focus(); }
 function closeAcc(){ $('accbox').classList.remove('open'); }
 $('acc-btn').addEventListener('click', () => { fbLoad().then(openAcc, () => toast('ระบบบัญชีใช้ไม่ได้ตอนนี้')); });
@@ -4062,8 +4171,8 @@ $('acc-st').addEventListener('click', () => { if (!accReal()) $('acc-btn').click
 $('close-acc').addEventListener('click', closeAcc);
 $('accbox').addEventListener('click', e => { if (e.target === $('accbox')) closeAcc(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('accbox').classList.contains('open')) closeAcc(); });
-setTimeout(() => { fbLoad().then(finishLink).catch(() => {}); }, /[?&]signin=1/.test(location.search) ? 0 : 1800);
-window.__n7 = { gl:() => ({ tri:renderer.info.render.triangles, calls:renderer.info.render.calls, pr:renderer.getPixelRatio(), q:Q.lvl, geo:renderer.info.memory.geometries, tex:renderer.info.memory.textures }), team:{ enter:enterTeam, leave:leaveTeam, add:trAdd, sel:trSelect, sync:() => { trSync(); trUI(); }, TR }, pairInfo:() => ({ vis:PAIR.grp.visible, sw:new THREE.Box3().setFromObject(PAIR.sw).getSize(new THREE.Vector3()).toArray(), on:setOn(shirtKit().d) }), setMode, cam:x => { camXT = x; }, hover:i => { hover = i; touchMode = false; }, secs:SECS, setRail, shirts, kits:KITS, state:() => ({ picked, railKind }), atlas:i => shirts[i].cv.toDataURL('image/png'), thumbOf:i => thumb(presetKit(GALLERY[i]), 160).toDataURL('image/jpeg', .85), openShow, openView, pick, flip, showTab, openSize, setZoom, cur:() => cur(), changed:() => changed(), zoomCollar:() => zoomCollar(), spinTo: a => { spinTarget = a; }, cutTest: src => loadImg(src).then(i => { const r = cutBg(i); return [r.cut, r.img.width, r.img.height]; }), zoomTo:(z, p) => { zoomT = z; panYT = p; } };
+setTimeout(() => { fbLoad().then(finishLink).catch(() => {}); }, /[?&](signin=1|admin=)/.test(location.search) ? 0 : 1800);
+window.__n7 = { gl:() => ({ tri:renderer.info.render.triangles, calls:renderer.info.render.calls, pr:renderer.getPixelRatio(), q:Q.lvl, geo:renderer.info.memory.geometries, tex:renderer.info.memory.textures }), team:{ enter:enterTeam, leave:leaveTeam, add:trAdd, sel:trSelect, sync:() => { trSync(); trUI(); }, TR }, pairInfo:() => ({ vis:PAIR.grp.visible, sw:new THREE.Box3().setFromObject(PAIR.sw).getSize(new THREE.Vector3()).toArray(), on:setOn(shirtKit().d) }), setMode, cam:x => { camXT = x; }, hover:i => { hover = i; touchMode = false; }, secs:SECS, setRail, shirts, kits:KITS, state:() => ({ picked, railKind }), atlas:i => shirts[i].cv.toDataURL('image/png'), thumbOf:i => thumb(presetKit(GALLERY[i]), 160).toDataURL('image/jpeg', .85), openShow, openView, pick, flip, showTab, openSize, setZoom, cur:() => cur(), changed:() => changed(), zoomCollar:() => zoomCollar(), spinTo: a => { spinTarget = a; }, cutTest: src => loadImg(src).then(i => { const r = cutBg(i); return [r.cut, r.img.width, r.img.height]; }), zoomTo:(z, p) => { zoomT = z; panYT = p; }, sheet:(q) => picked < 0 ? '' : factorySheet(shirtKit(), codeOf(shirtKit())).cv.toDataURL('image/jpeg', q || .9) };
 frame();
 })();
 </script>
