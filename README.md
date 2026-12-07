@@ -9,7 +9,7 @@
 
 ## N7 Locker Room (ย้ายแล้ว)
 
-ย้ายไป repo `newrujipard/n7-locker-room` แล้ว (7 ธ.ค. 2026) เปิดที่ https://newrujipard.github.io/n7-locker-room/
+ย้ายไป repo `newrujipard/n7-locker-room` แล้ว (7 ธ.ค. 2026) เปิดที่ https://n7sportwear.com/
 โฟลเดอร์ `n7-locker-room/` ที่นี่เหลือแค่หน้าพาไปลิงก์ใหม่ (ลิงก์เดิมที่เคยแชร์ยังใช้ได้ รวมถึง `?admin=` และ `admin/`)
 
 ## Kashima Camp เม.ย. 2027 (dashboard แคมป์)
