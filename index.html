@@ -171,6 +171,27 @@ dialog.qd{width:min(560px,94vw);padding:0;overflow:hidden}
 .qd .acts{padding:12px 22px 18px;margin:0;border-top:1px solid var(--line)}
 .qd .chips{flex-wrap:wrap}
 .qd .chip{font-size:15px;padding:8px 16px}
+.qb.go{background:linear-gradient(125deg,#7A1D34,#B03A5B);border-color:transparent;color:#fff}
+.qb.go:hover{background:linear-gradient(125deg,#6a1629,#9c304f)}
+.qb.no{flex:0 0 auto;padding:6px 10px;color:var(--mut);background:#fff}
+.qb.no:hover{color:#a3260f;border-color:#e7b3a8;background:var(--red-bg)}
+.qb.solo{flex:1 1 100%}
+.job.flash{animation:flash 1.6s ease}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(176,58,91,.55);transform:scale(1.03)}40%{box-shadow:0 0 0 8px rgba(176,58,91,0)}100%{transform:none}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 6px}
+.opt{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:#fff;text-align:left;cursor:pointer;transition:border-color .2s,background .2s,transform .15s}
+.opt:hover{transform:translateY(-1px)}
+.opt b{display:block;font-size:15px;color:var(--ink)}.opt small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px;line-height:1.4}
+.opt.on{border-color:var(--wine);background:color-mix(in srgb,var(--wine) 6%,#fff)}
+.qsum{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.qsum span{background:color-mix(in srgb,var(--wine) 6%,#fff);border-radius:10px;padding:5px 10px;font-size:13px}
+.qd textarea.fld,.qd select.fld,.qd input.fld{width:100%}
+.qd label.ql{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+#undo{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;display:flex;gap:14px;align-items:center;background:#2b0c16;color:#fff;border-radius:14px;padding:11px 12px 11px 18px;font-size:14px;box-shadow:0 18px 40px -18px rgba(43,12,22,.7);transition:opacity .25s,transform .25s;max-width:92vw}
+#undo.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#undo button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:6px 12px;font-weight:600;cursor:pointer}
+#undo button:hover{background:rgba(255,255,255,.26)}
+@media (max-width:560px){.opts{grid-template-columns:1fr}}
 .qin{display:flex;align-items:center;gap:0;border:2px solid var(--line);border-radius:14px;background:#fff;padding:4px 6px 4px 14px;transition:border-color .2s}
 .qin:focus-within{border-color:var(--wine2)}
 .qin input{border:0;outline:0;font:600 24px/1.2 'Prompt',sans-serif;width:100%;min-width:0;padding:6px 0;background:none}
@@ -433,6 +454,19 @@ td.late{color:var(--red);font-weight:600}
     <p class="qhint">พิมพ์แค่เลขลำดับ ระบบใช้เดือนนี้ให้ · ใบเดือนอื่นพิมพ์เต็ม เช่น 52-6911 · ระบบดึงลูกค้า ซัพ ยอดและรายการจากชีตให้เอง</p>
     <div id="dQuoteP"></div></div>
   <div class="acts"><button type="button" class="btn" data-act="dClose">ยกเลิก</button><button type="button" class="btn pri" id="dQuoteOk" data-act="dQuoteSave" disabled>ยืนยัน · ย้ายไปขั้นเสนอราคา</button></div></dialog>
+<dialog id="dWin" class="qd"><header><h2>ลูกค้าตกลงแล้ว 🎉</h2><p id="dWinT"></p></header>
+  <div class="qbody"><div class="qsum" id="dWinS"></div>
+    <label class="ql" style="margin-top:0">ขั้นต่อไป</label>
+    <div class="opts" id="dWinO"><button type="button" class="opt" data-act="dWinPick" data-v="รอแบบ"><b>รอแบบ</b><small>ยังต้องทำแบบ / รอลูกค้าอนุมัติแบบก่อนผลิต</small></button><button type="button" class="opt" data-act="dWinPick" data-v="กำลังผลิต"><b>เริ่มผลิตเลย</b><small>แบบโอเคแล้ว ส่งงานให้ซัพผลิตได้</small></button></div>
+    <label class="ql">ซัพที่ทำงานนี้</label><select class="fld" id="dWinTeam"></select>
+    <label class="ql">หมายเหตุ (ถ้ามี)</label><input class="fld" id="dWinN" placeholder="เช่น มัดจำ 50% แล้ว / ติดตั้งก่อน 20 ธ.ค."></div>
+  <div class="acts"><button type="button" class="btn" data-act="dClose">ยกเลิก</button><button type="button" class="btn pri" id="dWinOk" data-act="dWinSave">ยืนยัน</button></div></dialog>
+<dialog id="dLose" class="qd"><header><h2 id="dLoseH">ไม่ได้งานนี้</h2><p id="dLoseT"></p></header>
+  <div class="qbody"><label class="ql" style="margin-top:0">เพราะอะไร (เลือก 1 ข้อ)</label><div class="chips" id="dLoseC"></div>
+    <label class="ql">รายละเอียดเพิ่ม</label><textarea class="fld" id="dLoseN" rows="2" placeholder="เช่น ลูกค้าได้ราคาร้านอื่นถูกกว่า 15%"></textarea>
+    <p class="qhint">งานจะย้ายไปแท็บ "ทักแล้วหาย" สถานะยกเลิก · เปิดกลับได้จากการ์ดงาน</p></div>
+  <div class="acts"><button type="button" class="btn" data-act="dClose">กลับ</button><button type="button" class="btn red" id="dLoseOk" data-act="dLoseSave" disabled>ยืนยัน · ยกเลิกงาน</button></div></dialog>
+<div id="undo" role="status" aria-live="polite"><span id="undoT"></span><button type="button" data-act="undo">ย้อนกลับ</button></div>
 <dialog id="dlg">
   <form id="addf">
     <h2>เพิ่มงานใหม่</h2>
@@ -708,14 +742,52 @@ function supBox(j){
    +'<div class="acts"><button class="btn" data-act="supSave" data-id="'+id+'">บันทึกอัปเดต</button>'
    +(j.supAt?'<button class="btn" data-act="supUndo" data-id="'+id+'">ยกเลิกเสนอแล้ว</button>':'<button class="btn red" data-act="supDone" data-id="'+id+'">เสนอราคาแล้ว</button>')+'</div>':'')+'</div>';
 }
+/* ---------- ปุ่มด่วนตามขั้นตอน ---------- */
+var FLASH='';
+function qaHtml(j,inD){
+  if(j.ro)return '';var id=esc(j.jobId),S=DATA.scoped,b=function(act,txt,cls,v){return '<button type="button" class="qb'+(cls?' '+cls:'')+'" data-act="'+act+'" data-id="'+id+'"'+(v?' data-v="'+esc(v)+'"':'')+'>'+txt+'</button>';},h='';
+  var st=j.status;
+  if(isLead(j)&&!S){
+    if(st==='ขอราคา')h=b('qReq',reqList(j).length?'✓ ขอราคาแล้ว'+(inD?' (แก้)':''):'📨 ขอราคาแล้ว',reqList(j).length?'done':'')+b('qQuote','📄 เสนอราคาแล้ว','')+b('qLose','✕','no');
+    else if(st==='เสนอราคา')h=b('qWin','✓ ลูกค้าตกลง','go')+b('qLose','✕ ไม่ผ่าน','no')+(inD?b('qQuote',j.quote?'แก้ใบ '+esc(j.quote):'ใส่เลขใบ',''):'');
+    else if(st==='รอแบบ')h=b('qGo','✓ ได้แบบแล้ว · เริ่มผลิต','go','กำลังผลิต')+b('qLose','✕','no');
+  }else if(!isLead(j)){
+    if(st==='กำลังผลิต')h=b('qGo','🔧 ผลิตเสร็จ · รอติดตั้ง','go','รอติดตั้ง')+(S?'':b('qGo','📦 ส่งของแล้ว','','วางบิล/รอเงิน'));
+    else if(st==='รอติดตั้ง')h=b('qGo','✓ ติดตั้งเสร็จ'+(S?'':' · วางบิล'),'go solo','วางบิล/รอเงิน');
+    else if(st==='วางบิล/รอเงิน'&&!S)h=b('qGo','💰 ได้เงินแล้ว · ปิดงาน','go solo','เสร็จ');
+    else if(st==='ยกเลิก'&&!S&&inD)h=b('qGo','↺ เปิดงานนี้กลับมา','solo','ขอราคา');
+  }
+  return h?'<div class="qa"'+(inD?' style="margin-top:14px"':'')+'>'+h+'</div>':'';
+}
+var UNDO={tm:null,id:'',prev:''};
+/* ส่งหลายคำสั่งเรียงกัน (ลองซ้ำ 1 ครั้ง) แล้วโหลดข้อมูลใหม่ครั้งเดียว */
+function postSeq(bodies){$('busy').hidden=false;var bad=false;
+  var one=function(b){var f=function(){return fetch(url(),{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.text();}).then(function(t){try{return JSON.parse(t).ok;}catch(x){return false;}});};
+    return f().then(function(ok){return ok||f();}).then(function(ok){if(!ok)bad=true;});};
+  bodies.reduce(function(p,b){return p.then(function(){return one(b);});},Promise.resolve())
+    .catch(function(){bad=true;}).then(function(){$('busy').hidden=true;if(bad)show('บันทึกบางส่วนไม่สำเร็จ ลองใหม่อีกครั้ง');load();});}
+function moveTo(id,to,extra,pre){var j=byId(id);if(!j||(j.status===to&&!pre))return;var prev=j.status;FLASH=id;
+  j.status=to;if(extra)extra(j);render();
+  postSeq((pre||[]).concat([{action:'setStatus',jobId:id,status:to}]));
+  UNDO.id=id;UNDO.prev=prev;$('undoT').textContent=j.customer+' → '+to;$('undo').classList.add('on');clearTimeout(UNDO.tm);UNDO.tm=setTimeout(function(){$('undo').classList.remove('on');},7000);
+  setTimeout(function(){FLASH='';},1800);}
+var WD={id:'',to:'รอแบบ'},LD={id:'',r:''};
+function openWin(id){var j=byId(id);if(!j)return;WD.id=id;WD.to='รอแบบ';$('dWinT').textContent=j.customer+' · '+j.title;
+  $('dWinS').innerHTML=(j.quote?'<span>ใบ '+esc(j.quote)+'</span>':'')+(j.amount?'<span>'+baht(j.amount)+'</span>':'')+(DATA.admin&&j.profit?'<span>กำไร '+baht(j.profit)+'</span>':'');
+  var l=SUPPLIERS.concat(j.team&&SUPPLIERS.indexOf(j.team)<0?[j.team]:[]);$('dWinTeam').innerHTML='<option value="">ยังไม่ระบุ</option>'+l.map(function(t){return '<option'+(t===j.team?' selected':'')+'>'+esc(t)+'</option>';}).join('');
+  $('dWinN').value='';drawWin();$('dWin').showModal();}
+function drawWin(){Array.prototype.forEach.call($('dWinO').children,function(x){x.classList.toggle('on',x.getAttribute('data-v')===WD.to);});$('dWinOk').textContent='ยืนยัน · ย้ายไป'+(WD.to==='รอแบบ'?'รอแบบ':'กำลังผลิต');}
+function openLose(id){var j=byId(id);if(!j)return;LD.id=id;LD.r='';$('dLoseH').textContent=j.status==='ขอราคา'||j.status==='รอแบบ'?'ยกเลิกงานนี้':'เสนอราคาไม่ผ่าน';$('dLoseT').textContent=j.customer+' · '+j.title;$('dLoseN').value='';drawLose();$('dLose').showModal();}
+function drawLose(){$('dLoseC').innerHTML=REASONS.filter(Boolean).map(function(x){return '<button type="button" class="chip'+(LD.r===x?' on':'')+'" data-act="dLoseR" data-v="'+esc(x)+'">'+(LD.r===x?'✓ ':'')+esc(x)+'</button>';}).join('');$('dLoseOk').disabled=!LD.r;}
+function todayIn(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function card(j){
   var why=followWhy(j),s=silent(j);
-  var cls='job'+(!isOpen(j)?' f':j.urgent?' u':why?' s':'');
+  var cls='job'+(FLASH===j.jobId?' flash':'')+(!isOpen(j)?' f':j.urgent?' u':why?' s':'');
   var tg=(j.urgent?'<span class="pill r">รีบ</span>':'')+(why&&why!=='ต้องรีบดู'?'<span class="pill '+whyCls(why)+'">'+esc(why)+'</span>':'')
    +(j.amount?'<span class="pill g">'+amtLbl()+baht(j.amount)+'</span>':'')+(DATA.admin&&j.profit?'<span class="pill ex">กำไร '+baht(j.profit)+'</span>':'')+(j.quote?'<span class="pill k ex">'+esc(j.quote)+'</span>':'')
    +(j.signType?'<span class="pill ex">'+esc(j.signType)+'</span>':'')+(j.custType?'<span class="pill ex">'+esc(j.custType)+'</span>':'')+'<span class="exw">'+supPill(j)+'</span>'+(j.source&&j.source!==PROD?'<span class="pill ex">'+esc(j.source)+'</span>':'')+(j.team?'<span class="pill">'+esc(j.team)+'</span>':'');
   var mt=[];if(s!==null)mt.push('คุยล่าสุด '+agoTxt(touch(j)));if(j.due)mt.push('กำหนด '+j.due);mt.push('ดูแลโดย '+j.owner);
-  var qa=(isLead(j)&&!DATA.scoped)?'<div class="qa"><button type="button" class="qb'+(reqList(j).length?' done':'')+'" data-act="qReq" data-id="'+esc(j.jobId)+'">'+(reqList(j).length?'✓ ขอราคาแล้ว':'📨 ขอราคาแล้ว')+'</button><button type="button" class="qb'+(j.quote&&j.status==='เสนอราคา'?' done':'')+'" data-act="qQuote" data-id="'+esc(j.jobId)+'">'+(j.quote&&j.status==='เสนอราคา'?'✓ ใบ '+esc(j.quote):'📄 เสนอราคาแล้ว')+'</button></div>':'';
+  var qa=qaHtml(j,false);
   return '<div class="'+cls+'" role="button" tabindex="0" data-open="'+esc(j.jobId)+'"><div class="cu">'+esc(j.customer)+'</div><div class="ti">'+esc(j.title)+'</div><div class="tg">'+tg+'</div><div class="mt">'+esc(mt.join(' · '))+'</div>'+(j.nextAction?'<div class="nx">ต่อไป: '+esc(j.nextAction)+'</div>':'')+qa+'</div>';
 }
 
@@ -920,7 +992,7 @@ function drawer(){
    +(DATA.admin?dd('กำไร',baht(j.profit)):'')+dd('หมายเหตุการปิด',j.closeNote)
    +dd('ใช้เวลาแล้ว',j.closedAt&&realDates(j)?'รวม '+dTxt(days(j.opened,j.closedAt)):j.wonAt?'ผลิตมาแล้ว '+dTxt(days(j.wonAt,j.closedAt||null)):'')
    +dd('คุยล่าสุด',touch(j)?agoTxt(touch(j))+(j.lastReply?' ('+j.lastReply+'ตอบล่าสุด)':''):'')+dd('ตามล่าสุด',j.followed?agoTxt(ms(j.followed)):'')+'</dl>'
-   +(!DATA.scoped&&isLead(j)?'<div class="qa" style="margin-top:14px"><button type="button" class="qb'+(reqList(j).length?' done':'')+'" data-act="qReq" data-id="'+id+'">'+(reqList(j).length?'✓ ขอราคาแล้ว (แก้)':'📨 ขอราคาแล้ว')+'</button><button type="button" class="qb'+(j.quote&&j.status==='เสนอราคา'?' done':'')+'" data-act="qQuote" data-id="'+id+'">'+(j.quote&&j.status==='เสนอราคา'?'✓ ใบ '+esc(j.quote)+' (เปลี่ยน)':'📄 เสนอราคาแล้ว')+'</button></div>':'')
+   +qaHtml(j,true)
    +(j.quoteInfo&&!DATA.scoped?'<dt style="font-size:12.5px;color:var(--mut);margin-top:14px">ใบเสนอราคา (ดึงจากชีต)</dt><div class="qinfo">'+esc(j.quoteInfo)+'</div>':'')
    +supBox(j)+(j.ro?'</div><footer><button class="btn" data-act="closeDrawer">ปิด</button></footer></aside>':'<div class="edit">'+(DATA.scoped?'':'<div class="two"><label>ชื่อลูกค้า<input class="fld" data-f="customer" data-id="'+id+'" value="'+esc(j.customer)+'"></label><label>ชื่องาน<input class="fld" data-f="title" data-id="'+id+'" value="'+esc(j.title)+'"></label></div>')+(DATA.scoped?'':(function(){var l=SUPPLIERS.concat(uniq(function(x){return x.team;})).filter(function(v,i,a){return a.indexOf(v)===i;});var rq=reqList(j),chips=isLead(j)?'<label>ขอราคาจากซัพแล้ว (แตะเพื่อเลือก/ยกเลิก)</label><div class="chips" style="flex-wrap:wrap;margin:4px 0 0">'+SUPPLIERS.filter(function(x){return x.indexOf('ทำเอง')<0;}).concat(rq.filter(function(x){return SUPPLIERS.indexOf(x)<0;})).map(function(x){return '<button type="button" class="chip'+(rq.indexOf(x)>=0?' on':'')+'" data-act="req" data-id="'+id+'" data-v="'+esc(x)+'">'+esc(x)+'</button>';}).join('')+'</div><div class="reqo"><input class="fld" id="reqOther" placeholder="อื่นๆ ระบุชื่อซัพ" aria-label="ซัพเจ้าอื่น"><button type="button" class="btn sm" data-act="reqAdd" data-id="'+id+'">เพิ่ม</button></div>':'';
       l=rq.concat(l.filter(function(x){return rq.indexOf(x)<0;}));
@@ -982,6 +1054,21 @@ document.addEventListener('click',function(ev){
   else if(a==='closeAdd')$('dlg').close();
   else if(a==='qReq'){ev.stopPropagation();openReq(id);}
   else if(a==='qQuote'){ev.stopPropagation();openQuote(id);}
+  else if(a==='qWin'){ev.stopPropagation();openWin(id);}
+  else if(a==='qLose'){ev.stopPropagation();openLose(id);}
+  else if(a==='qGo'){ev.stopPropagation();var to=t.getAttribute('data-v');moveTo(id,to,null,to==='ขอราคา'?[{action:'update',jobId:id,field:'reason',value:''}]:null);}
+  else if(a==='undo'){$('undo').classList.remove('on');clearTimeout(UNDO.tm);if(UNDO.id){var ju=byId(UNDO.id),pv=UNDO.prev;FLASH=UNDO.id;if(ju){ju.status=pv;render();}postSeq([{action:'setStatus',jobId:UNDO.id,status:pv}]);UNDO.id='';setTimeout(function(){FLASH='';},1800);}}
+  else if(a==='dWinPick'){WD.to=t.getAttribute('data-v');drawWin();}
+  else if(a==='dWinSave'){var jw=byId(WD.id);$('dWin').close();if(!jw)return;var tm=$('dWinTeam').value,nt=$('dWinN').value.trim();
+    var pre=[];if(tm!==(jw.team||'')){jw.team=tm;pre.push({action:'update',jobId:WD.id,field:'team',value:tm});}
+    if(!jw.wonAt){jw.wonAt=todayIn();pre.push({action:'update',jobId:WD.id,field:'wonAt',value:jw.wonAt});}
+    if(nt){jw.nextAction=nt;pre.push({action:'update',jobId:WD.id,field:'nextAction',value:nt});}
+    moveTo(WD.id,WD.to,null,pre);}
+  else if(a==='dLoseR'){LD.r=t.getAttribute('data-v');drawLose();}
+  else if(a==='dLoseSave'){if(!LD.r)return;var jl=byId(LD.id),nl=$('dLoseN').value.trim();$('dLose').close();if(!jl)return;
+    var pr=[{action:'update',jobId:LD.id,field:'reason',value:LD.r}];jl.reason=LD.r;
+    if(nl){jl.closeNote=nl;pr.push({action:'update',jobId:LD.id,field:'closeNote',value:nl});}
+    moveTo(LD.id,'ยกเลิก',null,pr);}
   else if(a==='dClose'){var dl=t.closest('dialog');if(dl)dl.close();}
   else if(a==='dReqT'){var v2=t.getAttribute('data-v'),k2=QD.sel.indexOf(v2);if(k2>=0)QD.sel.splice(k2,1);else QD.sel.push(v2);drawReq();}
   else if(a==='dReqAdd'){var nm2=$('dReqO').value.trim().replace(/,/g,' ');if(nm2&&QD.sel.indexOf(nm2)<0)QD.sel.push(nm2);$('dReqO').value='';drawReq();}
