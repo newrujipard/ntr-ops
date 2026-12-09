@@ -745,19 +745,20 @@ function supBox(j){
 /* ---------- ปุ่มด่วนตามขั้นตอน ---------- */
 var FLASH='';
 function qaHtml(j,inD){
-  if(j.ro)return '';var id=esc(j.jobId),S=DATA.scoped,b=function(act,txt,cls,v){return '<button type="button" class="qb'+(cls?' '+cls:'')+'" data-act="'+act+'" data-id="'+id+'"'+(v?' data-v="'+esc(v)+'"':'')+'>'+txt+'</button>';},h='';
-  var st=j.status;
+  if(j.ro)return '';var id=esc(j.jobId),S=DATA.scoped,h='';
+  var b=function(act,sh,lg,cls,v){return '<button type="button" class="qb'+(cls?' '+cls:'')+'" data-act="'+act+'" data-id="'+id+'"'+(v?' data-v="'+esc(v)+'"':'')+' title="'+esc(lg)+'">'+(inD?lg:sh)+'</button>';};
+  var st=j.status,rq=reqList(j).length;
   if(isLead(j)&&!S){
-    if(st==='ขอราคา')h=b('qReq',reqList(j).length?'✓ ขอราคาแล้ว'+(inD?' (แก้)':''):'📨 ขอราคาแล้ว',reqList(j).length?'done':'')+b('qQuote','📄 เสนอราคาแล้ว','')+b('qLose','✕','no');
-    else if(st==='เสนอราคา')h=b('qWin','✓ ลูกค้าตกลง','go')+b('qLose','✕ ไม่ผ่าน','no')+(inD?b('qQuote',j.quote?'แก้ใบ '+esc(j.quote):'ใส่เลขใบ',''):'');
-    else if(st==='รอแบบ')h=b('qGo','✓ ได้แบบแล้ว · เริ่มผลิต','go','กำลังผลิต')+b('qLose','✕','no');
+    if(st==='ขอราคา')h=b('qReq',rq?'✓ ขอแล้ว':'📨 ขอแล้ว',rq?'✓ ขอราคาแล้ว ('+esc(reqList(j).join(', '))+')':'📨 ขอราคาแล้ว',rq?'done':'')+b('qQuote','📄 เสนอแล้ว','📄 เสนอราคาแล้ว','')+b('qLose','✕','✕ ยกเลิกงาน','no');
+    else if(st==='เสนอราคา')h=b('qWin','✓ ตกลง','✓ ลูกค้าตกลง','go')+b('qLose','✕ ไม่ผ่าน','✕ เสนอราคาไม่ผ่าน','no')+(inD?b('qQuote','',j.quote?'แก้ใบ '+esc(j.quote):'ใส่เลขใบเสนอราคา',''):'');
+    else if(st==='รอแบบ')h=b('qGo','✓ ได้แบบ','✓ ได้แบบแล้ว · เริ่มผลิต','go','กำลังผลิต')+b('qLose','✕','✕ ยกเลิกงาน','no');
   }else if(!isLead(j)){
-    if(st==='กำลังผลิต')h=b('qGo','🔧 ผลิตเสร็จ · รอติดตั้ง','go','รอติดตั้ง')+(S?'':b('qGo','📦 ส่งของแล้ว','','วางบิล/รอเงิน'));
-    else if(st==='รอติดตั้ง')h=b('qGo','✓ ติดตั้งเสร็จ'+(S?'':' · วางบิล'),'go solo','วางบิล/รอเงิน');
-    else if(st==='วางบิล/รอเงิน'&&!S)h=b('qGo','💰 ได้เงินแล้ว · ปิดงาน','go solo','เสร็จ');
-    else if(st==='ยกเลิก'&&!S&&inD)h=b('qGo','↺ เปิดงานนี้กลับมา','solo','ขอราคา');
+    if(st==='กำลังผลิต')h=b('qGo','🔧 ผลิตเสร็จ','🔧 ผลิตเสร็จ · รอติดตั้ง','go','รอติดตั้ง')+(S?'':b('qGo','📦 ส่งแล้ว','📦 ส่งของแล้ว (ไม่ต้องติดตั้ง) · วางบิล','','วางบิล/รอเงิน'));
+    else if(st==='รอติดตั้ง')h=b('qGo','✓ ติดตั้งเสร็จ','✓ ติดตั้งเสร็จ'+(S?'':' · วางบิล'),'go solo','วางบิล/รอเงิน');
+    else if(st==='วางบิล/รอเงิน'&&!S)h=b('qGo','💰 ได้เงินแล้ว','💰 ได้เงินแล้ว · ปิดงาน','go solo','เสร็จ');
+    else if(st==='ยกเลิก'&&!S&&inD)h=b('qGo','','↺ เปิดงานนี้กลับมา (ขอราคา)','solo','ขอราคา');
   }
-  return h?'<div class="qa"'+(inD?' style="margin-top:14px"':'')+'>'+h+'</div>':'';
+  return h?'<div class="qa"'+(inD?' style="margin-top:14px;flex-wrap:wrap"':'')+'>'+h+'</div>':'';
 }
 var UNDO={tm:null,id:'',prev:''};
 /* ส่งหลายคำสั่งเรียงกัน (ลองซ้ำ 1 ครั้ง) แล้วโหลดข้อมูลใหม่ครั้งเดียว */
