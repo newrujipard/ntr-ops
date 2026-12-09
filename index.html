@@ -203,6 +203,7 @@ td select{border:1px solid var(--line);border-radius:8px;padding:3px 6px;max-wid
 .drawer dt{font-size:12.5px;color:var(--mut);margin-top:12px}
 .drawer dd{margin:1px 0 0;white-space:pre-wrap}
 .drawer dl{display:block}
+.reqo{display:flex;gap:6px;margin-top:6px}.reqo .fld{flex:1;margin:0!important;display:block}
 .sq{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--wine-soft)}
 .sq h4{margin:0 0 6px;font-size:14px;color:var(--wine)}.sq .st{font-size:13px;color:var(--mut)}
 .sq .log{margin:8px 0 0;font-size:13px;white-space:pre-wrap;max-height:160px;overflow:auto;background:#fff;border-radius:10px;padding:8px}
@@ -393,7 +394,7 @@ var FOLLOW_DAYS=2, LOST_DAYS=7;
 var REASONS=['','ราคา','เสนอราคาแล้วลูกค้าเงียบ','ร้านถามรายละเอียดแล้วลูกค้าเงียบ','ร้านตอบช้าหรือไม่ได้ตอบ','ทักมาเช็คราคาเฉยๆ','เวลาไม่ทัน','ไปทำที่อื่น','อื่นๆ'];
 var SOURCES=['Facebook','Instagram','LINE OA แชตเดี่ยว','LINE OA กลุ่มลูกค้า','คอนเนคชัน','โทร / หน้าร้าน','อื่นๆ'];
 var ROLES={NEW:'OWNER',TOR:'MANAGER',JUMP:'SUPPLIER'};
-var SUPPLIERS=['P2S','พี่ชอน','Ulike','Do by day','เทคโน แอด','น้องจั๊ม','พี่โตน','ช่างโบ้','กราฟฟิค','New TR Sign (ทำเอง)'];
+var SUPPLIERS=['P2S','พี่ชอน','Ulike','Do by day','เทคโน แอด','น้องจั๊ม','New TR Sign (ทำเอง)'];
 var SIGN_TYPES=['ป้ายตัวอักษรมีไฟ','ป้ายตัวอักษรไม่มีไฟ','กล่องไฟ','ป้ายสแตนเลส/กัดกรด','ป้ายนีออน','ป้ายไวนิล','Backdrop','สติกเกอร์/งานพิมพ์','ป้ายโครงสร้าง/ป้ายเสา','ป้ายบอกทาง/ป้ายห้อง','อื่นๆ'];
 var CUST_TYPES=['บริษัท/สำนักงาน','โรงแรม/รีสอร์ท','ร้านอาหาร/คาเฟ่','ร้านค้า/ร้านบริการ','โรงงาน/คลังสินค้า','คลินิก/โรงพยาบาล','โรงเรียน/หน่วยงานรัฐ','คอนโด/หมู่บ้าน','งานอีเวนต์','บุคคลทั่วไป','อื่นๆ'];
 function typeSel(f,id,list,val){var l=val&&list.indexOf(val)<0?list.concat([val]):list;return '<select class="fld" data-f="'+f+'" data-id="'+id+'"><option value="">ยังไม่ระบุ</option>'+l.map(function(t){return '<option'+(t===val?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select>';}
@@ -493,6 +494,14 @@ function post(body,apply){
   }).catch(function(){$('busy').hidden=true;show('บันทึกไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่');load();});
 }
 function who(){return ME;}
+/* บันทึกเงียบๆ ไม่วาดหน้าใหม่ทั้งหน้า (ใช้กับปุ่มที่กดถี่ๆ) */
+function saveQuiet(body){
+  $('busy').hidden=false;
+  fetch(url(),{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.text();}).then(function(t){
+    var r;try{r=JSON.parse(t);}catch(x){r={ok:false};}
+    if(!r.ok)return fetch(url(),{method:'POST',body:JSON.stringify(body)}).then(function(r2){return r2.text();}).then(function(t2){var o;try{o=JSON.parse(t2);}catch(x){o={ok:false};}if(!o.ok)show('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง');});
+  }).catch(function(){show('บันทึกไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่');}).then(function(){$('busy').hidden=true;if(TAB===1)board();});
+}
 
 /* ---------- วาดหน้า ---------- */
 function navHtml(){
@@ -802,7 +811,8 @@ function drawer(){
   var host=$('drawerHost'),a=document.activeElement;
   if(host.contains(a)&&a.matches('input,select,textarea')&&CUR)return;
   var j=CUR&&DATA?byId(CUR):null;
-  if(!j){host.innerHTML='';CUR=null;return;}
+  if(!j){host.innerHTML='';CUR=null;drawer.last=null;return;}
+  var ob=host.querySelector('.drawer .body'),keep=(drawer.last===CUR&&ob)?ob.scrollTop:0,same=drawer.last===CUR;drawer.last=CUR;
   var id=esc(j.jobId),why=followWhy(j);
   var dd=function(t,v){return v?'<dt>'+t+'</dt><dd>'+esc(v)+'</dd>':'';};
   var st=DATA.statuses.map(function(x){return '<option'+(x===j.status?' selected':'')+'>'+esc(x)+'</option>';}).join('');
@@ -814,7 +824,7 @@ function drawer(){
    +(DATA.admin?dd('กำไร',baht(j.profit)):'')+dd('หมายเหตุการปิด',j.closeNote)
    +dd('ใช้เวลาแล้ว',j.closedAt&&realDates(j)?'รวม '+dTxt(days(j.opened,j.closedAt)):j.wonAt?'ผลิตมาแล้ว '+dTxt(days(j.wonAt,j.closedAt||null)):'')
    +dd('คุยล่าสุด',touch(j)?agoTxt(touch(j))+(j.lastReply?' ('+j.lastReply+'ตอบล่าสุด)':''):'')+dd('ตามล่าสุด',j.followed?agoTxt(ms(j.followed)):'')+'</dl>'
-   +supBox(j)+(j.ro?'</div><footer><button class="btn" data-act="closeDrawer">ปิด</button></footer></aside>':'<div class="edit">'+(DATA.scoped?'':'<div class="two"><label>ชื่อลูกค้า<input class="fld" data-f="customer" data-id="'+id+'" value="'+esc(j.customer)+'"></label><label>ชื่องาน<input class="fld" data-f="title" data-id="'+id+'" value="'+esc(j.title)+'"></label></div>')+(DATA.scoped?'':(function(){var l=SUPPLIERS.concat(uniq(function(x){return x.team;})).filter(function(v,i,a){return a.indexOf(v)===i;});var rq=reqList(j),chips=isLead(j)?'<label>ขอราคาจากซัพแล้ว (แตะเพื่อเลือก/ยกเลิก)</label><div class="chips" style="flex-wrap:wrap;margin:4px 0 0">'+SUPPLIERS.filter(function(x){return x.indexOf('ทำเอง')<0;}).map(function(x){return '<button type="button" class="chip'+(rq.indexOf(x)>=0?' on':'')+'" data-act="req" data-id="'+id+'" data-v="'+esc(x)+'">'+esc(x)+'</button>';}).join('')+'</div>':'';
+   +supBox(j)+(j.ro?'</div><footer><button class="btn" data-act="closeDrawer">ปิด</button></footer></aside>':'<div class="edit">'+(DATA.scoped?'':'<div class="two"><label>ชื่อลูกค้า<input class="fld" data-f="customer" data-id="'+id+'" value="'+esc(j.customer)+'"></label><label>ชื่องาน<input class="fld" data-f="title" data-id="'+id+'" value="'+esc(j.title)+'"></label></div>')+(DATA.scoped?'':(function(){var l=SUPPLIERS.concat(uniq(function(x){return x.team;})).filter(function(v,i,a){return a.indexOf(v)===i;});var rq=reqList(j),chips=isLead(j)?'<label>ขอราคาจากซัพแล้ว (แตะเพื่อเลือก/ยกเลิก)</label><div class="chips" style="flex-wrap:wrap;margin:4px 0 0">'+SUPPLIERS.filter(function(x){return x.indexOf('ทำเอง')<0;}).concat(rq.filter(function(x){return SUPPLIERS.indexOf(x)<0;})).map(function(x){return '<button type="button" class="chip'+(rq.indexOf(x)>=0?' on':'')+'" data-act="req" data-id="'+id+'" data-v="'+esc(x)+'">'+esc(x)+'</button>';}).join('')+'</div><div class="reqo"><input class="fld" id="reqOther" placeholder="อื่นๆ ระบุชื่อซัพ" aria-label="ซัพเจ้าอื่น"><button type="button" class="btn sm" data-act="reqAdd" data-id="'+id+'">เพิ่ม</button></div>':'';
       l=rq.concat(l.filter(function(x){return rq.indexOf(x)<0;}));
       return chips+'<label>'+(isLead(j)?'ใช้ราคาของซัพเจ้าไหน (เจ้านี้จะทำงานต่อในขั้นถัดไป)':'Supplier (งานอยู่ที่ใคร)')+'<select class="fld" data-f="team" data-id="'+id+'"><option value="">ยังไม่ระบุ</option>'+l.map(function(t){return '<option'+(t===j.team?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select></label>';})())+'<label>ขั้นต่อไป<input class="fld" data-f="nextAction" data-id="'+id+'" value="'+esc(j.nextAction)+'" placeholder="ต้องทำอะไรต่อ"></label>'
    +'<div class="two"><label>ชนิดป้าย'+typeSel('signType',id,SIGN_TYPES,j.signType)+'</label><label>ประเภทลูกค้า'+typeSel('custType',id,CUST_TYPES,j.custType)+'</label></div>'
@@ -824,6 +834,8 @@ function drawer(){
    +(isLead(j)||j.status==='ยกเลิก'?'<label>เหตุผลที่ไม่ปิดงาน<select class="fld" data-f="reason" data-id="'+id+'">'+rs+'</select></label>':'')
    +'<label>'+(j.status==='เสร็จ'?'หมายเหตุการปิดงาน':isLead(j)||j.status==='ยกเลิก'?'หมายเหตุ ทำไมถึงปิด / ไม่ได้งาน':'หมายเหตุ')+'<textarea class="fld" rows="2" data-f="closeNote" data-id="'+id+'" placeholder="เช่น ลูกค้าได้ราคาร้านอื่นถูกกว่า 15% / ส่งมอบครบ ลูกค้าพอใจ">'+esc(j.closeNote||'')+'</textarea></label>'
    +'</div></div><footer><button class="btn" data-act="closeDrawer">ปิด</button><button class="btn red" data-act="followed" data-id="'+id+'">ตามแล้ว</button></footer></aside>');
+  if(same){var d0=host.querySelector('.drawer');if(d0)d0.style.animation='none';}
+  var nb=host.querySelector('.drawer .body');if(nb&&keep)nb.scrollTop=keep;
 }
 
 /* ---------- เหตุการณ์ ---------- */
@@ -852,7 +864,8 @@ document.addEventListener('click',function(ev){
     post(b,function(){if(b.done===true)jj.supAt=d.toISOString();if(b.done===false)jj.supAt='';if(b.cost!==undefined)jj.supCost=cn;jj.supLog=(jj.supLog?jj.supLog+'\n':'')+line;});
   }
   else if(a==='req'){var jr=byId(id);if(!jr)return;var cur=reqList(jr),v=t.getAttribute('data-v'),k=cur.indexOf(v);if(k>=0)cur.splice(k,1);else cur.push(v);var nv=cur.join(', ');
-    post({action:'update',jobId:id,field:'supReq',value:nv},function(){jr.supReq=nv;});}
+    jr.supReq=nv;t.classList.toggle('on',k<0);saveQuiet({action:'update',jobId:id,field:'supReq',value:nv});}
+  else if(a==='reqAdd'){var inp=$('reqOther'),nm=(inp&&inp.value||'').trim().replace(/,/g,' ');if(!nm)return;var jr2=byId(id);if(!jr2)return;var c2=reqList(jr2);if(c2.indexOf(nm)<0)c2.push(nm);jr2.supReq=c2.join(', ');inp.value='';saveQuiet({action:'update',jobId:id,field:'supReq',value:jr2.supReq});drawer();board&&TAB===1&&board();}
   else if(a==='cancel')post({action:'setStatus',jobId:id,status:'ยกเลิก'},function(){var j=byId(id);if(j)j.status='ยกเลิก';});
   else if(a==='copy'){
     var rows=[['ลูกค้า','งาน','ที่มา','สถานะ','เงียบ(วัน)','ประเภท','ลูกค้าต้องการ','ยอด','เหตุผล','หมายเหตุ','ชนิดป้าย','ประเภทลูกค้า']].concat(lostList().map(function(j){var s=silent(j);return [j.customer,j.title,j.source,j.status,s===null?'':Math.floor(s),leadKind(j),j.needs,j.amount||'',j.reason,j.closeNote||'',j.signType||'',j.custType||''];}));
@@ -896,7 +909,7 @@ document.addEventListener('change',function(ev){
   else if(t.classList&&t.classList.contains('me')){ME=t.value.trim();try{localStorage.setItem('ntr_me',ME);}catch(x){}all('.me').forEach(function(e){e.value=ME;});if(DATA)render();}
 });
 document.addEventListener('input',function(ev){if(ev.target.id==='fq'){FIL.q=ev.target.value;board();}});
-document.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target.classList&&ev.target.classList.contains('hbr')&&ev.target.hasAttribute('data-sfset')){ev.target.click();return;}if(ev.key==='Escape'&&CUR){CUR=null;$('drawerHost').innerHTML='';}});
+document.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target.id==='reqOther'){ev.preventDefault();var b=document.querySelector('[data-act=reqAdd]');if(b)b.click();return;}if(ev.key==='Enter'&&ev.target.classList&&ev.target.classList.contains('hbr')&&ev.target.hasAttribute('data-sfset')){ev.target.click();return;}if(ev.key==='Escape'&&CUR){CUR=null;$('drawerHost').innerHTML='';}});
 $('addf').addEventListener('submit',function(ev){
   ev.preventDefault();
   var v=function(i){return $(i).value.trim();};
