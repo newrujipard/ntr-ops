@@ -143,13 +143,39 @@ main{padding:14px 22px 40px;min-width:0;max-width:100%}
 .job .tg{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
 .job .mt{font-size:12.5px;color:var(--mut);margin-top:6px}
 
+/* ---------- บอร์ด: ขยายคอลัมน์ที่ชี้/ปักไว้ ---------- */
+.board .col{transition:flex-basis .4s cubic-bezier(.2,.7,.2,1),flex-grow .4s cubic-bezier(.2,.7,.2,1),max-width .4s cubic-bezier(.2,.7,.2,1),opacity .3s}
+.col h3{cursor:pointer}
+.board.focus .col,.board.hover .col{flex:1 0 150px;max-width:220px}
+.board.focus .col:not(.fx),.board.hover:not(.focus) .col:not(.hv){opacity:.72}
+.board.focus .col.fx,.board.hover:not(.focus) .col.hv{flex:4 0 380px;max-width:640px;opacity:1;box-shadow:0 16px 40px -18px rgba(122,29,52,.55);background:color-mix(in srgb,var(--panel) 70%,transparent)}
+.job .ex,.job .exw{display:none}
+.col.fx .job .ex,.col.hv .job .ex,.col.fx .job .exw,.col.hv .job .exw{display:inline-block;animation:fadein .35s ease both}
+.job .nx{display:none;font-size:12.5px;color:var(--wine);margin-top:5px;line-height:1.4}
+.col.fx .job .nx,.col.hv .job .nx{display:block;animation:fadein .35s ease both}
+.col.fx .job .ti,.col.hv .job .ti{-webkit-line-clamp:4}
+.board.focus .col:not(.fx) .job .tg,.board.focus .col:not(.fx) .job .mt,.board.hover:not(.focus) .col:not(.hv) .job .tg,.board.hover:not(.focus) .col:not(.hv) .job .mt{display:none}
+.board.focus .col:not(.fx) .job .ti,.board.hover:not(.focus) .col:not(.hv) .job .ti{-webkit-line-clamp:1}
+@keyframes fadein{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
 /* ---------- รายการต้องตาม ---------- */
 .rows{border-radius:20px;overflow:hidden}
-.row{display:grid;grid-template-columns:150px minmax(0,1fr) 150px 120px auto;gap:12px;align-items:center;padding:13px 16px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 120px 110px auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);transition:background .25s,box-shadow .25s}
+.row .l1{display:flex;align-items:center;gap:8px;min-width:0}
+.row .l1 b{white-space:nowrap;font-weight:600}
+.row .l1 .ti1{flex:1;min-width:0;color:#4a3a40;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .more{color:var(--wine);cursor:pointer}
+.row .det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.7,.2,1)}
+.row .det .in{overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 16px}
+.row .det .in div{font-size:13.5px;padding-top:6px}.row .det .in span{display:block;font-size:12px;color:var(--mut)}
+.row.open,.row:hover{background:color-mix(in srgb,#fff 62%,transparent)}
+.row.open{box-shadow:inset 3px 0 0 var(--wine)}
+.row.open .det{grid-template-rows:1fr}
+.row.open .l1 .ti1{white-space:normal}
+.row.open .more{display:none}
+@media(hover:hover) and (min-width:861px){.row:hover .det{grid-template-rows:1fr;transition-delay:.25s}.row:hover .l1 .ti1{white-space:normal}}
 .row:first-child{border-top:0}
 .row:hover{background:color-mix(in srgb,#fff 50%,transparent)}
-.row .who b{display:block;line-height:1.3;font-weight:600}
-.row .who span{font-size:13.5px;color:#4a3a40}
 .row .sub{font-size:12.5px;color:var(--mut);margin-top:2px}
 .row .amt{text-align:right;font-weight:600;white-space:nowrap}
 .row .act{display:flex;gap:6px;justify-content:flex-end}
@@ -494,6 +520,11 @@ function post(body,apply){
   }).catch(function(){$('busy').hidden=true;show('บันทึกไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่');load();});
 }
 function who(){return ME;}
+(function(){var tm=null;
+  document.addEventListener('mouseover',function(ev){var c=ev.target.closest&&ev.target.closest('#board .col');if(!c||FIL.pin||window.innerWidth<860)return;
+    clearTimeout(tm);tm=setTimeout(function(){var b=$('board');Array.prototype.forEach.call(b.querySelectorAll('.col.hv'),function(x){if(x!==c)x.classList.remove('hv');});c.classList.add('hv');b.classList.add('hover');},160);});
+  document.addEventListener('mouseout',function(ev){var b=$('board');if(!b||!ev.relatedTarget||b.contains(ev.relatedTarget))return;clearTimeout(tm);b.classList.remove('hover');Array.prototype.forEach.call(b.querySelectorAll('.col.hv'),function(x){x.classList.remove('hv');});});
+})();
 /* บันทึกเงียบๆ ไม่วาดหน้าใหม่ทั้งหน้า (ใช้กับปุ่มที่กดถี่ๆ) */
 function saveQuiet(body){
   $('busy').hidden=false;
@@ -588,9 +619,10 @@ function board(){
   var by={};cols.forEach(function(s){by[s]=sortJobs(jobs.filter(function(j){return j.status===s;}));});
   if(cols.indexOf(FIL.col)<0||(!FIL.colPicked&&!by[FIL.col].length))FIL.col=cols.filter(function(s){return by[s].length;})[0]||cols[0];
   $('colchips').innerHTML=cols.map(function(s){return '<button class="chip'+(s===FIL.col?' on':'')+'" data-col="'+esc(s)+'">'+esc(s)+'<b>'+by[s].length+'</b></button>';}).join('');
+  $('board').classList.toggle('focus',!!FIL.pin&&cols.indexOf(FIL.pin)>=0);
   var scs={};Array.prototype.forEach.call(document.querySelectorAll('#board .col'),function(c){scs[c.getAttribute('data-st')]=c.scrollTop;});
   $('board').innerHTML=cols.map(function(s){var l=by[s];var sum=l.reduce(function(a,j){return a+(j.amount||0);},0);
-    return '<div class="col'+(s===FIL.col?' cur':'')+'" data-st="'+esc(s)+'"><h3>'+esc(s)+'<b>'+l.length+'</b>'+(sum?'<em>'+baht(sum)+'</em>':'')+'</h3>'+(l.map(card).join('')||'<div class="empty">ยังไม่มีงานในขั้นนี้</div>')+'</div>';}).join('');
+    return '<div class="col'+(s===FIL.col?' cur':'')+(s===FIL.pin?' fx':'')+'" data-st="'+esc(s)+'"><h3 title="แตะเพื่อขยายคอลัมน์นี้ค้างไว้ / แตะอีกครั้งเพื่อยกเลิก">'+(s===FIL.pin?'📌 ':'')+''+esc(s)+'<b>'+l.length+'</b>'+(sum?'<em>'+baht(sum)+'</em>':'')+'</h3>'+(l.map(card).join('')||'<div class="empty">ยังไม่มีงานในขั้นนี้</div>')+'</div>';}).join('');
   Array.prototype.forEach.call(document.querySelectorAll('#board .col'),function(c){var v=scs[c.getAttribute('data-st')];if(v)c.scrollTop=v;});
 }
 function reqList(j){return String(j.supReq||'').split(',').map(function(x){return x.trim();}).filter(Boolean);}
@@ -618,10 +650,10 @@ function card(j){
   var why=followWhy(j),s=silent(j);
   var cls='job'+(!isOpen(j)?' f':j.urgent?' u':why?' s':'');
   var tg=(j.urgent?'<span class="pill r">รีบ</span>':'')+(why&&why!=='ต้องรีบดู'?'<span class="pill '+whyCls(why)+'">'+esc(why)+'</span>':'')
-   +(j.amount?'<span class="pill g">'+amtLbl()+baht(j.amount)+'</span>':'')+(DATA.admin&&j.profit?'<span class="pill">กำไร '+baht(j.profit)+'</span>':'')+(j.quote?'<span class="pill k">'+esc(j.quote)+'</span>':'')
-   +(j.signType?'<span class="pill">'+esc(j.signType)+'</span>':'')+(j.custType?'<span class="pill">'+esc(j.custType)+'</span>':'')+supPill(j)+(j.source&&j.source!==PROD?'<span class="pill">'+esc(j.source)+'</span>':'')+(j.team?'<span class="pill">'+esc(j.team)+'</span>':'');
+   +(j.amount?'<span class="pill g">'+amtLbl()+baht(j.amount)+'</span>':'')+(DATA.admin&&j.profit?'<span class="pill ex">กำไร '+baht(j.profit)+'</span>':'')+(j.quote?'<span class="pill k ex">'+esc(j.quote)+'</span>':'')
+   +(j.signType?'<span class="pill ex">'+esc(j.signType)+'</span>':'')+(j.custType?'<span class="pill ex">'+esc(j.custType)+'</span>':'')+'<span class="exw">'+supPill(j)+'</span>'+(j.source&&j.source!==PROD?'<span class="pill ex">'+esc(j.source)+'</span>':'')+(j.team?'<span class="pill">'+esc(j.team)+'</span>':'');
   var mt=[];if(s!==null)mt.push('คุยล่าสุด '+agoTxt(touch(j)));if(j.due)mt.push('กำหนด '+j.due);mt.push('ดูแลโดย '+j.owner);
-  return '<button class="'+cls+'" data-open="'+esc(j.jobId)+'"><div class="cu">'+esc(j.customer)+'</div><div class="ti">'+esc(j.title)+'</div><div class="tg">'+tg+'</div><div class="mt">'+esc(mt.join(' · '))+'</div></button>';
+  return '<button class="'+cls+'" data-open="'+esc(j.jobId)+'"><div class="cu">'+esc(j.customer)+'</div><div class="ti">'+esc(j.title)+'</div><div class="tg">'+tg+'</div><div class="mt">'+esc(mt.join(' · '))+'</div>'+(j.nextAction?'<div class="nx">ต่อไป: '+esc(j.nextAction)+'</div>':'')+'</button>';
 }
 
 function follow(){
@@ -635,9 +667,10 @@ function follow(){
     +Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];}).map(function(w){return chip(w,w,cnt[w]);}).join('')+'</div>';
   var v=l.filter(function(j){return !WHY||(WHY==='@me'?j.owner===who():followWhy(j)===WHY);});
   h+='<div class="rows">'+(v.map(function(j){var s=silent(j),id=esc(j.jobId),w=followWhy(j);
-    return '<div class="row"><div class="why"><span class="pill '+whyCls(w)+'">'+esc(w)+'</span></div>'
-     +'<div class="who"><b>'+esc(j.customer)+'</b><span>'+esc(j.title)+'</span><div class="sub">'+esc([j.source,j.status].filter(Boolean).join(' · '))
-     +(s!==null?' · <span class="days'+(s>=LOST_DAYS?' hot':'')+'">เงียบ '+Math.floor(s)+' วัน</span>':'')+(j.followed?' · ตามล่าสุด '+agoTxt(ms(j.followed)):'')+'</div></div>'
+    var det=[['ลูกค้าต้องการ',j.needs],['ถึงไหนแล้ว',j.progress],['ขั้นต่อไป',j.nextAction],['ติดปัญหา',j.blockers]].filter(function(x){return x[1];});
+    return '<div class="row" data-row="'+id+'"><div class="who"><div class="l1"><span class="pill '+whyCls(w)+'">'+esc(w)+'</span><b>'+esc(j.customer)+'</b><span class="ti1">'+esc(j.title)+'</span></div><div class="sub">'+esc([j.source,j.status].filter(Boolean).join(' · '))
+     +(s!==null?' · <span class="days'+(s>=LOST_DAYS?' hot':'')+'">เงียบ '+Math.floor(s)+' วัน</span>':'')+(j.followed?' · ตามล่าสุด '+agoTxt(ms(j.followed)):'')+(det.length?' · <span class="more">ดูรายละเอียด ▾</span>':'')+'</div>'
+     +(det.length?'<div class="det"><div class="in">'+det.map(function(x){return '<div><span>'+x[0]+'</span>'+esc(x[1])+'</div>';}).join('')+'</div></div>':'')+'</div>'
      +'<div>'+ownerSel(j)+'</div>'
      +'<div class="amt">'+(j.amount?amtLbl()+baht(j.amount):'')+'</div>'
      +'<div class="act"><button class="btn sm red" data-act="followed" data-id="'+id+'">ตามแล้ว</button><button class="btn sm" data-open="'+id+'">เปิดดู</button></div></div>';}).join('')
@@ -840,6 +873,8 @@ function drawer(){
 
 /* ---------- เหตุการณ์ ---------- */
 document.addEventListener('click',function(ev){
+  var hd=ev.target.closest('#board .col h3');if(hd){var st=hd.parentNode.getAttribute('data-st');FIL.pin=FIL.pin===st?'':st;board();return;}
+  var rw=ev.target.closest('.row[data-row]');if(rw&&!ev.target.closest('button,select,input,a')){rw.classList.toggle('open');return;}
   var t=ev.target.closest('[data-act],[data-tab],[data-open],[data-col],[data-why],[data-stab],[data-sfset]');if(!t)return;
   if(t.hasAttribute('data-stab')){SFIL.tab=t.getAttribute('data-stab');summary();return;}
   if(t.hasAttribute('data-sfset')){var sk=t.getAttribute('data-sfset'),sv=t.getAttribute('data-v');SFIL[sk]=SFIL[sk]===sv?'':sv;summary();window.scrollTo({top:0,behavior:'smooth'});return;}
