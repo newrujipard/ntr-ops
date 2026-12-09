@@ -347,6 +347,7 @@ td.late{color:var(--red);font-weight:600}
           <select class="fld" id="fd" aria-label="ช่วงเวลา"><option value="">ทุกช่วงเวลา</option><option value="today">วันนี้</option><option value="7">7 วันล่าสุด</option><option value="30">30 วันล่าสุด</option><option value="month">เดือนนี้</option><option value="lastmonth">เดือนที่แล้ว</option><option value="custom">กำหนดเอง…</option></select>
           <select class="fld" id="fdk" aria-label="นับจากวันที่" hidden><option value="opened">ตามวันที่รับงาน</option><option value="touch">ตามวันที่คุยล่าสุด</option><option value="wonAt">ตามวันที่ได้งาน</option><option value="closedAt">ตามวันที่จบงาน</option></select>
           <span id="fdc" class="drange" hidden><input class="fld" type="date" id="fd1" aria-label="ตั้งแต่วันที่"><span>ถึง</span><input class="fld" type="date" id="fd2" aria-label="ถึงวันที่"></span>
+          <select class="fld sortsel" id="fsort" aria-label="เรียงลำดับ"></select>
           <label><input type="checkbox" id="fh" checked> ซ่อนงานที่ปิดแล้ว</label>
           <button class="btn sm" id="fclr" data-act="clearFil" hidden>ล้างตัวกรอง</button>
           <span class="fcount" id="fcount"></span>
@@ -442,6 +443,17 @@ function leadKind(j){
   if(j.status==='เสนอราคา')return 'เสนอราคาแล้วเงียบ';
   return 'ร้านตอบแล้วลูกค้าเงียบ';
 }
+var SORTS=[['smart','เรียง: ด่วนก่อน แล้วคุยล่าสุด'],['old','เรียง: งานเก่าสุดก่อน'],['new','เรียง: งานใหม่สุดก่อน'],['quiet','เรียง: เงียบนานสุดก่อน'],['recent','เรียง: คุยล่าสุดก่อน']];
+var SORT='smart',LSHOW=false;try{SORT=localStorage.getItem('ntr_sort')||'smart';}catch(x){}
+function opn(j){return ms(j.opened)||touch(j)||0;}
+function sortJobs(a){var f={
+  smart:function(x,y){return (y.urgent-x.urgent)||(touch(y)-touch(x));},
+  old:function(x,y){return opn(x)-opn(y);},
+  'new':function(x,y){return opn(y)-opn(x);},
+  quiet:function(x,y){return (touch(x)||0)-(touch(y)||0);},
+  recent:function(x,y){return touch(y)-touch(x);}}[SORT]||function(){return 0;};
+  return a.slice().sort(f);}
+function sortSel(){return '<select class="fld sortsel" aria-label="เรียงลำดับ">'+SORTS.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===SORT?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';}
 function lostList(){return DATA.jobs.filter(function(j){
   if(j.source===PROD||j.ro)return false;
   if(j.status==='ยกเลิก')return true;
@@ -492,11 +504,12 @@ function navHtml(){
 function render(){
   $('navs').innerHTML=navHtml();$('tabs').innerHTML=navHtml();
   var t=TABS[TAB-1];$('ttl').textContent=t.t;$('sub').textContent=t.s;
-  var changed=render.last!==TAB;render.last=TAB;
+  var changed=render.last!==TAB;render.last=TAB;var keepY=window.scrollY||0;
   for(var i=1;i<=4;i++)$('p'+i).hidden=i!==TAB;
   if(TAB===1)board();else if(TAB===2)follow();else if(TAB===3)lost();else summary();
   hero();
   if(changed){try{history.replaceState(null,'','#'+HASHES[TAB-1]);}catch(x){}rise();}
+  else if(keepY)window.scrollTo(0,keepY);
   drawer();
 }
 function setTab(n){TAB=n;if(DATA)render();window.scrollTo(0,0);}
@@ -559,14 +572,17 @@ function board(){
     return true;});
   $('fsq').value=FIL.sq;
   var active=FIL.q||FIL.src||FIL.own||FIL.team||FIL.sq||FIL.sg||FIL.ct||FIL.dr;
+  $('fsort').innerHTML=sortSel().replace(/^<select[^>]*>|<\/select>$/g,'');
   $('fmoreN').textContent=[FIL.src,FIL.team,FIL.ct,FIL.sq].filter(Boolean).length||'';
   $('fclr').hidden=!active;$('fcount').textContent=active?'พบ '+jobs.length+' งาน':'';
   var cols=DATA.statuses.filter(function(s){return !(FIL.hide&&(s==='เสร็จ'||s==='ยกเลิก'));});
-  var by={};cols.forEach(function(s){by[s]=jobs.filter(function(j){return j.status===s;}).sort(function(a,b){return (b.urgent-a.urgent)||(touch(b)-touch(a));});});
+  var by={};cols.forEach(function(s){by[s]=sortJobs(jobs.filter(function(j){return j.status===s;}));});
   if(cols.indexOf(FIL.col)<0||(!FIL.colPicked&&!by[FIL.col].length))FIL.col=cols.filter(function(s){return by[s].length;})[0]||cols[0];
   $('colchips').innerHTML=cols.map(function(s){return '<button class="chip'+(s===FIL.col?' on':'')+'" data-col="'+esc(s)+'">'+esc(s)+'<b>'+by[s].length+'</b></button>';}).join('');
+  var scs={};Array.prototype.forEach.call(document.querySelectorAll('#board .col'),function(c){scs[c.getAttribute('data-st')]=c.scrollTop;});
   $('board').innerHTML=cols.map(function(s){var l=by[s];var sum=l.reduce(function(a,j){return a+(j.amount||0);},0);
-    return '<div class="col'+(s===FIL.col?' cur':'')+'"><h3>'+esc(s)+'<b>'+l.length+'</b>'+(sum?'<em>'+baht(sum)+'</em>':'')+'</h3>'+(l.map(card).join('')||'<div class="empty">ยังไม่มีงานในขั้นนี้</div>')+'</div>';}).join('');
+    return '<div class="col'+(s===FIL.col?' cur':'')+'" data-st="'+esc(s)+'"><h3>'+esc(s)+'<b>'+l.length+'</b>'+(sum?'<em>'+baht(sum)+'</em>':'')+'</h3>'+(l.map(card).join('')||'<div class="empty">ยังไม่มีงานในขั้นนี้</div>')+'</div>';}).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('#board .col'),function(c){var v=scs[c.getAttribute('data-st')];if(v)c.scrollTop=v;});
 }
 function supPill(j){
   if(!isLead(j))return '';
@@ -595,13 +611,13 @@ function card(j){
 }
 
 function follow(){
-  var l=DATA.jobs.filter(function(j){return followWhy(j);}).sort(function(a,b){
-    var sa=silent(a),sb=silent(b);return (b.urgent-a.urgent)||((sb===null?-1:sb)-(sa===null?-1:sa));});
+  var l=DATA.jobs.filter(function(j){return followWhy(j);});
+  l=SORT==='smart'?l.sort(function(a,b){var sa=silent(a),sb=silent(b);return (b.urgent-a.urgent)||((sb===null?-1:sb)-(sa===null?-1:sa));}):sortJobs(l);
   var cnt={};l.forEach(function(j){var w=followWhy(j);cnt[w]=(cnt[w]||0)+1;});
   var mine=l.filter(function(j){return who()&&j.owner===who();}).length;
   if(WHY&&WHY!=='@me'&&!cnt[WHY])WHY='';
   var chip=function(v,t,n){return '<button class="chip'+(WHY===v?' on':'')+'" data-why="'+esc(v)+'">'+esc(t)+'<b>'+n+'</b></button>';};
-  var h='<div class="chips">'+chip('','ทั้งหมด',l.length)+(who()?chip('@me','ของ '+who(),mine):'')
+  var h='<div class="bar sticky">'+sortSel()+'<span class="fcount">'+l.length+' งานต้องตาม</span></div><div class="chips">'+chip('','ทั้งหมด',l.length)+(who()?chip('@me','ของ '+who(),mine):'')
     +Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];}).map(function(w){return chip(w,w,cnt[w]);}).join('')+'</div>';
   var v=l.filter(function(j){return !WHY||(WHY==='@me'?j.owner===who():followWhy(j)===WHY);});
   h+='<div class="rows">'+(v.map(function(j){var s=silent(j),id=esc(j.jobId),w=followWhy(j);
@@ -619,7 +635,7 @@ function follow(){
 function kpis(k){return '<div class="kpis">'+k.map(function(x){return '<div class="kpi '+x[2]+'"><div class="n'+(String(x[0]).length>7?' sm':'')+'">'+x[0]+'</div><div class="l">'+x[1]+'</div></div>';}).join('')+'</div>';}
 function lost(){
   var leads=DATA.jobs.filter(function(j){return j.source!==PROD;});
-  var l=lostList().sort(function(a,b){return (silent(b)||0)-(silent(a)||0);});
+  var l=SORT==='smart'?lostList().sort(function(a,b){return (silent(b)||0)-(silent(a)||0);}):sortJobs(lostList());
   var open=l.filter(function(j){return j.status!=='ยกเลิก';});
   var noAns=open.filter(function(j){return leadKind(j)==='ไม่มีคนตอบ';}).length;
   var quoted=open.filter(function(j){return j.status==='เสนอราคา';});
@@ -628,9 +644,10 @@ function lost(){
   var rc={};l.forEach(function(j){var r=j.reason||'ยังไม่ระบุเหตุผล';rc[r]=(rc[r]||0)+1;});
   var mx=Math.max.apply(null,Object.keys(rc).map(function(r){return rc[r];}).concat([1]));
   h+='<h2>เหตุผลที่ไม่ปิดงาน</h2><div class="bars">'+(Object.keys(rc).sort(function(a,b){return rc[b]-rc[a];}).map(function(r){return '<div><span>'+esc(r)+'</span><span><i style="width:'+Math.max(2,Math.round(rc[r]/mx*100))+'%"></i></span><b>'+rc[r]+'</b></div>';}).join('')||'<div class="empty">ยังไม่มีข้อมูล</div>')+'</div>';
-  h+='<div class="top" style="margin:24px 0 10px"><h2 style="margin:0">รายชื่อ</h2><span class="sp"></span><button class="btn sm" data-act="copy">คัดลอกไปวางใน Google Sheets</button></div>';
+  var nc=l.length-open.length,shown=LSHOW?l:open;
+  h+='<div class="bar sticky" style="margin-top:22px"><h2 style="margin:0 6px 0 2px">รายชื่อ <span class="fcount">'+shown.length+' ราย</span></h2>'+sortSel()+(nc?'<label><input type="checkbox" id="lshow"'+(LSHOW?' checked':'')+'> แสดงที่ปิดเป็นยกเลิกแล้ว ('+nc+')</label>':'')+'<span class="sp" style="flex:1"></span><button class="btn sm" data-act="copy">คัดลอกไปวางใน Google Sheets</button></div>';
   h+='<div class="panel"><table><tr><th>ลูกค้า</th><th>ที่มา</th><th>เงียบมา</th><th>ประเภท</th><th>ลูกค้าต้องการ</th><th class="num">ยอดที่เสนอ</th><th>เหตุผล</th><th></th></tr>';
-  h+=l.map(function(j){var s=silent(j),id=esc(j.jobId);
+  h+=shown.map(function(j){var s=silent(j),id=esc(j.jobId);
     var ro=REASONS.map(function(x){return '<option value="'+esc(x)+'"'+(x===j.reason?' selected':'')+'>'+esc(x||'เลือกเหตุผล')+'</option>';}).join('');
     return '<tr><td><b>'+esc(j.customer)+'</b><br><span style="color:var(--mut);font-size:13px">'+esc(j.title)+'</span></td><td>'+esc(j.source)+'</td><td style="white-space:nowrap">'+(s===null?'-':Math.floor(s)+' วัน')+'</td><td><span class="pill '+(leadKind(j)==='ไม่มีคนตอบ'?'r':leadKind(j)==='ยกเลิก'?'':'w')+'">'+esc(leadKind(j))+'</span></td><td style="max-width:260px">'+esc(j.needs)+'</td><td class="num">'+baht(j.amount)+'</td>'
      +'<td><select data-f="reason" data-id="'+id+'" aria-label="เหตุผล">'+ro+'</select></td><td style="white-space:nowrap"><button class="btn sm red" data-act="followed" data-id="'+id+'">ตามแล้ว</button>'+(j.status!=='ยกเลิก'?' <button class="btn sm" data-act="cancel" data-id="'+id+'">ปิดเป็นยกเลิก</button>':'')+'</td></tr>';}).join('')
@@ -860,6 +877,8 @@ document.addEventListener('change',function(ev){
   else if(t.id==='ft'){FIL.team=t.value;board();}
   else if(t.id==='fsq'){FIL.sq=t.value;board();}
   else if(t.id==='fsg'){FIL.sg=t.value;board();}
+  else if(t.classList&&t.classList.contains('sortsel')){SORT=t.value;try{localStorage.setItem('ntr_sort',SORT);}catch(x){}render();}
+  else if(t.id==='lshow'){LSHOW=t.checked;lost();}
   else if(t.id==='fct'){FIL.ct=t.value;board();}
   else if(t.id==='fd'){FIL.dr=t.value;board();}
   else if(t.id==='fdk'){FIL.dk=t.value;if(t.value==='closedAt'&&FIL.hide){FIL.hide=false;$('fh').checked=false;}board();}
