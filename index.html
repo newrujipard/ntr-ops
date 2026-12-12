@@ -339,6 +339,19 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;paddi
 .sbar{position:sticky;top:10px;z-index:8;border-radius:18px;padding:10px 12px 4px;margin:0 0 14px;background:var(--glass-strong)}
 .sbar .bar{margin-bottom:8px}.stabs{margin-bottom:6px}
 .dsub{margin:2px 0 12px;color:var(--mut);font-size:13.5px}
+.aigrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.aigrid .dcard{margin-bottom:0}
+.dcard .big{font-size:32px;font-weight:700;letter-spacing:-.01em;margin:2px 0 4px;color:var(--ink)}
+.aibal.low .big{color:#b3311b}
+.aiact{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}.aiact a{text-decoration:none}
+.aiset{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}.aiset summary{cursor:pointer;color:var(--wine);font-weight:600;font-size:13.5px}
+.aiset label{display:block;font-size:12.5px;color:var(--mut);margin-top:10px}
+.aibar{height:10px;border-radius:6px;background:color-mix(in srgb,var(--wine) 10%,#fff);overflow:hidden;margin:8px 0 6px}.aibar i{display:block;height:100%;background:linear-gradient(90deg,#7A1D34,#B03A5B);border-radius:6px}
+.aidays{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;height:150px;align-items:end}
+.aidays .ad{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.aidays .ad i{width:100%;max-width:18px;background:linear-gradient(180deg,#B03A5B,#7A1D34);border-radius:4px 4px 0 0}
+.aidays .ad span{font-size:10.5px;color:var(--mut);height:12px}
+.aitab{width:100%;border-collapse:collapse;font-size:14px}.aitab td{padding:8px 4px;border-bottom:1px solid var(--line)}.aitab td.n{text-align:right;white-space:nowrap;color:var(--mut)}.aitab td.n b{color:var(--ink)}
+@media(max-width:700px){.aigrid{grid-template-columns:1fr}}
 .dnote{margin:12px 0 0;color:var(--mut);font-size:12.5px;line-height:1.5}
 .dhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.dhead span{color:var(--mut);font-size:13.5px}
 .hb{display:grid;gap:8px}
@@ -381,7 +394,7 @@ td.late{color:var(--red);font-weight:600}
   .hero{padding:16px 16px 18px;border-radius:20px}
   .hero h1{font-size:23px}
   .hgreet{margin-top:10px}
-  .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:15;border-radius:20px;padding:4px;background:var(--glass-strong);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid var(--gline);box-shadow:0 12px 30px -12px rgba(122,29,52,.55)}
+  .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:15;border-radius:20px;padding:4px;background:var(--glass-strong);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid var(--gline);box-shadow:0 12px 30px -12px rgba(122,29,52,.55)}
   .tabs .nav{flex-direction:column;gap:2px;font-size:11.5px;padding:7px 2px 6px;border-radius:16px;text-align:center;justify-content:center}
   .tabs .nav i{position:absolute;top:2px;left:54%;margin:0;padding:0 6px;font-size:11px}
   .bar.sticky{top:62px}
@@ -466,6 +479,7 @@ td.late{color:var(--red);font-weight:600}
       <section id="p2" hidden></section>
       <section id="p3" hidden></section>
       <section id="p4" hidden></section>
+      <section id="p5" hidden></section>
     </main>
   </div>
   <nav class="tabs" id="tabs"></nav>
@@ -540,9 +554,10 @@ var TABS=[
   {n:1,t:'บอร์ดงาน',s:'งานทุกชิ้น แยกตามขั้นตอน แตะการ์ดเพื่อดูและแก้ไข',i:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/>'},
   {n:2,t:'ต้องตามวันนี้',s:'งานที่ควรทักลูกค้าหรือตามเงินตอนนี้',i:'<path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>'},
   {n:3,t:'ทักแล้วหาย',s:'ลูกค้าที่ถามราคาแล้วเงียบ เก็บเหตุผลไว้วิเคราะห์',i:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8"/><path d="M12 17h.01"/>'},
-  {n:4,t:'สรุปภาพรวม',s:'ตัวเลขรวม แยกตามชนิดงาน ลูกค้า Supplier และระยะเวลา เลือกตัวกรองด้านบนได้',i:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/>'}
+  {n:4,t:'สรุปภาพรวม',s:'ตัวเลขรวม แยกตามชนิดงาน ลูกค้า Supplier และระยะเวลา เลือกตัวกรองด้านบนได้',i:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/>'},
+  {n:5,t:'ค่าใช้จ่าย AI',s:'เงินที่ระบบใช้กับ Gemini (สรุปแชท อ่านสลิป จับคู่รูป) และยอดเงินคงเหลือโดยประมาณ',adm:1,i:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5"/><path d="M12 6.5v11"/>'}
 ];
-var BUILD='2612121148';
+var BUILD='2612121202';
 /* เช็กเวอร์ชันใหม่: ถ้าเว็บมีการอัปเดต จะโหลดหน้าใหม่ให้เอง (กันเครื่องที่ยังจำหน้าเก่าไว้) */
 function checkBuild(){try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var BUILD='(\d+)'/);
   var tr=0;try{tr=+sessionStorage.getItem('ntr_up_'+(m&&m[1]))||0;}catch(x){}
@@ -673,22 +688,23 @@ function saveQuiet(body){
 function navHtml(){
   var n2=DATA?DATA.jobs.filter(function(j){return followWhy(j);}).length:0;
   var n3=DATA?lostList().filter(function(j){return j.status!=='ยกเลิก';}).length:0;
-  return TABS.map(function(t){var c=t.n===2?n2:t.n===3?n3:0;
+  return TABS.filter(function(t){return !t.adm||(DATA&&DATA.admin&&!DATA.scoped);}).map(function(t){var c=t.n===2?n2:t.n===3?n3:0;
     return '<button class="nav'+(t.n===TAB?' on':'')+'" data-tab="'+t.n+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+t.i+'</svg><span>'+t.t+'</span><i>'+(c||'')+'</i></button>';}).join('');
 }
 function render(){
   $('navs').innerHTML=navHtml();$('tabs').innerHTML=navHtml();
   var t=TABS[TAB-1];$('ttl').textContent=t.t;$('sub').textContent=t.s;
   var changed=render.last!==TAB;render.last=TAB;var keepY=window.scrollY||0;
-  for(var i=1;i<=4;i++)$('p'+i).hidden=i!==TAB;
-  if(TAB===1)board();else if(TAB===2)follow();else if(TAB===3)lost();else summary();
+  if(TAB===5&&!(DATA.admin&&!DATA.scoped))TAB=1;
+  for(var i=1;i<=5;i++)$('p'+i).hidden=i!==TAB;
+  if(TAB===1)board();else if(TAB===2)follow();else if(TAB===3)lost();else if(TAB===5)aiPage();else summary();
   hero();
   if(changed){try{history.replaceState(null,'','#'+HASHES[TAB-1]);}catch(x){}rise();}
   else if(keepY)window.scrollTo(0,keepY);
   drawer();
 }
 function setTab(n){TAB=n;if(DATA)render();window.scrollTo(0,0);}
-var HASHES=['board','follow','lost','summary'];
+var HASHES=['board','follow','lost','summary','ai'];
 (function(){var h=(location.hash||'').slice(1),i=HASHES.indexOf(h);if(i>=0)TAB=i+1;})();
 function rise(){var els=document.querySelectorAll('#hero, #p'+TAB+' .dcard, #p'+TAB+' .kpi, #p'+TAB+' .col, #p'+TAB+' .rows, #p'+TAB+' .bars, #p'+TAB+' .panel');
   Array.prototype.forEach.call(els,function(e,i){if(i>14)return;e.classList.remove('rise');void e.offsetWidth;e.style.animationDelay=(i*0.05)+'s';e.classList.add('rise');});}
@@ -703,6 +719,7 @@ function hero(){
   if(TAB===1)x=[sp(open.length,'งานเปิดอยู่'),sp(leads.length,'งานรอปิดการขาย'),sp(inHand.length,'งานกำลังทำ'),sp(baht(val)||'0','มูลค่างานในมือ')];
   else if(TAB===2){var wait=fw.filter(function(j){return followWhy(j)==='ลูกค้ารอคำตอบ';}).length;x=[sp(fw.length,'งานต้องตาม'),sp(wait,'ลูกค้ารอคำตอบ'),sp(fw.filter(function(j){return followWhy(j)==='ตามเงิน';}).length,'งานรอเก็บเงิน')];}
   else if(TAB===3){x=[sp(ls.length,'ลูกค้าเงียบเกิน '+LOST_DAYS+' วัน'),sp(ls.filter(function(j){return leadKind(j)==='ไม่มีคนตอบ';}).length,'ยังไม่มีคนตอบ'),sp(ls.filter(function(j){return j.status==='เสนอราคา';}).length,'เสนอราคาแล้วเงียบ')];}
+  else if(TAB===5){var U=AIU.d;x=U?[sp(baht(Math.round(U.month))||'0','ใช้ไปเดือนนี้ (ประมาณ)'),sp(baht(Math.round(U.today))||'0','วันนี้'),sp(U.remaining===null?'—':baht(Math.round(U.remaining))||'0','เหลือประมาณ')]:[sp('…','กำลังโหลด')];}
   else{var F=sJobs(),st=stat(F);x=[sp(st.lead,'ทักเข้ามา'),sp(st.won,'ได้งาน'+(st.rate!==null?' ('+st.rate+'%)':'')),sp(baht(st.v)||'0','มูลค่าที่ได้')];if(SFIL.dr||SFIL.sg||SFIL.ct||SFIL.src||SFIL.team||SFIL.own||SFIL.st)x.push('<span>ตามตัวกรองที่เลือก</span>');}
   $('hsum').innerHTML=x.join('');
 }
@@ -994,6 +1011,39 @@ function topBars(F,f,d){
 }
 function jobRow(j){var d=days(j.wonAt);return '<tr class="click" data-open="'+esc(j.jobId)+'"><td><b>'+esc(j.customer)+'</b><br><span class="mut">'+esc(j.title)+'</span></td><td><span class="pill'+(j.status==='วางบิล/รอเงิน'?' g':'')+'">'+esc(j.status)+'</span></td><td>'+esc(j.signType||'-')+'</td><td>'+esc(j.team||'-')+'</td><td class="num'+(d!==null&&d>=30?' late':'')+'">'+dTxt(d)+'</td><td>'+esc(j.due||'-')+'</td><td class="num">'+(baht(j.amount)||'-')+'</td>'+(DATA.admin?'<td class="num">'+(baht(j.profit)||'-')+'</td>':'')+'</tr>';}
 function jobTable(l,empty){return '<div class="wrap"><table class="dt"><tr><th>ลูกค้า / งาน</th><th>ขั้นตอน</th><th>ชนิดงาน</th><th>Supplier</th><th class="num">ทำมาแล้ว</th><th>กำหนดส่ง</th><th class="num">'+(DATA.scoped?'ราคาทุน':'ยอดรวม')+'</th>'+(DATA.admin?'<th class="num">กำไร</th>':'')+'</tr>'+(l.map(jobRow).join('')||'<tr><td colspan="8" class="mut">'+empty+'</td></tr>')+'</table></div>';}
+/* ---------- ค่าใช้จ่าย AI ---------- */
+var AIU={d:null,t:0,l:0};
+var BILL_URL='https://console.cloud.google.com/billing/012E2B-577046-C8F197/payment?project=gen-lang-client-0518368853';
+var USAGE_URL='https://aistudio.google.com/usage?project=gen-lang-client-0518368853';
+function aiLoad(force){if(AIU.l||(!force&&AIU.d&&Date.now()-AIU.t<60000))return;AIU.l=1;
+  fetch(url()+'&usage=1').then(function(r){return r.json();}).then(function(d){AIU.l=0;if(d&&d.ok){AIU.d=d;AIU.t=Date.now();}else AIU.err=(d&&d.error)||'โหลดไม่สำเร็จ';if(TAB===5){aiPage();hero();}}).catch(function(){AIU.l=0;AIU.err='โหลดไม่สำเร็จ';if(TAB===5)aiPage();});}
+function b2(n){return (Math.round((n||0)*100)/100).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})+' บาท';}
+function aiPage(){var el=$('p5'),U=AIU.d;aiLoad();
+  if(!U){el.innerHTML='<section class="dcard"><p class="dsub">'+(AIU.err?esc(AIU.err):'กำลังโหลดข้อมูลค่าใช้จ่าย…')+'</p></section>';return;}
+  var rem=U.remaining,low=rem!==null&&rem<50,pct=U.cap?Math.min(100,U.month/U.cap*100):0;
+  var tags=Object.keys(U.tags).map(function(k){return [k,U.tags[k].b,U.tags[k].n];}).sort(function(a,b){return b[1]-a[1];});
+  var mx=Math.max.apply(null,U.days.map(function(d){return d[1];}).concat([0.01]));
+  var h='<div class="aigrid">'
+   +'<section class="dcard aibal'+(low?' low':'')+'"><div class="dhead"><h2>เงินคงเหลือโดยประมาณ</h2></div>'
+   +(rem===null?'<p class="big">—</p><p class="dsub">ยังไม่ได้ตั้งยอดตั้งต้น · กด "อัปเดตยอดคงเหลือจริง" แล้วใส่ยอดที่เห็นในหน้า Google</p>'
+     :'<p class="big">'+b2(rem)+'</p><p class="dsub">'+(low?'⚠️ เงินใกล้หมด เติมก่อนที่สรุปแชทและอ่านสลิปจะหยุด · ':'')+'คิดจากยอดที่อัปเดตล่าสุด '+agoTxt(U.base.t)+' ลบค่าใช้จ่ายหลังจากนั้น บวกยอดที่เติม</p>')
+   +'<div class="aiact"><a class="btn pri" href="'+BILL_URL+'" target="_blank" rel="noopener">เติมเงิน ↗</a><a class="btn" href="'+USAGE_URL+'" target="_blank" rel="noopener">ดูยอดจริงใน Google ↗</a></div>'
+   +'<details class="aiset"><summary>อัปเดตยอด / บันทึกการเติมเงิน</summary>'
+   +'<label>ยอดคงเหลือจริงตอนนี้ (บาท)<div class="reqo"><input class="fld" id="aiBase" inputmode="decimal" placeholder="เช่น 120"><button type="button" class="btn sm" data-act="aiBase">บันทึก</button></div></label>'
+   +'<label>เพิ่งเติมเงินไป (บาท)<div class="reqo"><input class="fld" id="aiTop" inputmode="decimal" placeholder="เช่น 300"><button type="button" class="btn sm" data-act="aiTop">บันทึก</button></div></label>'
+   +(U.tops&&U.tops.length?'<p class="dsub" style="margin-top:8px">เติมล่าสุด: '+U.tops.slice(-3).reverse().map(function(t){return b2(t.amt)+' ('+new Date(t.t).toLocaleDateString('th-TH',{day:'numeric',month:'short'})+')';}).join(' · ')+'</p>':'')
+   +'</details></section>'
+   +'<section class="dcard"><div class="dhead"><h2>เดือนนี้</h2></div><p class="big">'+b2(U.month)+'</p>'
+   +'<div class="aibar"><i style="width:'+pct.toFixed(1)+'%"></i></div><p class="dsub">จากเพดาน '+b2(U.cap)+'/เดือน ที่ตั้งไว้ใน Google · คาดว่าทั้งเดือน ~'+b2(U.forecast)+' · เรียก AI '+U.calls.toLocaleString()+' ครั้ง</p></section>'
+   +'</div>'
+   +'<section class="dcard"><div class="dhead"><h2>รายวัน 30 วันล่าสุด</h2><span>แตะแท่งเพื่อดูยอด</span></div><div class="aidays">'
+   +U.days.map(function(d){var dt=new Date(d[0]+'T00:00:00');return '<div class="ad" title="'+dt.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' · '+b2(d[1])+'"><i style="height:'+Math.max(d[1]>0?3:0,d[1]/mx*100).toFixed(1)+'%"></i><span>'+(dt.getDate()%5===1||dt.getDate()===1?dt.getDate():'')+'</span></div>';}).join('')
+   +'</div></section>'
+   +'<section class="dcard"><div class="dhead"><h2>ใช้กับงานอะไรบ้าง (เดือนนี้)</h2></div>'
+   +(tags.length?'<table class="aitab"><tbody>'+tags.map(function(t){return '<tr><td>'+esc(t[0])+'</td><td class="n">'+t[2].toLocaleString()+' ครั้ง</td><td class="n"><b>'+b2(t[1])+'</b></td></tr>';}).join('')+'</tbody></table>':'<p class="dsub">ยังไม่มีข้อมูลเดือนนี้</p>')
+   +'</section>'
+   +'<p class="dsub">ยอดทั้งหมดในหน้านี้เป็นการประมาณ คิดจากจำนวน token ที่ระบบจดไว้ × ราคาของ Gemini × อัตรา 1 USD = '+U.fx+' บาท'+(U.first?' · เริ่มจดตั้งแต่ '+new Date(U.first).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}):' · เริ่มจดตั้งแต่วันนี้')+' · ยอดจริงดูได้ที่ปุ่ม "ดูยอดจริงใน Google"</p>';
+  el.innerHTML=h;}
 function summary(){
   var S=DATA.scoped,A=DATA.admin,F=sJobs(),st=stat(F),h=sBar();
   var nT=F.filter(function(j){return !j.signType;}).length;
@@ -1124,6 +1174,8 @@ document.addEventListener('click',function(ev){
   else if(a==='closeAdd')$('dlg').close();
   else if(a==='qReq'){ev.stopPropagation();openReq(id);}
   else if(a==='qQuote'){ev.stopPropagation();openQuote(id);}
+  else if(a==='aiBase'||a==='aiTop'){var inp=$(a==='aiBase'?'aiBase':'aiTop'),v=parseFloat(String(inp.value).replace(/[^\d.]/g,''));if(!(v>=0)||(a==='aiTop'&&!v)){inp.focus();return;}
+    $('busy').hidden=false;fetch(url(),{method:'POST',body:JSON.stringify({action:a==='aiBase'?'usageBase':'usageTopup',amount:v})}).then(function(r){return r.json();}).then(function(d){$('busy').hidden=true;show(d&&d.ok?'บันทึกแล้ว':'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง',!!(d&&d.ok));setTimeout(function(){show('');},2500);aiLoad(true);}).catch(function(){$('busy').hidden=true;show('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง');});}
   else if(a==='lbOpen'){LB.id=id;LB.i=+t.getAttribute('data-v')||0;$('lb').showModal();lbShow();}
   else if(a==='lbNav'){var ll=PHL[LB.id]||[];if(!ll.length)return;LB.i=(LB.i+(+t.getAttribute('data-v'))+ll.length)%ll.length;lbShow();}
   else if(a==='qWin'){ev.stopPropagation();var jq=byId(id);if(jq&&!jq.quote)openQuote(id,'win');else openWin(id);}
