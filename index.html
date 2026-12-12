@@ -541,7 +541,7 @@ var TABS=[
   {n:3,t:'ทักแล้วหาย',s:'ลูกค้าที่ถามราคาแล้วเงียบ เก็บเหตุผลไว้วิเคราะห์',i:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8"/><path d="M12 17h.01"/>'},
   {n:4,t:'สรุปภาพรวม',s:'ตัวเลขรวม แยกตามชนิดงาน ลูกค้า Supplier และระยะเวลา เลือกตัวกรองด้านบนได้',i:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/>'}
 ];
-var BUILD='2612101724';
+var BUILD='2612121043';
 /* เช็กเวอร์ชันใหม่: ถ้าเว็บมีการอัปเดต จะโหลดหน้าใหม่ให้เอง (กันเครื่องที่ยังจำหน้าเก่าไว้) */
 function checkBuild(){try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var BUILD='(\d+)'/);
   var tr=0;try{tr=+sessionStorage.getItem('ntr_up_'+(m&&m[1]))||0;}catch(x){}
@@ -724,7 +724,7 @@ function dateRange(){
 function board(){
   opts($('fs'),'<option value="">ทุกที่มา</option>',uniq(function(j){return j.source;}),FIL.src);
   opts($('fo'),'<option value="">ทุกผู้ดูแล</option>',uniq(function(j){return j.owner;}),FIL.own);
-  opts($('ft'),'<option value="">ทุก Supplier</option><option value="-"'+(FIL.team==='-'?' selected':'')+'>ยังไม่ระบุ Supplier</option>',uniq(function(j){return j.team;}),FIL.team);
+  opts($('ft'),'<option value="">ทุก Supplier</option><option value="-"'+(FIL.team==='-'?' selected':'')+'>ยังไม่ระบุ Supplier</option>',SUPPLIERS.concat(uniq(function(j){return j.team;}),[].concat.apply([],DATA.jobs.map(reqList))).filter(function(v,i,a){return v&&a.indexOf(v)===i;}),FIL.team);
   $('ft').hidden=!!DATA.scoped;
   opts($('fsg'),'<option value="">ทุกชนิดป้าย</option><option value="-"'+(FIL.sg==='-'?' selected':'')+'>ยังไม่ระบุชนิดป้าย</option>',SIGN_TYPES.concat(uniq(function(j){return SIGN_TYPES.indexOf(j.signType)<0?j.signType:'';})),FIL.sg);
   opts($('fct'),'<option value="">ลูกค้าทุกประเภท</option><option value="-"'+(FIL.ct==='-'?' selected':'')+'>ยังไม่ระบุประเภทลูกค้า</option>',CUST_TYPES.concat(uniq(function(j){return CUST_TYPES.indexOf(j.custType)<0?j.custType:'';})),FIL.ct);
@@ -736,7 +736,7 @@ function board(){
     if(FIL.own==='-'&&j.owner)return false;
     if(FIL.own&&FIL.own!=='-'&&j.owner!==FIL.own)return false;
     if(FIL.team==='-'&&j.team)return false;
-    if(FIL.team&&FIL.team!=='-'&&j.team!==FIL.team)return false;
+    if(FIL.team&&FIL.team!=='-'&&j.team!==FIL.team&&!(isLead(j)&&reqList(j).indexOf(FIL.team)>=0))return false;
     if(FIL.sg==='-'?!!j.signType:(FIL.sg&&j.signType!==FIL.sg))return false;
     if(FIL.ct==='-'?!!j.custType:(FIL.ct&&j.custType!==FIL.ct))return false;
     if(FIL.sq==='none'?(!isLead(j)||reqList(j).length):(FIL.sq&&(!isLead(j)||(FIL.sq==='done')!==!!j.supAt)))return false;
