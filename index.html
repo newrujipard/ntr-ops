@@ -339,6 +339,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;paddi
 .sbar{position:sticky;top:10px;z-index:8;border-radius:18px;padding:10px 12px 4px;margin:0 0 14px;background:var(--glass-strong)}
 .sbar .bar{margin-bottom:8px}.stabs{margin-bottom:6px}
 .dsub{margin:2px 0 12px;color:var(--mut);font-size:13.5px}
+.chant td.n,.chant th{text-align:right}.chant th:first-child{text-align:left}.chant .z{color:var(--mut);opacity:.5}
 .aigrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.aigrid .dcard{margin-bottom:0}
 .dcard .big{font-size:32px;font-weight:700;letter-spacing:-.01em;margin:2px 0 4px;color:var(--ink)}
 .aibal.low .big{color:#b3311b}
@@ -557,7 +558,7 @@ var TABS=[
   {n:4,t:'สรุปภาพรวม',s:'ตัวเลขรวม แยกตามชนิดงาน ลูกค้า Supplier และระยะเวลา เลือกตัวกรองด้านบนได้',i:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/>'},
   {n:5,t:'ค่าใช้จ่าย AI',s:'เงินที่ระบบใช้กับ Gemini (สรุปแชท อ่านสลิป จับคู่รูป) และยอดเงินคงเหลือโดยประมาณ',adm:1,i:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5"/><path d="M12 6.5v11"/>'}
 ];
-var BUILD='2612121202';
+var BUILD='2612121211';
 /* เช็กเวอร์ชันใหม่: ถ้าเว็บมีการอัปเดต จะโหลดหน้าใหม่ให้เอง (กันเครื่องที่ยังจำหน้าเก่าไว้) */
 function checkBuild(){try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var BUILD='(\d+)'/);
   var tr=0;try{tr=+sessionStorage.getItem('ntr_up_'+(m&&m[1]))||0;}catch(x){}
@@ -1044,6 +1045,20 @@ function aiPage(){var el=$('p5'),U=AIU.d;aiLoad();
    +'</section>'
    +'<p class="dsub">ยอดทั้งหมดในหน้านี้เป็นการประมาณ คิดจากจำนวน token ที่ระบบจดไว้ × ราคาของ Gemini × อัตรา 1 USD = '+U.fx+' บาท'+(U.first?' · เริ่มจดตั้งแต่ '+new Date(U.first).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}):' · เริ่มจดตั้งแต่วันนี้')+' · ยอดจริงดูได้ที่ปุ่ม "ดูยอดจริงใน Google"</p>';
   el.innerHTML=h;}
+/* ลูกค้าที่ทักมาแต่ละช่องทาง (นับลูกค้าไม่ซ้ำ ตามกลุ่มไลน์/ชื่อลูกค้า) */
+function custKey(j){return /^[CRU][0-9a-f]{20,}/.test(String(j.groupId||''))?j.groupId:String(j.customer||'').trim().toLowerCase();}
+function chanCards(F){
+  var L=F.filter(function(j){return j.source!==PROD;}),g={};
+  L.forEach(function(j){var k=j.source||'ไม่ระบุ',o=g[k]=g[k]||{c:{},n:0,w:0};o.c[custKey(j)]=1;o.n++;if(WON.indexOf(j.status)>=0||j.status==='เสร็จ')o.w++;});
+  var keys=Object.keys(g).sort(function(a,b){return Object.keys(g[b].c).length-Object.keys(g[a].c).length;});
+  var tot=Object.keys(L.reduce(function(m,j){m[custKey(j)]=1;return m;},{})).length;
+  var rows=keys.map(function(k){var o=g[k],c=Object.keys(o.c).length;return {k:k,v:c,sub:o.n+' งาน · ได้งาน '+o.w+(o.n?' ('+Math.round(o.w/o.n*100)+'%)':'')};});
+  var now=new Date(),ms=[];for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push([d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2),d.toLocaleDateString('th-TH',{month:'short',year:'2-digit'})]);}
+  var cell={};L.forEach(function(j){if(!j.opened)return;var d=new Date(j.opened),mk=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2),k=j.source||'ไม่ระบุ',x=cell[mk+'|'+k]=cell[mk+'|'+k]||{};x[custKey(j)]=1;});
+  var tbl='<div class="wrap"><table class="dt chant"><tr><th>เดือน</th>'+keys.map(function(k){return '<th>'+esc(k)+'</th>';}).join('')+'<th>รวม</th></tr>'
+    +ms.map(function(m){var sum=0;return '<tr><td>'+m[1]+'</td>'+keys.map(function(k){var n=Object.keys(cell[m[0]+'|'+k]||{}).length;sum+=n;return '<td class="n">'+(n||'<span class="z">–</span>')+'</td>';}).join('')+'<td class="n"><b>'+sum+'</b></td></tr>';}).join('')+'</table></div>';
+  return '<div class="dgrid"><section class="dcard"><h2>ลูกค้าทักมาจากช่องทางไหน</h2><p class="dsub">'+tot+' ลูกค้า ตามตัวกรองด้านบน · นับลูกค้าไม่ซ้ำ · แตะชื่อช่องทางเพื่อกรอง</p>'+hbars(rows,function(v){return v+' ลูกค้า';},'src')+'</section>'
+    +'<section class="dcard"><h2>ลูกค้าใหม่รายเดือน แยกช่องทาง</h2><p class="dsub">6 เดือนล่าสุด นับจากวันที่ลูกค้าทักเข้ามา</p>'+tbl+'</section></div>';}
 function summary(){
   var S=DATA.scoped,A=DATA.admin,F=sJobs(),st=stat(F),h=sBar();
   var nT=F.filter(function(j){return !j.signType;}).length;
@@ -1059,6 +1074,7 @@ function summary(){
     var pipe=stx.map(function(s){var l=O.filter(function(j){return j.status===s;});var v=l.reduce(function(a,j){return a+(j.amount||0);},0);return {k:s,v:l.length,sub:v?baht(v):''};});
     h+='<div class="dgrid"><section class="dcard"><h2>งานแต่ละขั้นตอน</h2><p class="dsub">งานที่ยังเปิดอยู่ และยอดรวม · แตะชื่อขั้นเพื่อกรอง</p>'+hbars(pipe,function(v){return v+' งาน';},'st')+'</section>'
       +'<section class="dcard"><h2>ชนิดงานที่ทำเงินมากสุด</h2><p class="dsub">มูลค่างานที่ได้ แยกตามชนิดป้าย · แตะชื่อเพื่อกรองทั้งหน้า</p>'+topBars(F,'signType','ยังไม่ระบุ')+'</section></div>';
+    h+=chanCards(F);
     h+='<section class="dcard"><div class="dhead"><h2>งานที่กำลังทำ</h2><span>'+st.open.length+' งาน · แตะเพื่อดูรายละเอียด</span></div>'+jobTable(st.open.slice().sort(function(a,b){return (days(b.wonAt)||0)-(days(a.wonAt)||0);}),'ไม่มีงานที่กำลังทำตามตัวกรองนี้')+'</section>';
     if(!S)h+='<section class="dcard"><h2>สรุปประจำวันจาก AI</h2><div class="digest">'+esc(DATA.digest&&DATA.digest.text?DATA.digest.text.replace(/\*\*/g,''):'ยังไม่มีสรุปของวันนี้')+'</div></section>';
   }
