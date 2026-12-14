@@ -85,11 +85,10 @@ table.list{width:100%;border-collapse:collapse}
 </style>
 <section id="listView">
   <div class="head"><div><h1 id="lTitle">ใบเสนอราคา</h1><p id="lSub"></p></div><button class="btn p adm" id="newBtn">＋ สร้างใหม่</button></div>
-  <div class="quick adm" id="quick"><button data-qn="QT">＋ ใบเสนอราคา</button><button data-qn="BL">＋ ใบวางบิล</button><button data-qn="IV">＋ ใบกำกับภาษี/ใบเสร็จ</button><button data-qn="PO">＋ ใบสั่งซื้อช่าง</button><button data-qn="WT">＋ 50 ทวิ</button><button data-qn="AP">จ่ายเจ้าหนี้ →</button></div>
   <div class="kpis" id="kpis"></div>
   <div class="tools"><input id="q" type="search" placeholder="ค้นหาเลขที่ ลูกค้า ชื่องาน"><select id="fSt"><option value="">ทุกสถานะ</option><option value="draft">ร่าง</option><option value="sent">ส่งแล้ว</option><option value="paid">ชำระแล้ว</option><option value="void">ยกเลิก</option></select></div>
   <div class="card" id="listBox"></div>
-  <div class="sample" id="sampleNote"></div>
+  <div class="sample" id="sampleNote"></div><div class="sample" id="syncNote"></div>
 </section>
 
 <section id="ctView" hidden>
@@ -357,13 +356,12 @@ function drawList(){
     [VIEW==='PO'?'จ่ายแล้ว':'ได้รับแล้ว',sum(d=>d.status==='paid')]
   ].map(k=>'<div class="card kpi"><small>'+k[0]+'</small><b>'+k[1]+'</b></div>').join('');
   $('listBox').innerHTML=L.length?'<table class="list"><thead><tr><th>เลขที่</th><th class="hm">วันที่</th><th>'+t.party+' / ชื่องาน</th><th class="n">'+(VIEW==='WT'?'ภาษีที่หัก':'ยอดรวม')+'</th><th>สถานะ</th></tr></thead><tbody>'+L.map(d=>{const c=calc(d);
-    return '<tr data-id="'+d.id+'"><td class="no">'+esc(d.no)+(d.ref?'<small>อ้างอิง '+esc(d.ref)+'</small>':'')+'</td><td class="hm">'+dTH(d.date)+'</td><td>'+(d.party.name?esc(d.party.name):'<span style="color:var(--mut)">ยังไม่ใส่ชื่อ</span>')+'<small>'+esc(d.job)+(d.auto?' · สร้างจากบอร์ด':'')+'</small></td><td class="n">'+fm(VIEW==='WT'?c.wht:c.total)+'</td><td><span class="pill st-'+d.status+'">'+ST[d.status]+'</span> <button class="rowb" data-img="'+d.id+'">ดูเป็นภาพ</button>'+(ADMIN&&d.status!=='void'&&d.status!=='draft'?rowActs(d):'')+'</td></tr>'}).join('')+'</tbody></table>'
+    return '<tr data-id="'+d.id+'"><td class="no">'+esc(d.no)+(d.ref?'<small>อ้างอิง '+esc(d.ref)+'</small>':'')+'</td><td class="hm">'+dTH(d.date)+'</td><td>'+(d.party.name?esc(d.party.name):'<span style="color:var(--mut)">ยังไม่ใส่ชื่อ</span>')+'<small>'+esc(d.job)+(d.auto?' · สร้างจากบอร์ด':'')+'</small></td><td class="n">'+fm(VIEW==='WT'?c.wht:c.total)+'</td><td><span class="pill st-'+d.status+'">'+ST[d.status]+'</span>'+(d._unsaved?' <span class="pill" style="color:var(--red)">⚠ ยังไม่ขึ้นระบบ</span>':d._saving?' <span class="pill">กำลังส่ง…</span>':'')+' <button class="rowb" data-img="'+d.id+'">ดูเป็นภาพ</button>'+(ADMIN&&d.status!=='void'&&d.status!=='draft'?rowActs(d):'')+'</td></tr>'}).join('')+'</tbody></table>'
     :'<div class="empty">'+(all.length?'ไม่พบเอกสารที่ค้นหา':'ยังไม่มี'+t.t+' — กด ＋ สร้างใหม่')+'</div>';
   $('sampleNote').textContent=(VIEW==='QT'||VIEW==='PO')?'ใบที่มีคำว่า "สร้างจากบอร์ด" ระบบสร้างให้ตอนกด ✓ ตกลง บนการ์ดงาน (สถานะร่าง) ตรวจแล้วกดบันทึก':'';
   counts();
 }
 function rowActs(d){let nx=(NEXT[d.type]||[]).slice();if(d.type==='PO'&&d.status!=='paid')nx=[['PAY','จ่ายเงิน']].concat(nx);if(!nx.length)return '';return '<div class="rowacts">'+nx.map(x=>'<button class="rowb" data-rc="'+d.id+':'+x[0]+'">'+(x[0]==='PAY'?'':'→ ')+x[1]+'</button>').join('')+'</div>';}
-document.getElementById('quick').addEventListener('click',e=>{const b=e.target.closest('[data-qn]');if(!b)return;const t=b.dataset.qn;if(t==='AP'){setView('AP');return;}if(VIEW!==t)setView(t);openEd(blank(t),true);});
 $('listBox').addEventListener('click',e=>{const rc=e.target.closest('[data-rc]');if(rc){const [id,ty]=rc.dataset.rc.split(':');const d=S.docs.find(x=>x.id===id);if(ty==='PAY')payDlg(d);else convFrom(d,ty);return;}const ib=e.target.closest('[data-img]');if(ib){showImage(S.docs.find(d=>d.id===ib.dataset.img));return;}const tr=e.target.closest('tr[data-id]');if(tr)openEd(S.docs.find(d=>d.id===tr.dataset.id));});
 $('q').addEventListener('input',drawList);$('fSt').addEventListener('change',drawList);
 $('newBtn').addEventListener('click',()=>openEd(blank(VIEW),true));
@@ -378,16 +376,28 @@ $('edSaveClose').addEventListener('click',()=>saveCur(true));
 $('edToggle').addEventListener('click',()=>{const on=$('ed').classList.toggle('showP');$('edToggle').textContent=on?'แก้ฟอร์ม':'ดูกระดาษ';if(on)fit();});
 $('edStatus').addEventListener('change',e=>{CUR.status=e.target.value;DIRTY=true;drawPaper();});
 $('edSave').addEventListener('click',()=>saveCur(false));
+let SAVEQ=Promise.resolve();
+/* บันทึกแบบไม่ต้องรอ: อัปเดตหน้าจอทันที แล้วส่งขึ้นระบบเบื้องหลังตามคิว */
 function saveCur(close){
   const incomplete=!CUR.party.name||!CUR.items.some(i=>i.name||num(i.price));
   if(incomplete&&CUR.status!=='draft')CUR.status='draft';
-  saveDoc(CUR).then(r=>{if(!r.ok)return;CUR=JSON.parse(JSON.stringify(r.doc));DIRTY=false;ISNEW=false;drawNext();
-    toast((r.renumbered?'เลขซ้ำ เปลี่ยนเป็น '+CUR.no:(incomplete?'บันทึกเป็นร่างแล้ว (ยังไม่ครบ) · ':'บันทึกแล้ว · ')+CUR.no));
-    if(close){closeEd();}else{drawForm();drawPaper();}counts();});}
-function saveDoc(d){const b=$('edSave'),b2=$('edSaveClose');b.disabled=b2.disabled=true;b.textContent='กำลังบันทึก…';
-  return post({action:'docSave',doc:d}).then(r=>{b.disabled=b2.disabled=false;b.textContent='บันทึก';
-    if(!r.ok){toast('บันทึกไม่สำเร็จ: '+(r.error||''),4000);return r;}
-    const i=S.docs.findIndex(x=>x.id===r.doc.id);if(i>=0)S.docs[i]=r.doc;else S.docs.push(r.doc);return r;});}
+  const d=JSON.parse(JSON.stringify(CUR));delete d._unsaved;d._saving=true;
+  const k=S.docs.findIndex(x=>x.id===d.id);if(k>=0)S.docs[k]=d;else S.docs.push(d);
+  DIRTY=false;ISNEW=false;
+  toast((incomplete?'บันทึกเป็นร่างแล้ว (ยังไม่ครบ) · ':'บันทึกแล้ว · ')+d.no);
+  if(close)closeEd();else{drawNext();drawForm();drawPaper();}counts();syncDot();
+  SAVEQ=SAVEQ.then(()=>{const send=JSON.parse(JSON.stringify(d));delete send._saving;
+    return post({action:'docSave',doc:send}).then(r=>r,()=>({ok:false,error:'ต่อระบบไม่ได้'}));}).then(r=>{
+    const m=S.docs.findIndex(x=>x.id===d.id);
+    if(!r||!r.ok){if(m>=0){S.docs[m]._saving=false;S.docs[m]._unsaved=true;}if(CUR&&CUR.id===d.id)DIRTY=true;
+      toast('⚠ '+d.no+' ยังไม่ขึ้นระบบ: '+((r&&r.error)||'')+' — เปิดใบแล้วกดบันทึกอีกครั้ง',6000);}
+    else{if(m>=0)S.docs[m]=r.doc;
+      if(CUR&&CUR.id===d.id&&!DIRTY){CUR=JSON.parse(JSON.stringify(r.doc));drawForm();drawPaper();}
+      else if(CUR&&CUR.id===d.id)CUR.no=r.doc.no;
+      if(r.renumbered)toast('เลขซ้ำกับใบอื่น ระบบเปลี่ยนเป็น '+r.doc.no,5000);}
+    if($('ed').hidden)drawList();counts();syncDot();});}
+function syncDot(){const n=S.docs.filter(x=>x._saving).length;const b=$('edSave');if(b)b.textContent=n?'บันทึก ·':'บันทึก';const e=$('syncNote');if(e)e.textContent=n?'กำลังส่งขึ้นระบบ '+n+' ใบ…':'';}
+window.addEventListener('beforeunload',e=>{if(S.docs.some(x=>x._saving)){e.preventDefault();e.returnValue='';}});
 $('edPrint').addEventListener('click',()=>{const t=document.title;document.title=(CUR.no+' '+(CUR.party.name||'')).trim();try{window.print();}catch(e){}document.title=t;});
 
 function ch(path,val){const ks=path.split('.');let o=CUR;while(ks.length>1)o=o[ks.shift()];o[ks[0]]=val;DIRTY=true;}
@@ -448,7 +458,7 @@ function totHtml(d,c){const wt=d.type==='WT';return '<div class="tot">'+(wt?'<di
      '<div><span>รวมเป็นเงิน</span><span>'+fm(c.items)+'</span></div>'+(c.fee?'<div><span>ค่าดำเนินการ '+num(d.fee)+'%</span><span>'+fm(c.fee)+'</span></div>':'')+(d.vat!=='none'?'<div><span>VAT 7%'+(d.vat==='in'?' (รวมในราคา)':'')+'</span><span>'+fm(c.vat)+'</span></div>':'')+'<div class="big"><span>ยอดรวมทั้งสิ้น</span><span>'+fm(c.total)+'</span></div>'+(c.wht?'<div><span>หัก ณ ที่จ่าย '+d.wht+'%</span><span>−'+fm(c.wht)+'</span></div><div><b>ยอดชำระ</b><b>'+fm(c.pay)+'</b></div>':'')+(c.dep?'<div><span>มัดจำ '+d.dep+'%</span><span>'+fm(c.dep)+'</span></div>':''))+'</div>';}
 function redraw(keepFocus){const a=document.activeElement,k=a&&(a.dataset.p||a.dataset.i),pos=a&&a.selectionStart;drawForm();drawPaper();if(keepFocus&&k){const el=document.querySelector('[data-p="'+k+'"],[data-i="'+k+'"]');if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}}
 const form=$('form');
-form.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.sign){if(el.checked){CUR.signedBy=USER;CUR.signedAt=today();}else{delete CUR.signedBy;delete CUR.signedAt;}DIRTY=true;drawForm();drawPaper();}});
+form.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.sign){if(el.checked){CUR.signedBy=USER;CUR.signedAt=today();if(CUR.status==='draft'){CUR.status='sent';$('edStatus').value='sent';toast('ลงนามแล้ว · เปลี่ยนสถานะเป็น '+ST.sent+' (กดบันทึก)');}}else{delete CUR.signedBy;delete CUR.signedAt;}DIRTY=true;drawForm();drawPaper();}});
 form.addEventListener('input',e=>{const el=e.target;
   if(el.id==='pName'){CUR.party.name=el.value;DIRTY=true;partyDD(el.value);drawPaper();return;}
   if(el.dataset.p){let v=el.value;if(['credit','wht','dep'].includes(el.dataset.p))v=num(v);if(el.dataset.p==='fee'){ch('fee',v);refreshTot();drawPaper();return;}ch(el.dataset.p,v);
@@ -739,7 +749,7 @@ function sigDlg(){
   cv.onpointermove=e=>{if(!drawing)return;const [x,y]=pt(e);g.lineTo(x,y);g.stroke();};
   cv.onpointerup=cv.onpointercancel=()=>{drawing=false;};
   $('sigFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{g.clearRect(0,0,cv.width,cv.height);const sc=Math.min(cv.width/im.width,cv.height/im.height);const w=im.width*sc,h=im.height*sc;g.drawImage(im,(cv.width-w)/2,(cv.height-h)/2,w,h);
-    const id=g.getImageData(0,0,cv.width,cv.height),a=id.data;for(let i=0;i<a.length;i+=4){const l=(a[i]+a[i+1]+a[i+2])/3;if(l>170)a[i+3]=0;else{a[i]=Math.min(a[i],40);a[i+1]=Math.min(a[i+1],50);a[i+2]=Math.max(a[i+2],100);a[i+3]=255;}}g.putImageData(id,0,0);dirty=true;URL.revokeObjectURL(im.src);};im.src=URL.createObjectURL(f);};
+    const id=g.getImageData(0,0,cv.width,cv.height),a=id.data;for(let i=0;i<a.length;i+=4){const l=(a[i]+a[i+1]+a[i+2])/3,al=Math.max(0,Math.min(255,(200-l)*2.4))*a[i+3]/255;a[i+3]=al<12?0:al;if(al>=12){a[i]=Math.min(a[i],40);a[i+1]=Math.min(a[i+1],50);a[i+2]=Math.max(a[i+2],100);}}g.putImageData(id,0,0);dirty=true;URL.revokeObjectURL(im.src);};im.src=URL.createObjectURL(f);};
   $('dlgIn').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.a==='clr'){g.clearRect(0,0,cv.width,cv.height);dirty=false;return;}
     if(b.dataset.a==='x'){$('dlg').hidden=true;return;}
@@ -755,7 +765,7 @@ function sigTrim(cv){
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
   if(x1<0)return '';const pad=8;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w-1,x1+pad);y1=Math.min(h-1,y1+pad);
   const cw=x1-x0+1,ch=y1-y0+1,sc=Math.min(1,480/cw,160/ch),o=document.createElement('canvas');o.width=Math.round(cw*sc);o.height=Math.round(ch*sc);
-  o.getContext('2d').drawImage(cv,x0,y0,cw,ch,0,0,o.width,o.height);return o.toDataURL('image/png');
+  const og=o.getContext('2d');og.imageSmoothingQuality='high';og.drawImage(cv,x0,y0,cw,ch,0,0,o.width,o.height);return o.toDataURL('image/png');
 }
 
 /* ---------- login / load ---------- */
