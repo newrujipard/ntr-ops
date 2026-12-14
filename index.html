@@ -538,7 +538,8 @@ var API='https://script.google.com/macros/s/AKfycbwdAIboIZe9V6BaYX_yz8ZFXTiW4YtX
 var LEAD=['ขอราคา','เสนอราคา','รอแบบ'];
 var PROD='สั่งผลิต (ชีตสรุปยอด)';
 var FOLLOW_DAYS=2, LOST_DAYS=7;
-var REASONS=['','ราคา','เสนอราคาแล้วลูกค้าเงียบ','ร้านถามรายละเอียดแล้วลูกค้าเงียบ','ร้านตอบช้าหรือไม่ได้ตอบ','ทักมาเช็คราคาเฉยๆ','เวลาไม่ทัน','ไปทำที่อื่น','อื่นๆ'];
+var REASONS=['','ราคา','เสนอราคาแล้วลูกค้าเงียบ','ร้านถามรายละเอียดแล้วลูกค้าเงียบ','ร้านตอบช้าหรือไม่ได้ตอบ','ทักมาเช็คราคาเฉยๆ','เวลาไม่ทัน','ไปทำที่อื่น','อื่นๆ','ลูกค้ายกเลิก','งานซ้ำ','ใส่ผิด / ไม่ใช่งานจริง'];
+var JUNK=['งานซ้ำ','ใส่ผิด / ไม่ใช่งานจริง'];function isJunk(j){return j.status==='ยกเลิก'&&JUNK.indexOf(j.reason)>=0;}
 var SOURCES=['Facebook','Instagram','LINE OA แชตเดี่ยว','LINE OA กลุ่มลูกค้า','คอนเนคชัน','โทร / หน้าร้าน','อื่นๆ'];
 var ROLES={NEW:'OWNER',TOR:'MANAGER',JUMP:'SUPPLIER'};
 var SUPPLIERS=['P2S','พี่ชอน','Ulike','Do by day','เทคโน แอด','น้องจั๊ม','New TR Sign (ทำเอง)'];
@@ -558,7 +559,7 @@ var TABS=[
   {n:4,t:'สรุปภาพรวม',s:'ตัวเลขรวม แยกตามชนิดงาน ลูกค้า Supplier และระยะเวลา เลือกตัวกรองด้านบนได้',i:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/>'},
   {n:5,t:'ค่าใช้จ่าย AI',s:'เงินที่ระบบใช้กับ Gemini (สรุปแชท อ่านสลิป จับคู่รูป) และยอดเงินคงเหลือโดยประมาณ',adm:1,i:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5"/><path d="M12 6.5v11"/>'}
 ];
-var BUILD='2612141052';
+var BUILD='2612141054';
 /* เช็กเวอร์ชันใหม่: ถ้าเว็บมีการอัปเดต จะโหลดหน้าใหม่ให้เอง (กันเครื่องที่ยังจำหน้าเก่าไว้) */
 function checkBuild(){try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var BUILD='(\d+)'/);
   var tr=0;try{tr=+sessionStorage.getItem('ntr_up_'+(m&&m[1]))||0;}catch(x){}
@@ -610,7 +611,7 @@ function sortJobs(a){var f={
   return a.slice().sort(f);}
 function sortSel(){return '<select class="fld sortsel" aria-label="เรียงลำดับ">'+SORTS.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===SORT?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';}
 function lostList(){return DATA.jobs.filter(function(j){
-  if(j.source===PROD||j.ro)return false;
+  if(j.source===PROD||j.ro||isJunk(j))return false;
   if(j.status==='ยกเลิก')return true;
   var s=silent(j);return isLead(j)&&s!==null&&s>=LOST_DAYS;});}
 /* ชีตแปลงเลขใบเสนอราคาแบบ 03-6910 เป็นวันที่ ต้องแปลงกลับ */
@@ -840,7 +841,7 @@ function qaHtml(j,inD){
     else if(st==='รอติดตั้ง')h=b('qGo','✓ ติดตั้งเสร็จ','✓ ติดตั้งเสร็จ'+(S?'':' · วางบิล'),'go solo','วางบิล/รอเงิน');
     else if(st==='วางบิล/รอเงิน'&&!S)h=b('qGo','💰 ได้เงินแล้ว','💰 ได้เงินแล้ว · ปิดงาน','go solo','เสร็จ');
     else if(st==='ยกเลิก'&&!S&&inD)h=b('qGo','','↺ เปิดงานนี้กลับมา (ขอราคา)','solo','ขอราคา');
-    if(inD&&!S&&st!=='ยกเลิก')h+=b('qQuote','',j.quote?'📄 เปลี่ยนใบ '+esc(j.quote):'📄 ผูกใบเสนอราคา','');
+    if(inD&&!S&&st!=='ยกเลิก')h+=b('qQuote','',j.quote?'📄 เปลี่ยนใบ '+esc(j.quote):'📄 ผูกใบเสนอราคา','')+b('qLose','','✕ ยกเลิกงาน (ซ้ำ/ผิด/ลูกค้ายกเลิก)','no');
   }
   return h?'<div class="qa"'+(inD?' style="margin-top:14px;flex-wrap:wrap"':'')+'>'+h+'</div>':'';
 }
@@ -862,8 +863,8 @@ function openWin(id){var j=byId(id);if(!j)return;WD.id=id;WD.to='รอแบบ
   var l=SUPPLIERS.concat(j.team&&SUPPLIERS.indexOf(j.team)<0?[j.team]:[]);$('dWinTeam').innerHTML='<option value="">ยังไม่ระบุ</option>'+l.map(function(t){return '<option'+(t===j.team?' selected':'')+'>'+esc(t)+'</option>';}).join('');
   $('dWinN').value='';drawWin();$('dWin').showModal();}
 function drawWin(){Array.prototype.forEach.call($('dWinO').children,function(x){x.classList.toggle('on',x.getAttribute('data-v')===WD.to);});$('dWinOk').textContent='ยืนยัน · ย้ายไป'+(WD.to==='รอแบบ'?'รอแบบ':'กำลังผลิต');}
-function openLose(id){var j=byId(id);if(!j)return;LD.id=id;LD.r='';$('dLoseH').textContent=j.status==='ขอราคา'||j.status==='รอแบบ'?'ยกเลิกงานนี้':'เสนอราคาไม่ผ่าน';$('dLoseT').textContent=j.customer+' · '+j.title;$('dLoseN').value='';drawLose();$('dLose').showModal();}
-function drawLose(){$('dLoseC').innerHTML=REASONS.filter(Boolean).map(function(x){return '<button type="button" class="chip'+(LD.r===x?' on':'')+'" data-act="dLoseR" data-v="'+esc(x)+'">'+(LD.r===x?'✓ ':'')+esc(x)+'</button>';}).join('');$('dLoseOk').disabled=!LD.r;}
+function openLose(id){var j=byId(id);if(!j)return;LD.id=id;LD.r='';LD.err=!isLead(j)||j.status==='รอแบบ';$('dLoseH').textContent=j.status==='เสนอราคา'?'เสนอราคาไม่ผ่าน / ยกเลิกงาน':'ยกเลิกงานนี้ · ขั้น '+j.status;$('dLoseT').textContent=j.customer+' · '+j.title;$('dLoseN').value='';drawLose();$('dLose').showModal();}
+function drawLose(){$('dLoseC').innerHTML=(LD.err?['งานซ้ำ','ใส่ผิด / ไม่ใช่งานจริง','ลูกค้ายกเลิก','อื่นๆ']:REASONS.filter(Boolean)).map(function(x){return '<button type="button" class="chip'+(LD.r===x?' on':'')+'" data-act="dLoseR" data-v="'+esc(x)+'">'+(LD.r===x?'✓ ':'')+esc(x)+'</button>';}).join('');$('dLoseOk').disabled=!LD.r;}
 function todayIn(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function card(j){
   var why=followWhy(j),s=silent(j);
@@ -905,7 +906,7 @@ function follow(){
 
 function kpis(k){return '<div class="kpis">'+k.map(function(x){return '<div class="kpi '+x[2]+'"><div class="n'+(String(x[0]).length>7?' sm':'')+'">'+x[0]+'</div><div class="l">'+x[1]+'</div></div>';}).join('')+'</div>';}
 function lost(){
-  var leads=DATA.jobs.filter(function(j){return j.source!==PROD;});
+  var leads=DATA.jobs.filter(function(j){return j.source!==PROD&&!isJunk(j);});
   var l=SORT==='smart'?lostList().sort(function(a,b){return (silent(b)||0)-(silent(a)||0);}):sortJobs(lostList());
   var open=l.filter(function(j){return j.status!=='ยกเลิก';});
   var noAns=open.filter(function(j){return leadKind(j)==='ไม่มีคนตอบ';}).length;
@@ -991,7 +992,7 @@ function sBar(){
   return h;
 }
 function grp(F,f,d){var g={};F.forEach(function(j){var k=j[f]||d;(g[k]=g[k]||[]).push(j);});return g;}
-function stat(a){
+function stat(a){a=a.filter(function(j){return !isJunk(j);});
   var won=a.filter(function(j){return WON.indexOf(j.status)>=0;}),lead=a.filter(function(j){return j.source!==PROD;});
   var wonLead=lead.filter(function(j){return WON.indexOf(j.status)>=0;}).length;
   var v=won.reduce(function(x,j){return x+(j.amount||0);},0),p=won.reduce(function(x,j){return x+(j.profit||0);},0);
@@ -1052,7 +1053,7 @@ function aiPage(){var el=$('p5'),U=AIU.d;aiLoad();
 /* ลูกค้าที่ทักมาแต่ละช่องทาง (นับลูกค้าไม่ซ้ำ ตามกลุ่มไลน์/ชื่อลูกค้า) */
 function custKey(j){return /^[CRU][0-9a-f]{20,}/.test(String(j.groupId||''))?j.groupId:String(j.customer||'').trim().toLowerCase();}
 function chanCards(F){
-  var L=F.filter(function(j){return j.source!==PROD;}),g={};
+  var L=F.filter(function(j){return j.source!==PROD&&!isJunk(j);}),g={};
   L.forEach(function(j){var k=j.source||'ไม่ระบุ',o=g[k]=g[k]||{c:{},n:0,w:0};o.c[custKey(j)]=1;o.n++;if(WON.indexOf(j.status)>=0||j.status==='เสร็จ')o.w++;});
   var keys=Object.keys(g).sort(function(a,b){return Object.keys(g[b].c).length-Object.keys(g[a].c).length;});
   var tot=Object.keys(L.reduce(function(m,j){m[custKey(j)]=1;return m;},{})).length;
