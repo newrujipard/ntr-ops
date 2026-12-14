@@ -104,7 +104,7 @@ table.list{width:100%;border-collapse:collapse}
 </section>
 
 <section id="pdView" hidden>
-  <div class="head"><div><h1>สินค้ามาตรฐาน</h1><p>46 รายการ แบ่งตามชนิดป้ายเดียวกับ ops board — เลือกรายการแล้วเขียนรายละเอียดงานเอง ไม่ต้องสร้างสินค้าใหม่ทุกงาน</p></div></div>
+  <div class="head"><div><h1>สินค้ามาตรฐาน</h1><p id="pdSub"></p></div><button class="btn p adm" id="pdNew">＋ เพิ่มสินค้า</button></div>
   <div id="pdBox"></div>
 </section>
 </main>
@@ -229,6 +229,7 @@ textarea{resize:vertical}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;font-size:14px;max-width:90vw}
 .toast[hidden]{display:none}
 .grp{margin-bottom:18px}.grp h3{font-size:15px;color:var(--wine2);margin:0 0 6px}
+.pd[data-pc]{cursor:pointer}.pd[data-pc]:hover{background:var(--soft)}
 .pd{display:grid;grid-template-columns:52px minmax(0,1fr) 60px;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .pd:last-child{border-bottom:0}
 body.ro .adm{display:none!important}
@@ -674,8 +675,37 @@ function ctEdit(c){
 
 /* ---------- products ---------- */
 function drawPd(){const G={};CATALOG.forEach(c=>(G[c[1]]=G[c[1]]||[]).push(c));
-  $('pdBox').innerHTML=Object.keys(G).map(g=>'<div class="grp"><h3>'+esc(g)+'</h3><div class="card">'+G[g].map(c=>'<div class="pd"><code>'+c[0]+'</code><div>'+esc(c[2])+'<small>ระบุ: '+esc(c[4]||'-')+'</small></div><small>'+esc(c[3])+'</small></div>').join('')+'</div></div>').join('');counts();}
+  $('pdSub').textContent=CATALOG.length+' รายการ · เลือกใช้ตอนกรอกรายการในเอกสาร แล้วเขียนรายละเอียดงานเอง'+(ADMIN?' · กดที่รายการเพื่อแก้หรือลบ':'');
+  $('pdBox').innerHTML=Object.keys(G).map(g=>'<div class="grp"><h3>'+esc(g)+'</h3><div class="card">'+G[g].map(c=>'<div class="pd" data-pc="'+esc(c[0])+'"><code>'+esc(c[0])+'</code><div>'+esc(c[2])+'<small>ระบุ: '+esc(c[4]||'-')+'</small></div><small>'+esc(c[3])+'</small></div>').join('')+'</div></div>').join('');counts();}
 
+
+$('pdNew').addEventListener('click',()=>pdEdit(null));
+$('pdBox').addEventListener('click',e=>{if(!ADMIN)return;const r=e.target.closest('[data-pc]');if(r)pdEdit(CATALOG.find(c=>c[0]===r.dataset.pc));});
+function pdEdit(c){
+  const cats=[...new Set(CATALOG.map(x=>x[1]))],isNew=!c;c=c||['',cats[0]||'',' '.trim(),'ชุด',''];
+  $('dlgIn').innerHTML='<h3>'+(isNew?'เพิ่มสินค้ามาตรฐาน':'แก้สินค้า · '+esc(c[0]))+'</h3>'
+   +'<label class="f">หมวด<select id="pd_cat">'+cats.map(x=>'<option'+(x===c[1]?' selected':'')+'>'+esc(x)+'</option>').join('')+'<option value="__new">＋ หมวดใหม่…</option></select></label>'
+   +'<label class="f" id="pd_neww" style="margin-top:8px;display:none">ชื่อหมวดใหม่<input id="pd_newcat" placeholder="เช่น ป้ายเสาธง"></label>'
+   +'<label class="f" style="margin-top:8px">ชื่อสินค้า<input id="pd_name" value="'+esc(c[2])+'" placeholder="เช่น ป้ายตัวอักษรทองเหลือง ไม่มีไฟ"></label>'
+   +'<div class="g2" style="margin-top:8px"><label class="f">หน่วย<input id="pd_unit" value="'+esc(c[3]||'ชุด')+'" list="pdUnits"><datalist id="pdUnits">'+[...new Set(CATALOG.map(x=>x[3]))].map(u=>'<option value="'+esc(u)+'">').join('')+'</datalist></label><div></div></div>'
+   +'<label class="f" style="margin-top:8px">สิ่งที่ต้องระบุในรายละเอียด (ขึ้นเป็นคำใบ้ตอนกรอก)<input id="pd_hint" value="'+esc(c[4]||'')+'" placeholder="เช่น ความหนา, สี, ขนาด"></label>'
+   +(isNew?'<div class="msg">รหัสสินค้าระบบตั้งให้ต่อจากหมวดเดียวกัน</div>':'')
+   +'<div class="acts">'+(isNew?'':'<button class="btn g" data-a="del" style="color:var(--red);margin-right:auto">ลบ</button>')+'<button class="btn" data-a="x">ยกเลิก</button><button class="btn p" data-a="ok">บันทึก</button></div>';
+  $('dlg').hidden=false;
+  $('pd_cat').onchange=()=>{const on=$('pd_cat').value==='__new';$('pd_neww').style.display=on?'':'none';if(on)$('pd_newcat').focus();};
+  $('dlgIn').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='x'){$('dlg').hidden=true;return;}
+    if(a==='del'){ask('ลบสินค้า','ลบ '+c[0]+' '+c[2]+'? เอกสารเก่าที่ใช้ไปแล้วไม่เปลี่ยน',[['ลบ',()=>pdSend({code:c[0],deleted:1},c)]]);return;}
+    const cat=$('pd_cat').value==='__new'?$('pd_newcat').value.trim():$('pd_cat').value,o={code:isNew?'':c[0],cat,name:$('pd_name').value.trim(),unit:$('pd_unit').value.trim()||'ชุด',hint:$('pd_hint').value.trim()};
+    if(!o.cat){toast('ใส่ชื่อหมวดก่อน');return;}if(!o.name){toast('ใส่ชื่อสินค้าก่อน');return;}
+    if(isNew&&CATALOG.some(x=>x[2].replace(/\s/g,'')===o.name.replace(/\s/g,''))){toast('มีสินค้าชื่อนี้อยู่แล้ว');return;}
+    b.disabled=true;b.textContent='กำลังบันทึก…';pdSend(o,c,b);};
+}
+function pdSend(o,c,b){post({action:'productSave',product:o}).then(r=>{if(b){b.disabled=false;b.textContent='บันทึก';}
+  if(!r.ok){toast('บันทึกไม่สำเร็จ: '+(r.error||''),4000);return;}
+  if(o.deleted){CATALOG=CATALOG.filter(x=>x[0]!==o.code);}
+  else{const i=CATALOG.findIndex(x=>x[0]===r.product[0]);if(i>=0)CATALOG[i]=r.product;else{let at=-1;CATALOG.forEach((x,k)=>{if(x[1]===r.product[1])at=k;});if(at>=0)CATALOG.splice(at+1,0,r.product);else CATALOG.push(r.product);}}
+  $('dlg').hidden=true;drawPd();toast(o.deleted?'ลบแล้ว':'บันทึกแล้ว · '+r.product[0]);});}
 
 /* ---------- เจ้าหนี้ค้างจ่าย ---------- */
 const ACCTS=['บัญชีบริษัท กสิกร 090-1-12233-4','ไทยพาณิชย์ รุจิภาส 406-960256-8','เงินสำรอง (ฟ้า) กสิกร 109-1-63569-7','เงินสด'];
