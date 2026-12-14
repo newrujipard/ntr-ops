@@ -150,7 +150,7 @@ textarea{resize:vertical}
 .dd small{display:block;color:var(--mut);font-size:12px}
 .dd .grp{margin:0;padding:6px 12px;font-size:11px;font-weight:600;color:var(--wine2);background:var(--soft);position:sticky;top:0}
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 14px}.quick button{border:1px dashed var(--wine2);color:var(--wine2);background:var(--panel);border-radius:999px;padding:6px 14px;font-size:14px;min-height:36px}.quick button:hover{background:var(--soft)}
-.rowacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.rowacts .rowb{min-height:28px;padding:2px 8px;font-size:12px;color:var(--wine2)}
+.rowmenu{display:inline-block;margin-left:4px}.rowmenu>.rowb{color:var(--wine2)}.rowmenu .dd{left:auto;right:0;min-width:250px}
 #edNext{position:relative}#edNext .dd{left:auto;right:0;min-width:260px}
 .it{border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px;background:var(--panel)}
 .it .r1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
@@ -361,8 +361,10 @@ function drawList(){
   $('sampleNote').textContent=(VIEW==='QT'||VIEW==='PO')?'ใบที่มีคำว่า "สร้างจากบอร์ด" ระบบสร้างให้ตอนกด ✓ ตกลง บนการ์ดงาน (สถานะร่าง) ตรวจแล้วกดบันทึก':'';
   counts();
 }
-function rowActs(d){let nx=(NEXT[d.type]||[]).slice();if(d.type==='PO'&&d.status!=='paid')nx=[['PAY','จ่ายเงิน']].concat(nx);if(!nx.length)return '';return '<div class="rowacts">'+nx.map(x=>'<button class="rowb" data-rc="'+d.id+':'+x[0]+'">'+(x[0]==='PAY'?'':'→ ')+x[1]+'</button>').join('')+'</div>';}
-$('listBox').addEventListener('click',e=>{const rc=e.target.closest('[data-rc]');if(rc){const [id,ty]=rc.dataset.rc.split(':');const d=S.docs.find(x=>x.id===id);if(ty==='PAY')payDlg(d);else convFrom(d,ty);return;}const ib=e.target.closest('[data-img]');if(ib){showImage(S.docs.find(d=>d.id===ib.dataset.img));return;}const tr=e.target.closest('tr[data-id]');if(tr)openEd(S.docs.find(d=>d.id===tr.dataset.id));});
+function rowActs(d){let nx=(NEXT[d.type]||[]).slice();if(d.type==='PO'&&d.status!=='paid')nx=[['PAY','จ่ายเงิน']].concat(nx);if(!nx.length)return '';return '<div class="pick rowmenu"><button class="rowb" data-rm="1">สร้างเอกสารต่อ ▾</button><div class="dd" hidden>'+nx.map(x=>'<button data-rc="'+d.id+':'+x[0]+'">'+(x[0]==='PAY'?'💰 จ่ายเงินช่าง/ซัพ':(x[2]||x[1]))+'</button>').join('')+'</div></div>';}
+$('listBox').addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){const dd=rm.nextElementSibling,was=dd.hidden;document.querySelectorAll('.dd').forEach(x=>x.hidden=true);dd.hidden=!was;return;}
+  if(e.target.closest('.rowmenu .dd')&&!e.target.closest('[data-rc]'))return;
+  const rc=e.target.closest('[data-rc]');if(rc){rc.closest('.dd').hidden=true;const [id,ty]=rc.dataset.rc.split(':');const d=S.docs.find(x=>x.id===id);if(ty==='PAY')payDlg(d);else convFrom(d,ty);return;}const ib=e.target.closest('[data-img]');if(ib){showImage(S.docs.find(d=>d.id===ib.dataset.img));return;}const tr=e.target.closest('tr[data-id]');if(tr)openEd(S.docs.find(d=>d.id===tr.dataset.id));});
 $('q').addEventListener('input',drawList);$('fSt').addEventListener('change',drawList);
 $('newBtn').addEventListener('click',()=>openEd(blank(VIEW),true));
 document.querySelectorAll('.nav[data-v]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
