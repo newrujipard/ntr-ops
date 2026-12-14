@@ -205,6 +205,8 @@ textarea{resize:vertical}
 .pp .sig div{border-top:1px solid #999;padding-top:6px}
 .pp .wm{color:#c0392b;font-weight:700;border:2px solid #c0392b;display:inline-block;padding:0 8px;transform:rotate(-8deg)}
 .pp .wt{border:1px solid #444;margin-top:10px;padding:8px 10px}
+.pp.wtf{padding:0;position:relative;height:1123px;min-height:1123px;background:#fff;font-family:'Sarabun',sans-serif;color:#000}
+.pp .wf{position:absolute;white-space:nowrap;line-height:1.15}
 .pp .wt h4{margin:0 0 4px;font-size:13px}
 .pp .box{display:inline-block;width:12px;height:12px;border:1px solid #444;margin-right:4px;vertical-align:-1px;text-align:center;line-height:10px;font-size:11px}
 @media print{body *{visibility:hidden}#paper,#paper *{visibility:visible}#paper{position:absolute;left:0;top:0}#paperScale{transform:none!important}.pp{box-shadow:none}@page{size:A4;margin:0}}
@@ -256,7 +258,7 @@ const T={
 const ST={draft:'ร่าง',sent:'ส่งแล้ว',paid:'ชำระแล้ว',void:'ยกเลิก'};
 const QT_NOTE='มัดจำ 50% ยืนยันการผลิต ชำระยอดปิดส่วนที่เหลือหลังจัดส่งหรือติดตั้ง';
 const SUPS=['P2S','พี่ชอน','Ulike','Do by day','เทคโน แอด','น้องจั๊ม'];
-const INCOME=['ค่าจ้างทำของ / ค่าบริการ (มาตรา 3 เตรส)','ค่าโฆษณา','ค่าขนส่ง','ค่าเช่า','อื่นๆ'];
+const INCOME=['5. ค่าจ้างทำของ ค่าบริการ ค่าโฆษณา ค่าเช่า ค่าขนส่ง (มาตรา 3 เตรส)','2. ค่าธรรมเนียม ค่านายหน้า (มาตรา 40 (2))','6. อื่นๆ (ระบุในหมายเหตุ)'];
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -523,16 +525,30 @@ function drawPaper(d,target){
   const coBlock='<div class="co">'+logo+'<div><b>'+CO.name+'</b> ('+CO.branch+')<br>'+CO.addr+'<br>เลขประจำตัวผู้เสียภาษี '+CO.tax+'<br>'+CO.tel+'</div></div>';
   const vd=d.status==='void'?' <span class="wm">ยกเลิก</span>':'';
   if(d.type==='WT'){
-    const pnd=(p.kind==='นิติบุคคล')?'ภ.ง.ด.53':'ภ.ง.ด.3';const it=d.items[0]||{};
-    target.innerHTML='<div class="pp"><div style="text-align:center"><b style="font-size:17px">หนังสือรับรองการหักภาษี ณ ที่จ่าย</b>'+vd+'<br>ตามมาตรา 50 ทวิ แห่งประมวลรัษฎากร<br><small>เลขที่ '+esc(d.no)+'</small></div>'
-     +'<div class="wt"><h4>ผู้มีหน้าที่หักภาษี ณ ที่จ่าย</h4>ชื่อ '+CO.name+' &nbsp; เลขประจำตัวผู้เสียภาษี '+CO.tax+'<br>ที่อยู่ '+CO.addr+'</div>'
-     +'<div class="wt"><h4>ผู้ถูกหักภาษี ณ ที่จ่าย</h4>ชื่อ '+esc(p.name||'')+' &nbsp; เลขประจำตัวผู้เสียภาษี '+esc(p.tax||'')+'<br>ที่อยู่ '+esc([p.addr,p.zip].filter(Boolean).join(' '))+'</div>'
-     +'<div class="wt">ลำดับที่ในแบบ &nbsp; <span class="box">'+(pnd==='ภ.ง.ด.3'?'✓':'')+'</span>ภ.ง.ด.3 &nbsp;&nbsp; <span class="box">'+(pnd==='ภ.ง.ด.53'?'✓':'')+'</span>ภ.ง.ด.53</div>'
-     +'<table><thead><tr><th>ประเภทเงินได้พึงประเมินที่จ่าย</th><th class="r">วัน เดือน ปี ที่จ่าย</th><th class="r">จำนวนเงินที่จ่าย</th><th class="r">ภาษีที่หักและนำส่งไว้</th></tr></thead><tbody><tr><td>'+esc(it.name)+(it.desc?'<div class="desc">'+esc(it.desc)+'</div>':'')+'</td><td class="r">'+dTH(d.paidOn||d.date)+'</td><td class="r">'+fm(c.sub)+'</td><td class="r">'+fm(c.wht)+'</td></tr>'
-     +'<tr><td colspan="2" class="r"><b>รวมเงินที่จ่ายและภาษีที่หักนำส่ง</b></td><td class="r"><b>'+fm(c.sub)+'</b></td><td class="r"><b>'+fm(c.wht)+'</b></td></tr></tbody></table>'
-     +'<div class="words" style="margin-top:10px">รวมเงินภาษีที่หักนำส่ง (ตัวอักษร) '+bahtText(c.wht)+'</div>'
-     +'<div class="wt">ผู้จ่ายเงิน <span class="box">✓</span>หัก ณ ที่จ่าย &nbsp; <span class="box"></span>ออกให้ตลอดไป &nbsp; <span class="box"></span>ออกให้ครั้งเดียว</div>'
-     +'<div class="sig"><div style="border:0"></div><div>ลงชื่อ ผู้จ่ายเงิน<br>'+dTH(d.date)+'<br>(ประทับตรานิติบุคคล)</div></div></div>';
+    /* แบบฟอร์มทางการของกรมสรรพากร (หนังสือรับรอง 13 หลัก) เป็นพื้นหลัง แล้ววางข้อมูลตามตำแหน่งในแบบ — หน่วยตำแหน่งเป็น point ของ A4 (595×842) */
+    const K=794/595,it=d.items[0]||{},c2=calc(d),isCo=(p.kind==='นิติบุคคล');
+    const at=(x,y,t,o)=>{o=o||{};return '<div class="wf" style="left:'+(x*K).toFixed(1)+'px;top:'+(y*K).toFixed(1)+'px;font-size:'+((o.s||10)*K).toFixed(1)+'px;'+(o.al==='r'?'transform:translateX(-100%);':o.al==='c'?'transform:translateX(-50%);':'')+(o.b?'font-weight:700;':'')+'">'+esc(t)+'</div>';};
+    const digs=(tax,xs,y)=>String(tax||'').replace(/\D/g,'').slice(0,13).split('').map((ch,k)=>at(xs[k],y,ch,{al:'c',s:10})).join('');
+    const PX=[369,390,401,412,423,444,455,466,476.5,488,509,520,541],QX=PX.map(x=>x+6);
+    const money=(n,yR,xi,xd)=>{const f=fm(n).split('.');return at(xi,yR,f[0],{al:'r',s:9.5})+at(xd,yR,f[1],{al:'c',s:9.5});};
+    const nm=String(it.name||'');const row=/นายหน้า|ธรรมเนียม|40\s*\(2\)/.test(nm)?284:/อื่น/.test(nm)?592:574;
+    const pd=(d.paidOn||d.date||'').split('-'),be=pd[0]?(+pd[0]+543):'',dd=(d.date||'').split('-');
+    const chk=(x,y)=>at(x,y,'✓',{s:11,b:1});
+    let h='';
+    h+=at(487,59,d.no,{s:8.5});
+    h+=digs(CO.tax,PX,80)+at(56,97,CO.name+' ('+CO.branch+')')+at(60,116,CO.addr);
+    h+=digs(p.tax,QX,148)+at(57,163,(p.name||'')+(p.branch?' ('+p.branch+')':''))+at(63,183,[p.addr,p.zip].filter(Boolean).join(' '));
+    h+=isCo?chk(366,223):chk(441,205);
+    if(row===592&&it.desc)h+=at(112,591,it.desc,{s:9});
+    h+=at(362,row,pd[2]?pd[2]+'/'+pd[1]+'/'+be:'',{al:'c',s:9});
+    h+=money(c2.sub,row,468,477)+money(c2.wht,row,538,548);
+    h+=money(c2.sub,617,468,477)+money(c2.wht,617,538,548);
+    h+=at(164,636,'('+bahtText(c2.wht)+')',{s:10.5});
+    h+=chk(106,677);
+    if(dd[2])h+=at(286,767,String(+dd[2]),{al:'c',s:8})+at(316,767,String(+dd[1]),{al:'c',s:8})+at(355,767,String(+dd[0]+543),{al:'c',s:8});
+    h+='<img class="wf" src="logo-supply.png" alt="" style="left:'+(448*K).toFixed(1)+'px;top:'+(722*K).toFixed(1)+'px;width:'+(98*K).toFixed(1)+'px">';
+    if(d.status==='void')h+='<div class="wf" style="left:'+(250*K)+'px;top:'+(400*K)+'px;font-size:'+(40*K)+'px;color:#c0392b;border:3px solid #c0392b;padding:0 12px;transform:rotate(-12deg);font-weight:700">ยกเลิก</div>';
+    target.innerHTML='<div class="pp wtf"><img src="wt-form.png" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%">'+h+'</div>';
     if(own)fit();return;}
   const meta=[['เลขที่',d.no],['วันที่',dTH(d.date)],[d.type==='QT'?'ยืนราคาถึง':'ครบกำหนด',dTH(d.due)],['อ้างอิง',d.ref],['ผู้ขาย',d.seller]].filter(x=>x[1]);
   const rows=d.items.filter(i=>i.name||num(i.price)).map((i,k)=>{const a=num(i.qty)*num(i.price)*(1-num(i.disc)/100);return '<tr><td>'+(k+1)+'</td><td>'+esc(i.name)+(i.desc?'<div class="desc">'+esc(i.desc)+'</div>':'')+'</td><td class="r">'+esc(i.qty)+' '+esc(i.unit)+'</td><td class="r">'+fm(num(i.price))+(num(i.disc)?'<div class="desc">ลด '+num(i.disc)+'%</div>':'')+'</td><td class="r">'+fm(a)+'</td></tr>'}).join('');
