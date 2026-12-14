@@ -54,7 +54,8 @@ main{padding:26px clamp(16px,3vw,40px) 60px}
   <div class="nh adm">ข้อมูล</div>
   <button class="nav adm" data-v="contacts">สมุดรายชื่อ <i id="cCT"></i></button>
   <button class="nav adm" data-v="products">สินค้ามาตรฐาน <i id="cPD"></i></button>
-  <div class="foot" id="who">กำลังโหลด…</div>
+  <button class="nav adm" id="sigBtn" style="margin-top:auto">ลายเซ็นของฉัน <i id="sigState"></i></button>
+  <div class="foot" id="who" style="margin-top:0">กำลังโหลด…</div>
 </nav>
 <main id="main">
 
@@ -170,6 +171,7 @@ textarea{resize:vertical}
     <select class="btn adm" id="edStatus"><option value="draft">ร่าง</option><option value="sent">ส่งแล้ว</option><option value="paid">ชำระแล้ว</option><option value="void">ยกเลิก</option></select>
     <button class="btn" id="edImg">บันทึกเป็นรูป</button>
     <button class="btn" id="edPrint">พิมพ์ / PDF</button>
+    <button class="btn adm" id="edSaveClose">บันทึกแล้วปิด</button>
     <button class="btn p adm" id="edSave">บันทึก</button>
   </div>
   <div class="edbody">
@@ -230,6 +232,8 @@ body.ro .adm{display:none!important}
 .apr .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .over{color:var(--red);font-weight:600}
 @media(max-width:700px){.apr{grid-template-columns:1fr 1fr}.apr .acts{grid-column:1/-1;justify-content:flex-start}}
+.sigrow{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer}.sigrow input{width:20px;height:20px;accent-color:var(--wine)}
+#sigPad{width:100%;height:200px;border:1px dashed var(--line);border-radius:10px;background:#fff;touch-action:none}
 .pays{font-size:13px;margin-top:6px}.pays div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:4px 0}.pd code{font-weight:600;color:var(--wine2)}.pd small{color:var(--mut);display:block}
 </style>
 <div class="dlg" id="dlg" hidden><div class="in" id="dlgIn"></div></div>
@@ -255,7 +259,7 @@ const T={
  PO:{t:'ใบสั่งซื้อ',en:'PURCHASE ORDER',p:'PO',party:'ผู้จำหน่าย / ช่าง'},
  WT:{t:'หนังสือรับรองการหักภาษี ณ ที่จ่าย',en:'ตามมาตรา 50 ทวิ แห่งประมวลรัษฎากร',p:'WT',party:'ผู้ถูกหักภาษี'}
 };
-const ST={draft:'ร่าง',sent:'ส่งแล้ว',paid:'ชำระแล้ว',void:'ยกเลิก'};
+const ST={draft:'ร่าง · ยังไม่เสร็จ',sent:'ส่งแล้ว',paid:'ชำระแล้ว',void:'ยกเลิก'};
 const QT_NOTE='มัดจำ 50% ยืนยันการผลิต ชำระยอดปิดส่วนที่เหลือหลังจัดส่งหรือติดตั้ง';
 const SUPS=['P2S','พี่ชอน','Ulike','Do by day','เทคโน แอด','น้องจั๊ม'];
 const INCOME=['5. ค่าจ้างทำของ ค่าบริการ ค่าโฆษณา ค่าเช่า ค่าขนส่ง (มาตรา 3 เตรส)','2. ค่าธรรมเนียม ค่านายหน้า (มาตรา 40 (2))','6. อื่นๆ (ระบุในหมายเหตุ)'];
@@ -283,7 +287,7 @@ function bahtText(n){
 }
 
 /* ---------- store ---------- */
-let S={docs:[]},ADMIN=false,USER='',TEAM='',LOADED=false;
+let S={docs:[]},ADMIN=false,USER='',TEAM='',LOADED=false,SIGS={};
 let KEY='';try{KEY=localStorage.getItem('ntr_key')||'';}catch(e){}
 (function(){const m=location.search.match(/[?&]k=([\w-]+)/);if(m){KEY=m[1];try{localStorage.setItem('ntr_key',KEY);}catch(e){}history.replaceState(null,'',location.pathname+location.hash);}})();
 const url=()=>API+'?k='+encodeURIComponent(KEY);
@@ -322,7 +326,7 @@ function blank(type,from){
 /* ---------- list views ---------- */
 let VIEW='QT',CUR=null;
 function setView(v){
-  VIEW=v;document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  VIEW=v;document.querySelectorAll('.nav[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   $('listView').hidden=!T[v];$('ctView').hidden=v!=='contacts';$('pdView').hidden=v!=='products';$('apView').hidden=v!=='AP';
   if(T[v])drawList();else if(v==='contacts')drawCt();else if(v==='AP')drawAP();else drawPd();
   try{history.replaceState(null,'',location.pathname+location.search+'#'+v.toLowerCase())}catch(e){}
@@ -342,7 +346,7 @@ function drawList(){
     [VIEW==='PO'?'จ่ายแล้ว':'ได้รับแล้ว',sum(d=>d.status==='paid')]
   ].map(k=>'<div class="card kpi"><small>'+k[0]+'</small><b>'+k[1]+'</b></div>').join('');
   $('listBox').innerHTML=L.length?'<table class="list"><thead><tr><th>เลขที่</th><th class="hm">วันที่</th><th>'+t.party+' / ชื่องาน</th><th class="n">'+(VIEW==='WT'?'ภาษีที่หัก':'ยอดรวม')+'</th><th>สถานะ</th></tr></thead><tbody>'+L.map(d=>{const c=calc(d);
-    return '<tr data-id="'+d.id+'"><td class="no">'+esc(d.no)+(d.ref?'<small>อ้างอิง '+esc(d.ref)+'</small>':'')+'</td><td class="hm">'+dTH(d.date)+'</td><td>'+esc(d.party.name||'—')+'<small>'+esc(d.job)+(d.auto?' · สร้างจากบอร์ด':'')+'</small></td><td class="n">'+fm(VIEW==='WT'?c.wht:c.total)+'</td><td><span class="pill st-'+d.status+'">'+ST[d.status]+'</span> <button class="rowb" data-img="'+d.id+'">ดูเป็นภาพ</button></td></tr>'}).join('')+'</tbody></table>'
+    return '<tr data-id="'+d.id+'"><td class="no">'+esc(d.no)+(d.ref?'<small>อ้างอิง '+esc(d.ref)+'</small>':'')+'</td><td class="hm">'+dTH(d.date)+'</td><td>'+(d.party.name?esc(d.party.name):'<span style="color:var(--mut)">ยังไม่ใส่ชื่อ</span>')+'<small>'+esc(d.job)+(d.auto?' · สร้างจากบอร์ด':'')+'</small></td><td class="n">'+fm(VIEW==='WT'?c.wht:c.total)+'</td><td><span class="pill st-'+d.status+'">'+ST[d.status]+'</span> <button class="rowb" data-img="'+d.id+'">ดูเป็นภาพ</button></td></tr>'}).join('')+'</tbody></table>'
     :'<div class="empty">'+(all.length?'ไม่พบเอกสารที่ค้นหา':'ยังไม่มี'+t.t+' — กด ＋ สร้างใหม่')+'</div>';
   $('sampleNote').textContent=(VIEW==='QT'||VIEW==='PO')?'ใบที่มีคำว่า "สร้างจากบอร์ด" ระบบสร้างให้ตอนกด ✓ ตกลง บนการ์ดงาน (สถานะร่าง) ตรวจแล้วกดบันทึก':'';
   counts();
@@ -350,20 +354,25 @@ function drawList(){
 $('listBox').addEventListener('click',e=>{const ib=e.target.closest('[data-img]');if(ib){showImage(S.docs.find(d=>d.id===ib.dataset.img));return;}const tr=e.target.closest('tr[data-id]');if(tr)openEd(S.docs.find(d=>d.id===tr.dataset.id));});
 $('q').addEventListener('input',drawList);$('fSt').addEventListener('change',drawList);
 $('newBtn').addEventListener('click',()=>openEd(blank(VIEW),true));
-document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+document.querySelectorAll('.nav[data-v]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
 
 /* ---------- editor ---------- */
 let DIRTY=false,ISNEW=false;
 function openEd(d,isNew){CUR=JSON.parse(JSON.stringify(d));ISNEW=!!isNew;DIRTY=!!isNew;$('ed').hidden=false;$('ed').classList.remove('showP');document.body.style.overflow='hidden';drawForm();drawPaper();}
 function closeEd(){$('ed').hidden=true;document.body.style.overflow='';CUR=null;drawList();}
-$('edClose').addEventListener('click',()=>{if(DIRTY){ask('ยังไม่ได้บันทึก','ปิดโดยไม่บันทึกการแก้ไข?',[['ปิดเลย',closeEd]]);}else closeEd();});
+$('edClose').addEventListener('click',()=>{if(DIRTY&&ADMIN){ask('ยังไม่ได้บันทึก','จะบันทึกเก็บไว้ก่อนไหม? ยังไม่เสร็จก็บันทึกเป็นร่างไว้ได้',[['ปิดโดยไม่บันทึก',closeEd],['บันทึกแล้วปิด',()=>saveCur(true)]]);}else closeEd();});
+$('edSaveClose').addEventListener('click',()=>saveCur(true));
 $('edToggle').addEventListener('click',()=>{const on=$('ed').classList.toggle('showP');$('edToggle').textContent=on?'แก้ฟอร์ม':'ดูกระดาษ';if(on)fit();});
 $('edStatus').addEventListener('change',e=>{CUR.status=e.target.value;DIRTY=true;drawPaper();});
-$('edSave').addEventListener('click',()=>{
-  if(!CUR.party.name){toast('ใส่ชื่อ'+T[CUR.type].party+'ก่อน');return;}
-  saveDoc(CUR).then(r=>{if(!r.ok)return;CUR=JSON.parse(JSON.stringify(r.doc));DIRTY=false;ISNEW=false;toast((r.renumbered?'เลขซ้ำ เปลี่ยนเป็น ':'บันทึกแล้ว · ')+CUR.no);drawForm();drawPaper();counts();});});
-function saveDoc(d){const b=$('edSave');b.disabled=true;b.textContent='กำลังบันทึก…';
-  return post({action:'docSave',doc:d}).then(r=>{b.disabled=false;b.textContent='บันทึก';
+$('edSave').addEventListener('click',()=>saveCur(false));
+function saveCur(close){
+  const incomplete=!CUR.party.name||!CUR.items.some(i=>i.name||num(i.price));
+  if(incomplete&&CUR.status!=='draft')CUR.status='draft';
+  saveDoc(CUR).then(r=>{if(!r.ok)return;CUR=JSON.parse(JSON.stringify(r.doc));DIRTY=false;ISNEW=false;
+    toast((r.renumbered?'เลขซ้ำ เปลี่ยนเป็น '+CUR.no:(incomplete?'บันทึกเป็นร่างแล้ว (ยังไม่ครบ) · ':'บันทึกแล้ว · ')+CUR.no));
+    if(close){closeEd();}else{drawForm();drawPaper();}counts();});}
+function saveDoc(d){const b=$('edSave'),b2=$('edSaveClose');b.disabled=b2.disabled=true;b.textContent='กำลังบันทึก…';
+  return post({action:'docSave',doc:d}).then(r=>{b.disabled=b2.disabled=false;b.textContent='บันทึก';
     if(!r.ok){toast('บันทึกไม่สำเร็จ: '+(r.error||''),4000);return r;}
     const i=S.docs.findIndex(x=>x.id===r.doc.id);if(i>=0)S.docs[i]=r.doc;else S.docs.push(r.doc);return r;});}
 $('edPrint').addEventListener('click',()=>{const t=document.title;document.title=(CUR.no+' '+(CUR.party.name||'')).trim();try{window.print();}catch(e){}document.title=t;});
@@ -374,6 +383,9 @@ function drawForm(){setTimeout(()=>{if(!ADMIN)$('form').querySelectorAll('input,
   $('edTitle').textContent=t.t+(ISNEW?' (ใหม่)':' · '+d.no);$('edStatus').value=d.status;
   const opt=(a,v)=>a.map(x=>'<option'+(String(x[0])===String(v)?' selected':'')+' value="'+x[0]+'">'+x[1]+'</option>').join('');
   let h='';
+  {const me=USER,mine=SIGS[me],by=d.signedBy;
+   h+='<fieldset class="fs adm sigbox"><b>ตรวจและลงลายเซ็น</b>'+(by?'<label class="sigrow"><input type="checkbox" data-sign="1" checked'+(by!==me?' disabled':'')+'> ตรวจแล้ว ลงนามโดย <b>'+esc(by)+'</b>'+(d.signedAt?' · '+dTH(d.signedAt):'')+(by!==me?' <small>(เอาออกได้เฉพาะ '+esc(by)+')</small>':'')+'</label>'
+     :(mine?'<label class="sigrow"><input type="checkbox" data-sign="1"> ตรวจแล้ว · ลงลายเซ็นของ <b>'+esc(me)+'</b> บนเอกสารนี้</label>':'<div class="msg">ยังไม่มีลายเซ็นของ '+esc(me||'คุณ')+' <button class="btn g" data-sigset="1" style="min-height:32px;padding:2px 8px">ตั้งลายเซ็น</button></div>'))+'</fieldset>';}
   if(d.type==='QT')h+='<fieldset class="fs"><b>ดึงจากใบเสนอราคาในชีต</b><label class="f">เลขใบในชีต (เช่น 52-6911)<input id="sq" value="'+esc(d.ref)+'"></label><button class="btn" id="sqGo" style="margin-top:8px">ดึงรายการ ลูกค้า และยอด</button><div class="msg" id="sqMsg">ใช้ระบบหาใบเดียวกับปุ่ม "เสนอราคาแล้ว" บนบอร์ด</div></fieldset>';
   h+='<fieldset class="fs"><b>'+t.party+'</b><div class="pick"><label class="f">ชื่อ (พิมพ์เพื่อค้นจากสมุดรายชื่อ)<input id="pName" autocomplete="off" value="'+esc(d.party.name)+'"></label><div class="dd" id="pDD" hidden></div></div>'
    +'<div class="g2" style="margin-top:8px"><label class="f">เลขผู้เสียภาษี'+(wt?'/บัตรประชาชน':'')+'<input data-p="party.tax" value="'+esc(d.party.tax)+'"></label><label class="f">สาขา<input data-p="party.branch" value="'+esc(d.party.branch)+'" placeholder="สำนักงานใหญ่"></label></div>'
@@ -423,6 +435,7 @@ function totHtml(d,c){const wt=d.type==='WT';return '<div class="tot">'+(wt?'<di
      '<div><span>รวมเป็นเงิน</span><span>'+fm(c.items)+'</span></div>'+(c.fee?'<div><span>ค่าดำเนินการ '+num(d.fee)+'%</span><span>'+fm(c.fee)+'</span></div>':'')+(d.vat!=='none'?'<div><span>VAT 7%'+(d.vat==='in'?' (รวมในราคา)':'')+'</span><span>'+fm(c.vat)+'</span></div>':'')+'<div class="big"><span>ยอดรวมทั้งสิ้น</span><span>'+fm(c.total)+'</span></div>'+(c.wht?'<div><span>หัก ณ ที่จ่าย '+d.wht+'%</span><span>−'+fm(c.wht)+'</span></div><div><b>ยอดชำระ</b><b>'+fm(c.pay)+'</b></div>':'')+(c.dep?'<div><span>มัดจำ '+d.dep+'%</span><span>'+fm(c.dep)+'</span></div>':''))+'</div>';}
 function redraw(keepFocus){const a=document.activeElement,k=a&&(a.dataset.p||a.dataset.i),pos=a&&a.selectionStart;drawForm();drawPaper();if(keepFocus&&k){const el=document.querySelector('[data-p="'+k+'"],[data-i="'+k+'"]');if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}}
 const form=$('form');
+form.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.sign){if(el.checked){CUR.signedBy=USER;CUR.signedAt=today();}else{delete CUR.signedBy;delete CUR.signedAt;}DIRTY=true;drawForm();drawPaper();}});
 form.addEventListener('input',e=>{const el=e.target;
   if(el.id==='pName'){CUR.party.name=el.value;DIRTY=true;partyDD(el.value);drawPaper();return;}
   if(el.dataset.p){let v=el.value;if(['credit','wht','dep'].includes(el.dataset.p))v=num(v);if(el.dataset.p==='fee'){ch('fee',v);refreshTot();drawPaper();return;}ch(el.dataset.p,v);
@@ -453,6 +466,7 @@ form.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)ret
   if(b.dataset.open){e.preventDefault();openEd(S.docs.find(d=>d.id===b.dataset.open));return;}
   if(b.id==='delDoc'){ask('ลบเอกสาร','ลบ '+CUR.no+' ออกจากระบบ? ลบแล้วกู้คืนไม่ได้',[['ลบ',()=>{post({action:'docDelete',id:CUR.id}).then(r=>{if(!r.ok){toast('ลบไม่สำเร็จ: '+(r.error||''));return;}S.docs=S.docs.filter(d=>d.id!==CUR.id);closeEd();toast('ลบแล้ว');});}]]);return;}
   if(b.id==='sqGo')sheetPull();
+  if(b.dataset.sigset){sigDlg();return;}
   if(b.dataset.pay){if(DIRTY){toast('บันทึกใบนี้ก่อน แล้วค่อยจ่าย');return;}payDlg(S.docs.find(x=>x.id===b.dataset.pay));return;}
 });
 
@@ -546,6 +560,7 @@ function drawPaper(d,target){
     h+=at(164,636,'('+bahtText(c2.wht)+')',{s:10.5});
     h+=chk(106,677);
     if(dd[2])h+=at(286,767,String(+dd[2]),{al:'c',s:8})+at(316,767,String(+dd[1]),{al:'c',s:8})+at(355,767,String(+dd[0]+543),{al:'c',s:8});
+    if(d.signedBy&&SIGS[d.signedBy])h+='<img class="wf" src="'+SIGS[d.signedBy]+'" alt="" style="left:'+(300*K).toFixed(1)+'px;top:'+(727*K).toFixed(1)+'px;height:'+(32*K).toFixed(1)+'px;max-width:'+(120*K).toFixed(1)+'px">';
     h+='<img class="wf" src="logo-supply.png" alt="" style="left:'+(448*K).toFixed(1)+'px;top:'+(722*K).toFixed(1)+'px;width:'+(98*K).toFixed(1)+'px">';
     if(d.status==='void')h+='<div class="wf" style="left:'+(250*K)+'px;top:'+(400*K)+'px;font-size:'+(40*K)+'px;color:#c0392b;border:3px solid #c0392b;padding:0 12px;transform:rotate(-12deg);font-weight:700">ยกเลิก</div>';
     target.innerHTML='<div class="pp wtf"><img src="wt-form.png" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%">'+h+'</div>';
@@ -562,7 +577,7 @@ function drawPaper(d,target){
    +'<div class="sum"><div class="words">('+bahtText(c.total)+')</div><div class="rows">'+sum.map(s=>'<div><span>'+s[0]+'</span><span>'+fm(s[1])+'</span></div>').join('')+'<div class="gt"><span>จำนวนเงินรวมทั้งสิ้น</span><span>'+fm(c.total)+'</span></div>'+extra.map(s=>'<div><span>'+s[0]+'</span><span>'+fm(s[1])+'</span></div>').join('')+'</div></div>'
    +((d.note||d.warranty||d.wper)?'<div class="note"><span class="lbl">หมายเหตุ</span><br>'+esc([d.note,d.wper?'รับประกันผลงาน '+d.wper+' นับจากวันติดตั้ง':'',d.warranty].filter(Boolean).join('\n'))+'</div>':'')
    +(t.sale?'<div class="note"><span class="lbl">ชำระเงินเข้าบัญชี</span> '+esc(bankOf(d))+'</div>':'')
-   +'<div class="sig"><div>'+(d.type==='QT'?'ผู้อนุมัติสั่งซื้อ':d.type==='PO'?'ผู้รับใบสั่งซื้อ':'ผู้รับเอกสาร / ผู้รับเงิน')+'<br>วันที่ ........./........./.........</div><div>ในนาม '+CO.name+'<br>ผู้มีอำนาจลงนาม</div></div></div>';
+   +'<div class="sig"><div>'+(d.type==='QT'?'ผู้อนุมัติสั่งซื้อ':d.type==='PO'?'ผู้รับใบสั่งซื้อ':'ผู้รับเอกสาร / ผู้รับเงิน')+'<br>วันที่ ........./........./.........</div><div style="position:relative">'+(d.signedBy&&SIGS[d.signedBy]?'<img src="'+SIGS[d.signedBy]+'" alt="" style="position:absolute;left:50%;bottom:100%;transform:translateX(-50%);height:60px;max-width:220px;margin-bottom:-14px">':'')+'ในนาม '+CO.name+'<br>ผู้มีอำนาจลงนาม'+(d.signedBy?'<br>'+dTH(d.signedAt||d.date):'')+'</div></div></div>';
   if(own)fit();
 }
 function fit(){const w=$('prevWrap').clientWidth-48;const s=Math.min(1,w/794);$('paperScale').style.transform='scale('+s+')';$('paperScale').style.height=(($('paper').firstChild||{}).offsetHeight||1123)*s+'px';}
@@ -683,6 +698,42 @@ function payDlg(po){
     else finish(null);};
 }
 
+
+/* ---------- ลายเซ็น ---------- */
+$('sigBtn').addEventListener('click',()=>sigDlg());
+function sigDlg(){
+  if(!USER){toast('รหัสนี้ไม่มีชื่อผู้ใช้ ตั้งลายเซ็นไม่ได้');return;}
+  $('dlgIn').innerHTML='<h3>ลายเซ็นของ '+esc(USER)+'</h3><div class="msg" style="margin-bottom:8px">เซ็นในกรอบด้วยนิ้วหรือเมาส์ หรืออัปโหลดรูปลายเซ็นบนกระดาษขาว ระบบตัดพื้นหลังให้ ลายเซ็นเก็บในไฟล์ ฐานข้อมูล ไม่ได้อยู่ในหน้าเว็บสาธารณะ</div>'
+   +(SIGS[USER]?'<div class="msg">ลายเซ็นปัจจุบัน</div><img src="'+SIGS[USER]+'" alt="" style="height:70px;display:block;margin:4px 0 10px">':'')
+   +'<canvas id="sigPad"></canvas><div class="flow" style="margin-top:8px"><button class="btn" data-a="clr">ล้าง</button><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">อัปโหลดรูป<input type="file" id="sigFile" accept="image/*" hidden></label></div>'
+   +'<div class="acts"><button class="btn" data-a="x">ยกเลิก</button><button class="btn p" data-a="ok">บันทึกลายเซ็น</button></div>';
+  $('dlg').hidden=false;
+  const cv=$('sigPad'),r=cv.getBoundingClientRect(),dp=2;cv.width=r.width*dp;cv.height=r.height*dp;
+  const g=cv.getContext('2d');g.lineCap='round';g.lineJoin='round';g.lineWidth=2.6*dp;g.strokeStyle='#1d2b8f';let drawing=false,dirty=false;
+  const pt=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)*dp,(e.clientY-b.top)*dp];};
+  cv.onpointerdown=e=>{drawing=true;dirty=true;cv.setPointerCapture(e.pointerId);const [x,y]=pt(e);g.beginPath();g.moveTo(x,y);};
+  cv.onpointermove=e=>{if(!drawing)return;const [x,y]=pt(e);g.lineTo(x,y);g.stroke();};
+  cv.onpointerup=cv.onpointercancel=()=>{drawing=false;};
+  $('sigFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{g.clearRect(0,0,cv.width,cv.height);const sc=Math.min(cv.width/im.width,cv.height/im.height);const w=im.width*sc,h=im.height*sc;g.drawImage(im,(cv.width-w)/2,(cv.height-h)/2,w,h);
+    const id=g.getImageData(0,0,cv.width,cv.height),a=id.data;for(let i=0;i<a.length;i+=4){const l=(a[i]+a[i+1]+a[i+2])/3;if(l>170)a[i+3]=0;else{a[i]=Math.min(a[i],40);a[i+1]=Math.min(a[i+1],50);a[i+2]=Math.max(a[i+2],100);a[i+3]=255;}}g.putImageData(id,0,0);dirty=true;URL.revokeObjectURL(im.src);};im.src=URL.createObjectURL(f);};
+  $('dlgIn').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.a==='clr'){g.clearRect(0,0,cv.width,cv.height);dirty=false;return;}
+    if(b.dataset.a==='x'){$('dlg').hidden=true;return;}
+    if(b.dataset.a!=='ok')return;
+    if(!dirty){toast('เซ็นหรืออัปโหลดรูปก่อน');return;}
+    const data=sigTrim(cv);if(!data){toast('ไม่เจอลายเซ็นในกรอบ');return;}
+    b.disabled=true;b.textContent='กำลังบันทึก…';
+    post({action:'sigSave',data}).then(r=>{b.disabled=false;b.textContent='บันทึกลายเซ็น';if(!r.ok){toast('บันทึกไม่สำเร็จ: '+(r.error||''),4000);return;}
+      SIGS[USER]=data;$('sigState').textContent='✓';$('dlg').hidden=true;toast('บันทึกลายเซ็นแล้ว');if(CUR){drawForm();drawPaper();}});};
+}
+function sigTrim(cv){
+  const g=cv.getContext('2d'),w=cv.width,h=cv.height,a=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  if(x1<0)return '';const pad=8;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w-1,x1+pad);y1=Math.min(h-1,y1+pad);
+  const cw=x1-x0+1,ch=y1-y0+1,sc=Math.min(1,480/cw,160/ch),o=document.createElement('canvas');o.width=Math.round(cw*sc);o.height=Math.round(ch*sc);
+  o.getContext('2d').drawImage(cv,x0,y0,cw,ch,0,0,o.width,o.height);return o.toDataURL('image/png');
+}
+
 /* ---------- login / load ---------- */
 function showLogin(msg){$('login').hidden=false;if(msg)$('loginMsg').textContent=msg;setTimeout(()=>$('loginK').focus(),50);}
 $('loginGo').addEventListener('click',()=>{const k=$('loginK').value.trim();if(!k)return;KEY=k;try{localStorage.setItem('ntr_key',k);}catch(e){}$('login').hidden=true;load();});
@@ -692,7 +743,7 @@ function load(){
   $('who').textContent='กำลังโหลด…';
   fetch(url()+'&docs=1').then(r=>r.json()).then(d=>{
     if(!d||!d.ok){showLogin(d&&d.error==='forbidden'?'รหัสนี้ไม่มีสิทธิ์ดูเอกสาร':'รหัสไม่ถูกต้อง ลองใหม่');return;}
-    S.docs=d.docs||[];CONTACTS=d.contacts||[];if(d.products&&d.products.length)CATALOG=d.products;ADMIN=!!d.admin;USER=d.user||'';TEAM=d.team||'';LOADED=true;
+    S.docs=d.docs||[];CONTACTS=d.contacts||[];SIGS=d.sigs||{};$('sigState').textContent=SIGS[d.user]?'✓':'ยังไม่มี';if(d.products&&d.products.length)CATALOG=d.products;ADMIN=!!d.admin;USER=d.user||'';TEAM=d.team||'';LOADED=true;
     document.body.classList.toggle('ro',!ADMIN);
     $('who').textContent=(USER?USER+' · ':'')+(ADMIN?'ดูและแก้ได้ทั้งหมด':'เห็นเฉพาะใบสั่งซื้อของ '+TEAM);
     const h=(location.hash||'').slice(1),hu=h.toUpperCase();
