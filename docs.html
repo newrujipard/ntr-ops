@@ -43,14 +43,18 @@ main{padding:26px clamp(16px,3vw,40px) 60px}
 <div class="app">
 <nav class="side" id="side">
   <a class="brand" href="./" style="color:inherit;text-decoration:none" title="กลับไปบอร์ดงาน"><div class="mark">NR</div><div><b>เอกสาร</b><small>← กลับบอร์ดงาน</small></div></a>
-  <div class="nh adm">เอกสารขาย</div>
+  <div class="nh adm accv">เอกสารขาย</div>
   <button class="nav adm" data-v="QT">ใบเสนอราคา <i id="cQT"></i></button>
   <button class="nav adm" data-v="BL">ใบวางบิล / ใบแจ้งหนี้ <i id="cBL"></i></button>
-  <button class="nav adm" data-v="IV">ใบกำกับภาษี / ใบเสร็จ <i id="cIV"></i></button>
+  <button class="nav adm accv" data-v="IV">ใบกำกับภาษี / ใบเสร็จ <i id="cIV"></i></button>
   <div class="nh">เอกสารซื้อ</div>
-  <button class="nav" data-v="PO">ใบสั่งซื้อ <i id="cPO"></i></button>
+  <button class="nav noacct" data-v="PO">ใบสั่งซื้อ <i id="cPO"></i></button>
   <button class="nav" data-v="WT">หัก ณ ที่จ่าย (50 ทวิ) <i id="cWT"></i></button>
-  <button class="nav" data-v="AP">เจ้าหนี้ค้างจ่าย <i id="cAP"></i></button>
+  <button class="nav noacct" data-v="AP">เจ้าหนี้ค้างจ่าย <i id="cAP"></i></button>
+  <div class="nh acc">ส่งบัญชี</div>
+  <button class="nav acc" data-v="PI">ใบกำกับซื้อ <i id="cPI"></i></button>
+  <button class="nav acc" data-v="RW">50 ทวิ ที่ถูกหัก <i id="cRW"></i></button>
+  <button class="nav acc" data-v="REPORT">สรุปส่งบัญชี <i id="cRP"></i></button>
   <div class="nh adm">ข้อมูล</div>
   <button class="nav adm" data-v="contacts">สมุดรายชื่อ <i id="cCT"></i></button>
   <button class="nav adm" data-v="products">สินค้ามาตรฐาน <i id="cPD"></i></button>
@@ -106,6 +110,18 @@ table.list{width:100%;border-collapse:collapse}
 <section id="pdView" hidden>
   <div class="head"><div><h1>สินค้ามาตรฐาน</h1><p id="pdSub"></p></div><button class="btn p adm" id="pdNew">＋ เพิ่มสินค้า</button></div>
   <div id="pdBox"></div>
+</section>
+<section id="acView" hidden>
+  <div class="head"><div><h1 id="acTitle"></h1><p id="acSub"></p></div><button class="btn p accb" id="acNew"></button></div>
+  <div class="kpis" id="acK"></div>
+  <div class="tools"><input id="acQ" type="search" placeholder="ค้นหาชื่อ เลขที่ เลขผู้เสียภาษี"><select id="acM"></select></div>
+  <div id="acBox"></div>
+</section>
+<section id="rpView" hidden>
+  <div class="head"><div><h1>สรุปส่งบัญชี</h1><p>รวมใบกำกับขาย ใบกำกับซื้อ หัก ณ ที่จ่ายทั้ง 2 ฝั่ง ของเดือนที่เลือก — ดาวน์โหลดส่งสำนักงานบัญชีได้</p></div></div>
+  <div class="tools rptools"><label class="f">เดือน<input type="month" id="rpM"></label><span id="rpMark"></span><span class="sp"></span><button class="btn" id="rpXlsx">ดาวน์โหลด Excel</button><button class="btn p" id="rpZip">ดาวน์โหลดเอกสารทั้งหมด (ZIP)</button></div>
+  <div class="kpis rpk" id="rpK"></div>
+  <div id="rpBox"></div>
 </section>
 </main>
 </div>
@@ -233,6 +249,17 @@ textarea{resize:vertical}
 .pd{display:grid;grid-template-columns:52px minmax(0,1fr) 60px;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .pd:last-child{border-bottom:0}
 body.ro .adm{display:none!important}
+body.team .acc{display:none!important}body.acct .noacct{display:none!important}body.acct .nav.accv{display:flex!important}body.acct .nh.accv{display:block!important}
+body.team .accb{display:none!important}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.fchip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;background:var(--soft);font-size:13px}.fchip button{border:0;background:transparent;padding:4px 10px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fchip .fx{padding:4px 8px 4px 0;color:var(--mut)}
+.miss{color:var(--red);font-size:12px}
+.pendbox{padding:12px 14px;margin-bottom:12px;border-color:var(--amb)}.pend{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}.pend small{display:block;color:var(--mut)}
+.fv{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}.fv[hidden]{display:none}.fvin{background:var(--panel);border-radius:14px;width:min(960px,100%);height:min(92vh,1200px);display:flex;flex-direction:column;overflow:hidden}.fvbar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}.fvbar b{margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fvin img{max-width:100%;max-height:100%;object-fit:contain;margin:auto;display:block;flex:1;min-height:0}.fvin iframe{flex:1;border:0;width:100%}.fvin .empty{margin:auto}
+.rptools{align-items:flex-end;flex-wrap:wrap;gap:10px}.rptools .f{min-width:170px}.rptools .sp{flex:1}
+.rph{font-size:17px;margin:22px 0 8px;color:var(--wine2)}.rph small{font-size:13px;color:var(--mut);font-weight:400;margin-left:6px}.rph3{font-size:14px;margin:12px 0 6px}
+.rpt{overflow-x:auto}.list.rp{min-width:760px}.list.rp td{white-space:nowrap}.list.rp td,.list.rp th{padding:8px 10px;font-size:13px}.list.rp tfoot td{font-weight:600;border-top:2px solid var(--line)}.list.rp tr.void td{color:var(--mut)}.emptyrow{color:var(--mut);text-align:center}
+.msg.warn{color:var(--red);font-weight:500;margin-bottom:6px}
+@media(max-width:700px){.list.rp thead{display:table-header-group}.list.rp tbody tr{display:table-row;padding:0}.list.rp td{display:table-cell;padding:6px 8px;border-bottom:1px solid var(--line)}.list.rp td.hm{display:table-cell}}
 .aph{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--ws);font-weight:600}
 .apr{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,.7fr)) auto;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line)}
 .apr:last-child{border-bottom:0}.apr .n{text-align:end;font-variant-numeric:tabular-nums}.apr small{display:block;color:var(--mut)}
@@ -244,6 +271,7 @@ body.ro .adm{display:none!important}
 .pays{font-size:13px;margin-top:6px}.pays div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:4px 0}.pd code{font-weight:600;color:var(--wine2)}.pd small{color:var(--mut);display:block}
 </style>
 <div class="dlg" id="dlg" hidden><div class="in" id="dlgIn"></div></div>
+<div class="fv" id="fv" hidden><div class="fvin" id="fvIn"></div></div>
 <div id="offPaper" style="position:fixed;left:-10000px;top:0;width:794px" aria-hidden="true"></div>
 <div class="toast" id="toast" hidden></div>
 <div class="dlg" id="login" hidden><div class="in" style="max-width:380px;text-align:center"><div class="mark" style="margin:0 auto 10px;background:var(--wine);color:#fff">NR</div><h3>เอกสาร</h3><p class="msg" id="loginMsg">ใส่รหัสส่วนตัวเดียวกับที่ใช้เข้าบอร์ดงาน</p><input id="loginK" type="password" autocomplete="current-password" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;margin:8px 0"><button class="btn p" id="loginGo" style="width:100%">เข้าใช้งาน</button></div></div>
@@ -294,7 +322,7 @@ function bahtText(n){
 }
 
 /* ---------- store ---------- */
-let S={docs:[]},ADMIN=false,USER='',TEAM='',LOADED=false,SIGS={};
+let S={docs:[]},ADMIN=false,USER='',TEAM='',LOADED=false,SIGS={},ROLE='',MARKS={};
 let KEY='';try{KEY=localStorage.getItem('ntr_key')||'';}catch(e){}
 (function(){const m=location.search.match(/[?&]k=([\w-]+)/);if(m){KEY=m[1];try{localStorage.setItem('ntr_key',KEY);}catch(e){}history.replaceState(null,'',location.pathname+location.hash);}})();
 const url=()=>API+'?k='+encodeURIComponent(KEY);
@@ -338,11 +366,11 @@ function blank(type,from){
 let VIEW='QT',CUR=null;
 function setView(v){
   VIEW=v;document.querySelectorAll('.nav[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  $('listView').hidden=!T[v];$('ctView').hidden=v!=='contacts';$('pdView').hidden=v!=='products';$('apView').hidden=v!=='AP';
-  if(T[v])drawList();else if(v==='contacts')drawCt();else if(v==='AP')drawAP();else drawPd();
+  $('listView').hidden=!T[v];$('ctView').hidden=v!=='contacts';$('pdView').hidden=v!=='products';$('apView').hidden=v!=='AP';$('acView').hidden=!(v==='PI'||v==='RW');$('rpView').hidden=v!=='REPORT';
+  if(T[v])drawList();else if(v==='contacts')drawCt();else if(v==='AP')drawAP();else if(v==='PI'||v==='RW')drawAcc(v);else if(v==='REPORT')drawReport();else drawPd();
   try{history.replaceState(null,'',location.pathname+location.search+'#'+v.toLowerCase())}catch(e){}
 }
-function counts(){Object.keys(T).forEach(k=>$('c'+k).textContent=S.docs.filter(d=>d.type===k).length||'');$('cAP').textContent=apList(false).length||'';$('cCT').textContent=allContacts().length||'';$('cPD').textContent=CATALOG.length;}
+function counts(){Object.keys(T).concat(['PI','RW']).forEach(k=>$('c'+k).textContent=S.docs.filter(d=>d.type===k).length||'');if(typeof rpData==='function'){const pm=prevMonth();$('cRP').textContent=MARKS[pm]?'✓':'';}$('cAP').textContent=apList(false).length||'';$('cCT').textContent=allContacts().length||'';$('cPD').textContent=CATALOG.length;}
 function drawList(){
   const t=T[VIEW];$('lTitle').textContent=t.t;
   $('lSub').textContent={QT:'เอกสารจริงที่ส่งลูกค้า — ราคาผ่านแล้วค่อยออกตรงนี้ ดึงรายการจากใบเสนอราคาในชีตได้',BL:'วางบิลจากใบเสนอราคา ติดตามยอดค้างรับ',IV:'ออกเมื่อรับเงิน เลขรันต่อเนื่อง ห้ามลบ ยกเลิกได้อย่างเดียว',PO:'สั่งงานช่าง/ซัพ ใช้ราคาทุน — JUMP จะเห็นเฉพาะใบของตัวเอง',WT:'ออกเมื่อจ่ายเงินช่าง/ซัพที่ต้องหักภาษี'}[VIEW];
@@ -632,7 +660,7 @@ async function toImage(d){
 function showImage(d){
   if(!d)return;
   if(typeof html2canvas==='undefined'){toast('ตัวทำรูปยังโหลดไม่เสร็จ ลองอีกครั้ง');return;}
-  const fname=(d.no+' '+(d.party.name||'')).replace(/[^\p{L}\p{N} ._-]/gu,'').trim()+'.png';
+  const fname=(d.no+' '+(d.party.name||'')).replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').trim()+'.png';
   $('dlgIn').innerHTML='<h3>'+esc(T[d.type].t)+' · '+esc(d.no)+'</h3><div class="imgv" id="imgv"><div class="empty">กำลังทำรูป…</div></div><div class="msg">บนมือถือ กดค้างที่รูปเพื่อบันทึกหรือส่งต่อ · บนคอม คลิกขวา "บันทึกรูปภาพ"</div><div class="acts">'+(CUR&&CUR.id===d.id?'':'<button class="btn" data-a="ed">เปิดแก้ไข</button>')+'<button class="btn" data-a="x">ปิด</button><a class="btn p" id="imgDl" download="'+esc(fname)+'" style="text-decoration:none;display:inline-flex;align-items:center" hidden>ดาวน์โหลด PNG</a></div>';
   $('dlg').hidden=false;
   $('dlgIn').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;$('dlg').hidden=true;if(b.dataset.a==='ed')openEd(d);};
@@ -738,16 +766,21 @@ function payDlg(po){
    +'<div class="g2"><label class="f">ยอดงวดนี้ (ก่อน VAT)<input id="pyAmt" inputmode="decimal" value="'+left+'"></label><label class="f">วันที่จ่าย<input id="pyDate" type="date" value="'+today()+'"></label>'
    +'<label class="f">หัก ณ ที่จ่าย<select id="pyWht">'+[0,1,2,3,5].map(x=>'<option value="'+x+'"'+(num(po.wht)===x?' selected':'')+'>'+(x?x+'%':'ไม่หัก')+'</option>').join('')+'</select></label><label class="f">จ่ายจากบัญชี<select id="pyAcct">'+ACCTS.map(a=>'<option>'+esc(a)+'</option>').join('')+'</select></label></div>'
    +'<label class="f" style="margin-top:8px">หมายเหตุ<input id="pyNote" placeholder="เช่น มัดจำ 50% / ยอดปิด"></label>'
+   +'<fieldset class="fs" style="margin-top:10px"><b>ใบกำกับภาษีจากซัพ (ถ้าได้แล้ว)</b><div class="g2"><label class="f">เลขที่ใบกำกับ<input id="pyPiNo" placeholder="เว้นว่างถ้ายังไม่ได้"></label><label class="f">วันที่ในใบกำกับ<input id="pyPiDate" type="date" value="'+today()+'"></label></div><div class="fchips" id="pyFiles"></div><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer;margin-top:6px">＋ แนบรูปใบกำกับ<input type="file" id="pyFile" accept="image/*,application/pdf" multiple hidden></label><span class="msg" id="pyUp"></span><div class="msg">ใส่เลขหรือแนบรูป ระบบจะบันทึกเป็น "ใบกำกับซื้อ" ให้ฝ่ายบัญชีอัตโนมัติ</div></fieldset>'
    +'<div class="tot" id="pySum" style="margin-top:12px"></div>'
    +'<div class="msg">ยอดนี้ไม่ลงชีต statement ซ้ำ เพราะสลิปในกลุ่ม "รายจ่าย" ระบบลงให้อยู่แล้ว</div>'
    +'<div class="acts"><button class="btn" data-a="x">ยกเลิก</button><button class="btn p" data-a="ok">บันทึกการจ่าย</button></div>';
   $('dlg').hidden=false;
   const sum=()=>{const n=r2(num($('pyAmt').value)),v=r2(n*vr),w=r2(n*num($('pyWht').value)/100);$('pySum').innerHTML='<div><span>ยอดก่อน VAT</span><span>'+fm(n)+'</span></div>'+(v?'<div><span>VAT 7%</span><span>'+fm(v)+'</span></div>':'')+(w?'<div><span>หัก ณ ที่จ่าย '+num($('pyWht').value)+'%</span><span>−'+fm(w)+'</span></div>':'')+'<div class="big"><span>ยอดโอนจริง</span><span>'+fm(n+v-w)+'</span></div>';return {n,v,w,cash:r2(n+v-w)};};
   sum();$('pyAmt').oninput=sum;$('pyWht').onchange=sum;
+  const pyF=[];let pyBusy=false;const pyDraw=()=>{$('pyFiles').innerHTML=fileChips(pyF,true);};
+  $('pyFiles').onclick=e=>{const x=e.target.closest('[data-frm]');if(x){pyF.splice(+x.dataset.frm,1);pyDraw();}};
+  $('pyFile').onchange=async()=>{const fi=$('pyFile'),list=[...fi.files];fi.value='';pyBusy=true;const up=await uploadFiles(list,ymOf($('pyPiDate').value||today()),$('pyUp'));pyBusy=false;pyF.push(...up);pyDraw();};
   $('dlgIn').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.pp){$('pyAmt').value=r2(left*num(b.dataset.pp)/100);sum();return;}
     if(b.dataset.a==='x'){$('dlg').hidden=true;return;}
     if(b.dataset.a!=='ok')return;
+    if(pyBusy){toast('รออัปโหลดรูปใบกำกับให้เสร็จก่อน');return;}const piInfo={no:$('pyPiNo').value.trim(),date:$('pyPiDate').value,files:pyF.slice()};
     const s=sum();if(s.n<=0){toast('ใส่ยอดที่จ่ายก่อน');return;}if(s.n>left+0.01){toast('ยอดเกินที่ค้าง ('+fm(left)+')');return;}
     b.disabled=true;b.textContent='กำลังบันทึก…';
     const pay={date:$('pyDate').value||today(),net:s.n,vat:s.v,wht:s.w,whtRate:num($('pyWht').value),cash:s.cash,acct:$('pyAcct').value,note:$('pyNote').value.trim(),by:USER,at:new Date().toISOString()};
@@ -758,7 +791,7 @@ function payDlg(po){
         const i=S.docs.findIndex(x=>x.id===np.id);S.docs[i]=r.doc;$('dlg').hidden=true;
         if(CUR&&CUR.id===np.id){CUR=JSON.parse(JSON.stringify(r.doc));drawForm();drawPaper();}
         if(VIEW==='AP')drawAP();else if(T[VIEW])drawList();counts();
-        toast('บันทึกการจ่าย '+fm(s.cash)+(wt?' · ออก 50 ทวิ '+wt.no:''),3500);});};
+        piFromPay(np,pay,piInfo).then(pd=>{counts();toast('บันทึกการจ่าย '+fm(s.cash)+(wt?' · ออก 50 ทวิ '+wt.no:'')+(pd?' · ใบกำกับซื้อ '+(pd.extNo||pd.no):''),3500);});});};
     if(pay.whtRate>0){const w=blank('WT',po);w.items[0].price=s.n;w.items[0].desc=(po.job||'')+' · '+po.no;w.wht=pay.whtRate;w.paidOn=pay.date;w.date=pay.date;w.no=nextNo('WT',pay.date);w.status='sent';w.ref=po.no;w.src=po.id;
       post({action:'docSave',doc:w}).then(r=>{if(!r.ok){fail('ออก 50 ทวิ ไม่สำเร็จ: '+(r.error||''));return;}S.docs.push(r.doc);finish(r.doc);});}
     else finish(null);};
@@ -809,12 +842,12 @@ function load(){
   $('who').textContent='กำลังโหลด…';
   fetch(url()+'&docs=1').then(r=>r.json()).then(d=>{
     if(!d||!d.ok){showLogin(d&&d.error==='forbidden'?'รหัสนี้ไม่มีสิทธิ์ดูเอกสาร':'รหัสไม่ถูกต้อง ลองใหม่');return;}
-    S.docs=d.docs||[];CONTACTS=d.contacts||[];SIGS=d.sigs||{};$('sigState').textContent=SIGS[d.user]?'✓':'ยังไม่มี';if(d.products&&d.products.length)CATALOG=d.products;ADMIN=!!d.admin;USER=d.user||'';TEAM=d.team||'';LOADED=true;
-    document.body.classList.toggle('ro',!ADMIN);
-    $('who').textContent=(USER?USER+' · ':'')+(ADMIN?'ดูและแก้ได้ทั้งหมด':'เห็นเฉพาะใบสั่งซื้อของ '+TEAM);
+    S.docs=d.docs||[];CONTACTS=d.contacts||[];SIGS=d.sigs||{};$('sigState').textContent=SIGS[d.user]?'✓':'ยังไม่มี';if(d.products&&d.products.length)CATALOG=d.products;ADMIN=!!d.admin;USER=d.user||'';TEAM=d.team||'';ROLE=d.role||'';MARKS=d.marks||{};LOADED=true;
+    document.body.classList.toggle('ro',!ADMIN);document.body.classList.toggle('acct',ROLE==='acct');document.body.classList.toggle('team',!!TEAM);
+    $('who').textContent=(USER?USER+' · ':'')+(ADMIN?'ดูและแก้ได้ทั้งหมด':ROLE==='acct'?'ฝ่ายบัญชี · รวบรวมเอกสารส่งบัญชี':'เห็นเฉพาะใบสั่งซื้อของ '+TEAM);
     const h=(location.hash||'').slice(1),hu=h.toUpperCase();
-    let v=T[hu]?hu:({CONTACTS:'contacts',PRODUCTS:'products',AP:'AP'}[hu]||(ADMIN?'QT':'AP'));
-    if(!ADMIN&&!['PO','WT','AP'].includes(v))v='AP';
+    let v=(T[hu]||ACC_VIEWS.includes(hu))?hu:({CONTACTS:'contacts',PRODUCTS:'products',AP:'AP'}[hu]||(ADMIN?'QT':ROLE==='acct'?'REPORT':'AP'));
+    if(ROLE==='acct'&&!['IV','WT','PI','RW','REPORT'].includes(v))v='REPORT';else if(!ADMIN&&!ROLE&&!['PO','WT','AP'].includes(v))v='AP';
     setView(v);
     const m=h.match(/^d-(\w+)/);if(m){const dd=S.docs.find(x=>x.id===m[1]);if(dd)openEd(dd);}
   }).catch(()=>{$('who').textContent='โหลดไม่สำเร็จ';toast('ต่อระบบไม่ได้ ลองรีเฟรชอีกครั้ง',4000);});
@@ -822,7 +855,250 @@ function load(){
 
 load();
 window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='s'&&CUR){e.preventDefault();$('edSave').click();}});
+/* ===================== ส่งบัญชี (ใบกำกับซื้อ / 50 ทวิ ที่ถูกหัก / สรุปรายเดือน) ===================== */
+const ACC_VIEWS=['PI','RW','REPORT'];
+const ymOf=s=>String(s||'').slice(0,7);
+const thMonth=ym=>{if(!ym)return '';const [y,m]=ym.split('-');return ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][+m-1]+' '+(+y+543);};
+const prevMonth=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+pad(d.getMonth()+1,2);};
+const taxM=d=>d.taxMonth||ymOf(d.date);
+const piCalc=d=>{const net=r2((d.items||[]).reduce((a,i)=>a+num(i.qty||1)*num(i.price),0));const vat=d.vat==='ex'?r2(d.vatAmt!==undefined&&d.vatAmt!==''?num(d.vatAmt):net*.07):0;return {net,vat,total:r2(net+vat)};};
+const rwCalc=d=>{const base=r2((d.items||[]).reduce((a,i)=>a+num(i.qty||1)*num(i.price),0));const w=d.whtAmt!==undefined&&d.whtAmt!==''?r2(num(d.whtAmt)):r2(base*num(d.wht)/100);return {base,wht:w};};
+const fileChips=(fs,edit)=>(fs||[]).map((f,i)=>'<span class="fchip"><button type="button" data-fv="'+esc(f.id)+'" data-fn="'+esc(f.name)+'">📎 '+esc(f.name)+'</button>'+(edit?'<button type="button" class="fx" data-frm="'+i+'" aria-label="เอาไฟล์ออก">×</button>':'')+'</span>').join('');
+
+/* ---------- ไฟล์แนบ ---------- */
+function readAsB64(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(file);});}
+async function shrinkImage(file){
+  const url=URL.createObjectURL(file);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url;});
+    const sc=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85).split(',')[1];}
+  finally{URL.revokeObjectURL(url);}
+}
+async function uploadFiles(list,month,label){
+  const out=[];for(const f of list){
+    const isPdf=f.type==='application/pdf',isImg=/^image\//.test(f.type);
+    if(!isPdf&&!isImg){toast('แนบได้เฉพาะรูปหรือ PDF: '+f.name,4000);continue;}
+    if(isPdf&&f.size>10*1024*1024){toast('PDF ใหญ่เกิน 10 MB: '+f.name,4000);continue;}
+    if(label)label.textContent='กำลังอัปโหลด '+f.name+' …';
+    let data,mime,name=f.name;
+    try{if(isImg){data=await shrinkImage(f);mime='image/jpeg';name=name.replace(/\.(png|heic|heif|webp|jpe?g)$/i,'')+'.jpg';}else{data=await readAsB64(f);mime='application/pdf';}}
+    catch(e){toast('อ่านไฟล์ไม่ได้: '+f.name,4000);continue;}
+    const r=await post({action:'fileUpload',name,mime,data,month});
+    if(!r.ok){toast('อัปโหลดไม่สำเร็จ: '+(r.error||''),4000);continue;}out.push(r.file);}
+  if(label)label.textContent='';return out;
+}
+const FCACHE={};
+async function fetchFile(id){if(FCACHE[id])return FCACHE[id];const r=await fetch(url()+'&file='+encodeURIComponent(id)).then(x=>x.json()).catch(()=>({ok:false,error:'ต่อระบบไม่ได้'}));if(r.ok)FCACHE[id]=r;return r;}
+function b64Blob(b64,mime){const bin=atob(b64),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:mime});}
+async function viewFile(id,name){
+  const fv=$('fv');fv.hidden=false;$('fvIn').innerHTML='<div class="fvbar"><b>'+esc(name||'ไฟล์แนบ')+'</b><button class="btn" data-a="x">ปิด</button></div><div class="empty">กำลังโหลด…</div>';
+  const r=await fetchFile(id);if(fv.hidden)return;
+  if(!r.ok){$('fvIn').querySelector('.empty').textContent='เปิดไฟล์ไม่ได้: '+(r.error||'');return;}
+  const u=URL.createObjectURL(b64Blob(r.data,r.mime));
+  $('fvIn').innerHTML='<div class="fvbar"><b>'+esc(r.name)+'</b><a class="btn" href="'+u+'" download="'+esc(r.name)+'">ดาวน์โหลด</a><button class="btn" data-a="x">ปิด</button></div>'+(/pdf/.test(r.mime)?'<iframe src="'+u+'" title="'+esc(r.name)+'"></iframe>':'<img src="'+u+'" alt="'+esc(r.name)+'">');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(b){e.preventDefault();e.stopPropagation();viewFile(b.dataset.fv,b.dataset.fn);}},true);
+$('fv').addEventListener('click',e=>{if(e.target.id==='fv'||e.target.closest('[data-a="x"]'))$('fv').hidden=true;});
+
+/* ---------- รายการ ใบกำกับซื้อ / 50 ทวิ ที่ถูกหัก ---------- */
+function drawAcc(v){
+  const pi=v==='PI',L0=S.docs.filter(d=>d.type===v);
+  $('acTitle').textContent=pi?'ใบกำกับภาษีซื้อ':'50 ทวิ ที่ถูกหัก';
+  $('acSub').textContent=pi?'ใบกำกับภาษีที่ซัพ/ร้านค้าออกให้เรา ใช้เครดิตภาษีซื้อ — จ่ายผ่านเจ้าหนี้ค้างจ่ายแล้วใส่เลขใบกำกับ ระบบบันทึกให้เอง':'หนังสือรับรองที่ลูกค้าหักภาษีเราไว้ (ลูกค้าส่งมาให้) เก็บไว้ใช้เครดิตภาษีตอนยื่นภาษีเงินได้นิติบุคคล';
+  $('acNew').textContent=pi?'＋ บันทึกใบกำกับซื้อ':'＋ บันทึก 50 ทวิ ที่ได้รับ';
+  const q=$('acQ').value.trim().toLowerCase(),m=$('acM').value;
+  const ms=[...new Set(L0.map(taxM))].sort().reverse();$('acM').innerHTML='<option value="">ทุกเดือน</option>'+ms.map(x=>'<option value="'+x+'"'+(x===m?' selected':'')+'>'+thMonth(x)+'</option>').join('');
+  let L=L0.filter(d=>(!m||taxM(d)===m)&&(!q||((d.party||{}).name+' '+(d.extNo||'')+' '+(d.ref||'')+' '+((d.party||{}).tax||'')).toLowerCase().includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  let pend='';
+  if(!pi){const P=S.docs.filter(d=>d.type==='IV'&&d.status!=='void'&&d.status!=='draft'&&num(d.wht)>0&&!S.docs.some(r=>r.type==='RW'&&r.src===d.id));
+    if(P.length)pend='<div class="card pendbox"><b>รอรับ 50 ทวิ จากลูกค้า ('+P.length+')</b><div class="msg">ใบกำกับที่ลูกค้าหัก ณ ที่จ่าย แต่ยังไม่ได้บันทึกหนังสือรับรอง</div>'+P.map(d=>{const c=calc(d);return '<div class="pend"><span>'+esc(d.no)+' · '+esc(d.party.name||'')+' · '+dTH(d.date)+'<small>หัก '+num(d.wht)+'% = '+fm(c.wht)+'</small></span>'+(ADMIN||ROLE?'<button class="rowb" data-rwfrom="'+d.id+'">บันทึกที่ได้รับ</button>':'')+'</div>';}).join('')+'</div>';}
+  const sumA=L.reduce((a,d)=>{const c=pi?piCalc(d):rwCalc(d);return [a[0]+(pi?c.net:c.base),a[1]+(pi?c.vat:c.wht)];},[0,0]);
+  $('acK').innerHTML='<div class="card kpi"><small>จำนวน</small><b>'+L.length+' ใบ</b></div><div class="card kpi"><small>'+(pi?'มูลค่าก่อน VAT':'ยอดเงินได้')+'</small><b>'+fm(sumA[0])+'</b></div><div class="card kpi"><small>'+(pi?'ภาษีซื้อ':'ภาษีที่ถูกหัก')+'</small><b>'+fm(sumA[1])+'</b></div>';
+  $('acBox').innerHTML=pend+'<div class="card">'+(L.length?'<table class="list"><thead><tr><th class="hm">วันที่</th><th>'+(pi?'ผู้ขาย':'ผู้หักภาษี (ลูกค้า)')+' / เลขที่</th><th class="n">'+(pi?'ก่อน VAT':'เงินได้')+'</th><th class="n">'+(pi?'VAT':'ภาษีที่ถูกหัก')+'</th><th>ไฟล์</th></tr></thead><tbody>'+L.map(d=>{const c=pi?piCalc(d):rwCalc(d);
+    return '<tr data-acc="'+d.id+'"><td class="hm">'+dTH(d.date)+'</td><td>'+esc((d.party||{}).name||'')+'<small>'+esc([d.extNo?'เลขที่ '+d.extNo:'',d.ref?'อ้างอิง '+d.ref:'','ยื่นเดือน '+thMonth(taxM(d))].filter(Boolean).join(' · '))+'</small></td><td class="n">'+fm(pi?c.net:c.base)+'</td><td class="n">'+fm(pi?c.vat:c.wht)+(pi?'':'<small>'+num(d.wht)+'%</small>')+'</td><td>'+((d.files||[]).length?'📎 '+d.files.length:'<span class="miss">ยังไม่แนบ</span>')+'</td></tr>';}).join('')+'</tbody></table>':'<div class="empty">'+(L0.length?'ไม่พบรายการ':'ยังไม่มีรายการ — กด '+$('acNew').textContent)+'</div>')+'</div>';
+  counts();
+}
+$('acQ').addEventListener('input',()=>drawAcc(VIEW));$('acM').addEventListener('change',()=>drawAcc(VIEW));
+$('acNew').addEventListener('click',()=>VIEW==='PI'?piDlg(null):rwDlg(null));
+$('acBox').addEventListener('click',e=>{const f=e.target.closest('[data-rwfrom]');if(f){const iv=S.docs.find(x=>x.id===f.dataset.rwfrom);rwDlg(null,iv);return;}
+  const tr=e.target.closest('tr[data-acc]');if(tr){const d=S.docs.find(x=>x.id===tr.dataset.acc);(d.type==='PI'?piDlg:rwDlg)(d);}});
+
+function partyFields(p,want){
+  return '<label class="f pick">'+want+'<input id="ac_name" autocomplete="off" value="'+esc(p.name||'')+'"><div class="dd" id="acDD" hidden></div></label>'
+   +'<div class="g2" style="margin-top:8px"><label class="f">เลขผู้เสียภาษี<input id="ac_tax" inputmode="numeric" value="'+esc(p.tax||'')+'"></label><label class="f">สาขา<input id="ac_branch" value="'+esc(p.branch||'')+'" placeholder="สำนักงานใหญ่"></label></div>';
+}
+function bindParty(){const inp=$('ac_name'),dd=$('acDD');
+  inp.oninput=()=>{const q=inp.value.trim().toLowerCase();if(!q){dd.hidden=true;return;}
+    const L=allContacts().map((c,i)=>[c,i]).filter(([c])=>(c.name+' '+c.tax).toLowerCase().includes(q)).slice(0,8);
+    dd.innerHTML=L.map(([c,i])=>'<button type="button" data-acp="'+i+'">'+esc(c.name)+'<small>'+esc([c.type,c.tax,c.branch].filter(Boolean).join(' · '))+'</small></button>').join('')||'<button type="button" disabled>ไม่มีในสมุดรายชื่อ — กรอกเองได้</button>';dd.hidden=false;};
+  dd.onclick=e=>{const b=e.target.closest('[data-acp]');if(!b)return;const c=allContacts()[+b.dataset.acp];inp.value=c.name;$('ac_tax').value=c.tax||'';$('ac_branch').value=c.branch||'';dd.hidden=true;};}
+const readParty=old=>{const n=$('ac_name').value.trim(),c=allContacts().find(x=>x.name===n);return Object.assign({},old||{},{name:n,tax:$('ac_tax').value.trim(),branch:$('ac_branch').value.trim()},c&&!old?{addr:c.addr,zip:c.zip,kind:c.kind,id:c.id}:{});};
+const canEditAcc=()=>ADMIN||ROLE==='acct';
+
+function accFrame(title,body,isNew){
+  $('dlgIn').innerHTML='<h3>'+title+'</h3>'+body
+   +'<div class="f" style="margin-top:10px">ไฟล์แนบ (รูปถ่าย / PDF)<div class="fchips" id="acFiles"></div>'+(canEditAcc()?'<label class="btn" style="display:inline-flex;align-items:center;cursor:pointer;margin-top:6px">＋ แนบไฟล์<input type="file" id="acFile" accept="image/*,application/pdf" multiple hidden></label><span class="msg" id="acUp"></span>':'')+'</div>'
+   +'<div class="acts">'+(!isNew&&canEditAcc()?'<button class="btn g" data-a="del" style="color:var(--red);margin-right:auto">ลบ</button>':'')+'<button class="btn" data-a="x">'+(canEditAcc()?'ยกเลิก':'ปิด')+'</button>'+(canEditAcc()?'<button class="btn p" data-a="ok">บันทึก</button>':'')+'</div>';
+  $('dlg').hidden=false;
+}
+function accFilesBind(st,monthEl){
+  const draw=()=>{$('acFiles').innerHTML=fileChips(st.files,canEditAcc())||'<span class="msg">ยังไม่มีไฟล์</span>';};draw();
+  $('acFiles').onclick=e=>{const x=e.target.closest('[data-frm]');if(x){st.files.splice(+x.dataset.frm,1);draw();}};
+  const fi=$('acFile');if(fi)fi.onchange=async()=>{const list=[...fi.files];fi.value='';st.busy=true;const up=await uploadFiles(list,monthEl()||ymOf(today()),$('acUp'));st.busy=false;st.files.push(...up);draw();};
+}
+function accSave(doc,b,isNew){
+  if(b){b.disabled=true;b.textContent='กำลังบันทึก…';}
+  post({action:'docSave',doc}).then(r=>{if(b){b.disabled=false;b.textContent='บันทึก';}
+    if(!r.ok){toast('บันทึกไม่สำเร็จ: '+(r.error||''),4000);return;}
+    const i=S.docs.findIndex(x=>x.id===r.doc.id);if(i>=0)S.docs[i]=r.doc;else S.docs.push(r.doc);
+    $('dlg').hidden=true;if(ACC_VIEWS.includes(VIEW))setView(VIEW);counts();toast('บันทึกแล้ว · '+r.doc.no);});
+}
+function accDel(d){ask('ลบรายการ','ลบ '+(d.extNo||d.no)+' ของ '+((d.party||{}).name||'')+'? ไฟล์แนบยังอยู่ใน Drive',[['ลบ',()=>post({action:'docDelete',id:d.id}).then(r=>{if(!r.ok){toast('ลบไม่สำเร็จ: '+(r.error||''));return;}S.docs=S.docs.filter(x=>x.id!==d.id);setView(VIEW);toast('ลบแล้ว');})]]);}
+const newId=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+function piDlg(d,pre){
+  const isNew=!d;d=d||Object.assign({id:newId(),type:'PI',no:'',date:today(),status:'sent',party:{},extNo:'',items:[{name:'',qty:1,unit:'',price:0,disc:0}],vat:'ex',taxMonth:'',files:[],note:''},pre||{});
+  const c=piCalc(d),st={files:(d.files||[]).slice()};const ro=canEditAcc()?'':' disabled';
+  accFrame(isNew?'บันทึกใบกำกับภาษีซื้อ':'ใบกำกับซื้อ · '+esc(d.extNo||d.no),
+    partyFields(d.party||{},'ผู้ขาย / ซัพ')
+    +'<div class="g2" style="margin-top:8px"><label class="f">เลขที่ใบกำกับภาษี<input id="pi_ext" value="'+esc(d.extNo||'')+'"></label><label class="f">วันที่ในใบกำกับ<input id="pi_date" type="date" value="'+esc(d.date)+'"></label></div>'
+    +'<label class="f" style="margin-top:8px">รายการ<input id="pi_desc" value="'+esc((d.items[0]||{}).name||'')+'" placeholder="เช่น ค่าทำป้าย / วัสดุ / ค่าน้ำมัน"></label>'
+    +'<div class="g2" style="margin-top:8px"><label class="f">มูลค่าก่อน VAT<input id="pi_net" inputmode="decimal" value="'+(c.net||'')+'"></label><label class="f">VAT<input id="pi_vat" inputmode="decimal" value="'+c.vat+'"'+(d.vat==='ex'?'':' disabled')+'></label></div>'
+    +'<label class="sigrow" style="margin-top:6px"><input type="checkbox" id="pi_nov"'+(d.vat==='ex'?'':' checked')+'> ไม่มี VAT (บิลเงินสด / ผู้ขายไม่จด VAT)</label>'
+    +'<div class="tot" id="pi_tot" style="margin-top:8px"></div>'
+    +'<div class="g2" style="margin-top:8px"><label class="f">ยื่นภาษีซื้อในเดือน<input id="pi_tm" type="month" value="'+esc(taxM(d))+'"></label><label class="f">อ้างอิง<input id="pi_ref" value="'+esc(d.ref||'')+'" placeholder="เช่น เลขใบสั่งซื้อ"></label></div>'
+    +'<label class="f" style="margin-top:8px">หมายเหตุ<input id="pi_note" value="'+esc(d.note||'')+'"></label>',isNew);
+  if(!canEditAcc())$('dlgIn').querySelectorAll('input:not([type=file])').forEach(x=>x.disabled=true);
+  bindParty();accFilesBind(st,()=>$('pi_tm').value);
+  let vatTouched=!isNew&&d.vatAmt!==undefined;
+  const tot=()=>{const n=r2(num($('pi_net').value)),nov=$('pi_nov').checked;$('pi_vat').disabled=nov||!canEditAcc();if(nov)$('pi_vat').value=0;else if(!vatTouched)$('pi_vat').value=r2(n*.07);const v=nov?0:r2(num($('pi_vat').value));$('pi_tot').innerHTML='<div class="big"><span>รวมทั้งสิ้น</span><span>'+fm(n+v)+'</span></div>';return {n,v,nov};};
+  tot();$('pi_net').oninput=tot;$('pi_vat').oninput=()=>{vatTouched=true;tot();};$('pi_nov').onchange=()=>{vatTouched=false;tot();};
+  $('pi_date').onchange=()=>{if(!$('pi_tm').dataset.t)$('pi_tm').value=ymOf($('pi_date').value);};$('pi_tm').oninput=()=>{$('pi_tm').dataset.t=1;};
+  $('dlgIn').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='x'){$('dlg').hidden=true;return;}if(a==='del'){accDel(d);return;}
+    if(st.busy){toast('รออัปโหลดไฟล์ให้เสร็จก่อน');return;}
+    const t=tot(),party=readParty(isNew?null:d.party);
+    if(!party.name){toast('ใส่ชื่อผู้ขายก่อน');return;}if(t.n<=0){toast('ใส่มูลค่าก่อน VAT');return;}
+    const doc=Object.assign({},d,{party,extNo:$('pi_ext').value.trim(),date:$('pi_date').value||today(),items:[{name:$('pi_desc').value.trim()||'ค่าสินค้า/บริการ',qty:1,unit:'',price:t.n,disc:0}],vat:t.nov?'none':'ex',vatAmt:t.nov?'':t.v,taxMonth:$('pi_tm').value||ymOf($('pi_date').value),ref:$('pi_ref').value.trim(),note:$('pi_note').value.trim(),files:st.files,status:'sent'});
+    accSave(doc,b,isNew);};
+}
+function rwDlg(d,iv){
+  const isNew=!d;
+  if(!d){d={id:newId(),type:'RW',no:'',date:today(),status:'sent',party:{},extNo:'',items:[{name:'ค่าบริการ',qty:1,unit:'',price:0,disc:0}],vat:'none',wht:3,taxMonth:'',files:[],note:''};
+    if(iv){const c=calc(iv);Object.assign(d,{party:Object.assign({},iv.party),items:[{name:iv.job||'ค่าบริการ',qty:1,unit:'',price:c.net,disc:0}],wht:num(iv.wht)||3,src:iv.id,ref:iv.no});}}
+  const c=rwCalc(d),st={files:(d.files||[]).slice()};
+  accFrame(isNew?'บันทึก 50 ทวิ ที่ลูกค้าส่งมา':'50 ทวิ ที่ถูกหัก · '+esc(d.extNo||d.no),
+    partyFields(d.party||{},'ผู้หักภาษี (ลูกค้า)')
+    +'<div class="g2" style="margin-top:8px"><label class="f">เล่มที่ / เลขที่ในหนังสือ<input id="rw_ext" value="'+esc(d.extNo||'')+'"></label><label class="f">วันที่จ่ายเงิน (ในหนังสือ)<input id="rw_date" type="date" value="'+esc(d.date)+'"></label></div>'
+    +'<div class="g2" style="margin-top:8px"><label class="f">จำนวนเงินที่จ่าย<input id="rw_base" inputmode="decimal" value="'+(c.base||'')+'"></label><label class="f">อัตรา<select id="rw_rate">'+[1,2,3,5].map(x=>'<option value="'+x+'"'+(num(d.wht)===x?' selected':'')+'>'+x+'%</option>').join('')+'</select></label></div>'
+    +'<label class="f" style="margin-top:8px">ภาษีที่ถูกหัก<input id="rw_amt" inputmode="decimal" value="'+c.wht+'"></label>'
+    +'<div class="g2" style="margin-top:8px"><label class="f">เดือน<input id="rw_tm" type="month" value="'+esc(taxM(d))+'"></label><label class="f">อ้างอิงใบกำกับ<input id="rw_ref" value="'+esc(d.ref||'')+'"></label></div>'
+    +'<label class="f" style="margin-top:8px">หมายเหตุ<input id="rw_note" value="'+esc(d.note||'')+'"></label>',isNew);
+  if(!canEditAcc())$('dlgIn').querySelectorAll('input:not([type=file]),select').forEach(x=>x.disabled=true);
+  bindParty();accFilesBind(st,()=>$('rw_tm').value);
+  let amtTouched=false;const re=()=>{if(!amtTouched)$('rw_amt').value=r2(num($('rw_base').value)*num($('rw_rate').value)/100);};
+  $('rw_base').oninput=re;$('rw_rate').onchange=re;$('rw_amt').oninput=()=>{amtTouched=true;};
+  $('rw_date').onchange=()=>{if(!$('rw_tm').dataset.t)$('rw_tm').value=ymOf($('rw_date').value);};$('rw_tm').oninput=()=>{$('rw_tm').dataset.t=1;};
+  $('dlgIn').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='x'){$('dlg').hidden=true;return;}if(a==='del'){accDel(d);return;}
+    if(st.busy){toast('รออัปโหลดไฟล์ให้เสร็จก่อน');return;}
+    const party=readParty(isNew?null:d.party),base=r2(num($('rw_base').value));
+    if(!party.name){toast('ใส่ชื่อลูกค้าที่หักภาษีก่อน');return;}if(base<=0){toast('ใส่จำนวนเงินที่จ่าย');return;}
+    const doc=Object.assign({},d,{party,extNo:$('rw_ext').value.trim(),date:$('rw_date').value||today(),items:[{name:(d.items[0]||{}).name||'ค่าบริการ',qty:1,unit:'',price:base,disc:0}],wht:num($('rw_rate').value),whtAmt:r2(num($('rw_amt').value)),taxMonth:$('rw_tm').value||ymOf($('rw_date').value),ref:$('rw_ref').value.trim(),note:$('rw_note').value.trim(),files:st.files,status:'sent'});
+    accSave(doc,b,isNew);};
+}
+
+/* ---------- สรุปส่งบัญชีรายเดือน ---------- */
+function rpData(m){
+  const live=d=>d.status!=='draft';
+  const iv=S.docs.filter(d=>d.type==='IV'&&live(d)&&ymOf(d.date)===m).sort((a,b)=>(a.date+a.no).localeCompare(b.date+b.no));
+  const ivVat=iv.filter(d=>d.vat!=='none'),ivNo=iv.filter(d=>d.vat==='none');
+  const pi=S.docs.filter(d=>d.type==='PI'&&taxM(d)===m).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const wt=S.docs.filter(d=>d.type==='WT'&&live(d)&&d.status!=='void'&&ymOf(d.paidOn||d.date)===m).sort((a,b)=>(a.paidOn||a.date).localeCompare(b.paidOn||b.date));
+  const p3=wt.filter(d=>(d.party||{}).kind==='บุคคลธรรมดา'),p53=wt.filter(d=>(d.party||{}).kind!=='บุคคลธรรมดา');
+  const rw=S.docs.filter(d=>d.type==='RW'&&taxM(d)===m).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const rwMiss=iv.filter(d=>d.status!=='void'&&num(d.wht)>0&&!S.docs.some(r=>r.type==='RW'&&r.src===d.id));
+  const sv=ivVat.filter(d=>d.status!=='void').reduce((a,d)=>{const c=calc(d);return [a[0]+c.net,a[1]+c.vat];},[0,0]);
+  const pv=pi.reduce((a,d)=>{const c=piCalc(d);return [a[0]+c.net,a[1]+c.vat];},[0,0]);
+  const wsum=L=>L.reduce((a,d)=>{const c=calc(d);return [a[0]+c.net,a[1]+c.wht];},[0,0]);
+  const rws=rw.reduce((a,d)=>{const c=rwCalc(d);return [a[0]+c.base,a[1]+c.wht];},[0,0]);
+  return {iv,ivVat,ivNo,pi,wt,p3,p53,rw,rwMiss,sv:sv.map(r2),pv:pv.map(r2),w3:wsum(p3).map(r2),w53:wsum(p53).map(r2),rws:rws.map(r2)};
+}
+function drawReport(){
+  if(!$('rpM').value)$('rpM').value=prevMonth();
+  const m=$('rpM').value,R=rpData(m),mk=MARKS[m],due=v=>v>=0?'ต้องชำระ':'ขอคืน/ยกไป';
+  const vatPay=r2(R.sv[1]-R.pv[1]);
+  $('rpMark').innerHTML=mk?'<span class="pill st-paid">✓ ส่งบัญชีแล้ว · '+esc(mk.by)+' · '+esc(mk.at)+'</span>'+(canEditAcc()?' <button class="rowb" data-mk="0">ยกเลิกติ๊ก</button>':''):(canEditAcc()?'<button class="btn" data-mk="1">✓ ติ๊กว่าเดือนนี้ส่งบัญชีแล้ว</button>':'<span class="pill">ยังไม่ได้ส่งบัญชี</span>');
+  $('rpK').innerHTML=[['ภาษีขาย',R.sv[1]],['ภาษีซื้อ',R.pv[1]],['VAT '+due(vatPay)+' (ภ.พ.30)',Math.abs(vatPay)],['หัก ณ ที่จ่าย ต้องนำส่ง (ภ.ง.ด.3+53)',R.w3[1]+R.w53[1]],['ถูกหัก ณ ที่จ่าย',R.rws[1]]].map(k=>'<div class="card kpi"><small>'+k[0]+'</small><b>'+fm(k[1])+'</b></div>').join('');
+  const tbl=(head,rows,foot)=>'<div class="card rpt"><table class="list rp"><thead><tr>'+head.map(h=>'<th'+(h[1]?' class="n"':'')+'>'+h[0]+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td colspan="'+head.length+'" class="emptyrow">ไม่มีรายการในเดือนนี้</td></tr>')+'</tbody>'+(foot&&rows.length?'<tfoot><tr>'+foot+'</tr></tfoot>':'')+'</table></div>';
+  const fl=d=>(d.files||[]).length?fileChips(d.files,false):'<span class="miss">ยังไม่แนบ</span>';
+  let h='<h2 class="rph">1. รายงานภาษีขาย <small>ใบกำกับภาษีที่ออกในเดือน '+thMonth(m)+'</small></h2>'
+   +tbl([['วันที่'],['เลขที่'],['ลูกค้า'],['เลขผู้เสียภาษี / สาขา'],['มูลค่า',1],['VAT',1],['รวม',1]],R.ivVat.map(d=>{const c=calc(d),v=d.status==='void';return '<tr data-open-iv="'+d.id+'"'+(v?' class="void"':'')+'><td>'+dTH(d.date)+'</td><td>'+esc(d.no)+'</td><td>'+esc(d.party.name||'')+(v?' <span class="pill st-void">ยกเลิก</span>':'')+'</td><td>'+esc([d.party.tax,d.party.branch].filter(Boolean).join(' · '))+'</td><td class="n">'+fm(v?0:c.net)+'</td><td class="n">'+fm(v?0:c.vat)+'</td><td class="n">'+fm(v?0:c.total)+'</td></tr>';}),'<td colspan="4">รวม</td><td class="n">'+fm(R.sv[0])+'</td><td class="n">'+fm(R.sv[1])+'</td><td class="n">'+fm(R.sv[0]+R.sv[1])+'</td>')
+   +(R.ivNo.length?'<div class="msg">ใบเสร็จไม่มี VAT '+R.ivNo.length+' ใบ (ไม่อยู่ในรายงานภาษีขาย) ยอดรวม '+fm(R.ivNo.reduce((a,d)=>a+calc(d).total,0))+'</div>':'')
+   +'<h2 class="rph">2. รายงานภาษีซื้อ <small>ใบกำกับซื้อที่ยื่นในเดือนนี้</small></h2>'
+   +tbl([['วันที่'],['เลขที่ใบกำกับ'],['ผู้ขาย'],['เลขผู้เสียภาษี / สาขา'],['มูลค่า',1],['VAT',1],['รวม',1],['ไฟล์']],R.pi.map(d=>{const c=piCalc(d);return '<tr data-open-pi="'+d.id+'"><td>'+dTH(d.date)+'</td><td>'+esc(d.extNo||'-')+'</td><td>'+esc(d.party.name||'')+'</td><td>'+esc([d.party.tax,d.party.branch].filter(Boolean).join(' · '))+'</td><td class="n">'+fm(c.net)+'</td><td class="n">'+fm(c.vat)+'</td><td class="n">'+fm(c.total)+'</td><td>'+fl(d)+'</td></tr>';}),'<td colspan="4">รวม</td><td class="n">'+fm(R.pv[0])+'</td><td class="n">'+fm(R.pv[1])+'</td><td class="n">'+fm(R.pv[0]+R.pv[1])+'</td><td></td>');
+  const wrow=d=>{const c=calc(d);return '<tr data-open-iv="'+d.id+'"><td>'+dTH(d.paidOn||d.date)+'</td><td>'+esc(d.no)+'</td><td>'+esc(d.party.name||'')+'</td><td>'+esc(d.party.tax||'')+'</td><td>'+esc(String((d.items[0]||{}).name||'').replace(/\s*\(.*$/,''))+'</td><td class="n">'+fm(c.net)+'</td><td class="n">'+num(d.wht)+'%</td><td class="n">'+fm(c.wht)+'</td></tr>';};
+  const wh=[['วันที่จ่าย'],['เลขที่'],['ผู้ถูกหัก'],['เลขผู้เสียภาษี'],['ประเภทเงินได้'],['ยอดจ่าย',1],['อัตรา',1],['ภาษี',1]];
+  h+='<h2 class="rph">3. หัก ณ ที่จ่าย ที่เราหักและต้องนำส่ง <small>ยื่นภายในวันที่ 7 ของเดือนถัดไป (ยื่นออนไลน์ได้ถึงวันที่ 15)</small></h2>'
+   +'<h3 class="rph3">ภ.ง.ด.3 — ผู้ถูกหักเป็นบุคคลธรรมดา</h3>'+tbl(wh,R.p3.map(wrow),'<td colspan="5">รวม</td><td class="n">'+fm(R.w3[0])+'</td><td></td><td class="n">'+fm(R.w3[1])+'</td>')
+   +'<h3 class="rph3">ภ.ง.ด.53 — ผู้ถูกหักเป็นนิติบุคคล</h3>'+tbl(wh,R.p53.map(wrow),'<td colspan="5">รวม</td><td class="n">'+fm(R.w53[0])+'</td><td></td><td class="n">'+fm(R.w53[1])+'</td>')
+   +'<h2 class="rph">4. ถูกหัก ณ ที่จ่าย <small>50 ทวิ ที่ลูกค้าส่งมาให้</small></h2>'
+   +tbl([['วันที่'],['เลขที่'],['ผู้หัก (ลูกค้า)'],['เลขผู้เสียภาษี'],['เงินได้',1],['อัตรา',1],['ภาษี',1],['ไฟล์']],R.rw.map(d=>{const c=rwCalc(d);return '<tr data-open-rw="'+d.id+'"><td>'+dTH(d.date)+'</td><td>'+esc(d.extNo||'-')+'</td><td>'+esc(d.party.name||'')+'</td><td>'+esc(d.party.tax||'')+'</td><td class="n">'+fm(c.base)+'</td><td class="n">'+num(d.wht)+'%</td><td class="n">'+fm(c.wht)+'</td><td>'+fl(d)+'</td></tr>';}),'<td colspan="4">รวม</td><td class="n">'+fm(R.rws[0])+'</td><td></td><td class="n">'+fm(R.rws[1])+'</td><td></td>')
+   +(R.rwMiss.length?'<div class="card pendbox"><b>⚠ ยังไม่ได้รับ 50 ทวิ จากลูกค้า '+R.rwMiss.length+' ใบ</b>'+R.rwMiss.map(d=>'<div class="pend"><span>'+esc(d.no)+' · '+esc(d.party.name||'')+'<small>หัก '+num(d.wht)+'% = '+fm(calc(d).wht)+'</small></span>'+(canEditAcc()?'<button class="rowb" data-rwfrom2="'+d.id+'">บันทึกที่ได้รับ</button>':'')+'</div>').join('')+'</div>':'');
+  const missF=R.pi.filter(d=>!(d.files||[]).length).length+R.rw.filter(d=>!(d.files||[]).length).length;
+  if(missF)h='<div class="msg warn">⚠ มี '+missF+' รายการที่ยังไม่แนบไฟล์ — ตรวจก่อนส่งบัญชี</div>'+h;
+  $('rpBox').innerHTML=h;
+}
+$('rpM').addEventListener('change',drawReport);
+$('rpView').addEventListener('click',e=>{
+  const mk=e.target.closest('[data-mk]');if(mk){const m=$('rpM').value,on=mk.dataset.mk==='1';mk.disabled=true;post({action:'acctMark',month:m,on:on?1:0}).then(r=>{if(!r.ok){toast('บันทึกไม่สำเร็จ: '+(r.error||''));mk.disabled=false;return;}MARKS=r.marks||{};drawReport();toast(on?'ติ๊กส่งบัญชีเดือน '+thMonth(m)+' แล้ว':'ยกเลิกติ๊กแล้ว');});return;}
+  const f2=e.target.closest('[data-rwfrom2]');if(f2){rwDlg(null,S.docs.find(x=>x.id===f2.dataset.rwfrom2));return;}
+  if(e.target.closest('[data-fv]'))return;
+  const tr=e.target.closest('tr[data-open-iv],tr[data-open-pi],tr[data-open-rw]');if(!tr)return;
+  if(tr.dataset.openIv)openEd(S.docs.find(x=>x.id===tr.dataset.openIv));else if(tr.dataset.openPi)piDlg(S.docs.find(x=>x.id===tr.dataset.openPi));else rwDlg(S.docs.find(x=>x.id===tr.dataset.openRw));
+});
+function loadLib(src,test){return test()?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('โหลดไลบรารีไม่ได้'));document.head.appendChild(s);});}
+const XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',ZIP_URL='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+function rpWorkbook(m){
+  const R=rpData(m),wb=XLSX.utils.book_new(),add=(name,aoa,w)=>{const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=(w||[]).map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,name);};
+  const vatPay=r2(R.sv[1]-R.pv[1]);
+  add('สรุป',[['สรุปส่งบัญชี บริษัท นิว ทีอาร์ ซัพพลาย จำกัด'],['เดือน',thMonth(m)],[],['ภาษีขาย (มูลค่า)',R.sv[0]],['ภาษีขาย (VAT)',R.sv[1]],['ภาษีซื้อ (มูลค่า)',R.pv[0]],['ภาษีซื้อ (VAT)',R.pv[1]],[vatPay>=0?'VAT ต้องชำระ':'VAT ขอคืน/ยกไป',Math.abs(vatPay)],[],['ภ.ง.ด.3 ยอดจ่าย',R.w3[0]],['ภ.ง.ด.3 ภาษี',R.w3[1]],['ภ.ง.ด.53 ยอดจ่าย',R.w53[0]],['ภ.ง.ด.53 ภาษี',R.w53[1]],[],['ถูกหัก ณ ที่จ่าย (เงินได้)',R.rws[0]],['ถูกหัก ณ ที่จ่าย (ภาษี)',R.rws[1]],[],['ส่งบัญชีแล้ว',MARKS[m]?MARKS[m].by+' '+MARKS[m].at:'ยัง']],[30,20]);
+  add('ภาษีขาย',[['วันที่','เลขที่','ลูกค้า','เลขผู้เสียภาษี','สาขา','มูลค่า','VAT','รวม','สถานะ']].concat(R.ivVat.map(d=>{const c=calc(d),v=d.status==='void';return [dTH(d.date),d.no,d.party.name||'',d.party.tax||'',d.party.branch||'',v?0:c.net,v?0:c.vat,v?0:c.total,v?'ยกเลิก':''];})),[11,15,36,16,14,13,11,13,8]);
+  add('ภาษีซื้อ',[['วันที่','เลขที่ใบกำกับ','ผู้ขาย','เลขผู้เสียภาษี','สาขา','รายการ','มูลค่า','VAT','รวม','ไฟล์แนบ']].concat(R.pi.map(d=>{const c=piCalc(d);return [dTH(d.date),d.extNo||'',d.party.name||'',d.party.tax||'',d.party.branch||'',(d.items[0]||{}).name||'',c.net,c.vat,c.total,(d.files||[]).length];})),[11,15,32,16,14,24,13,11,13,8]);
+  const wa=L=>[['วันที่จ่าย','เลขที่','ผู้ถูกหัก','เลขผู้เสียภาษี','ที่อยู่','ประเภทเงินได้','ยอดจ่าย','อัตรา %','ภาษี']].concat(L.map(d=>{const c=calc(d);return [dTH(d.paidOn||d.date),d.no,d.party.name||'',d.party.tax||'',[d.party.addr,d.party.zip].filter(Boolean).join(' '),(d.items[0]||{}).name||'',c.net,num(d.wht),c.wht];}));
+  add('ภ.ง.ด.3',wa(R.p3),[11,15,30,16,40,30,13,8,11]);add('ภ.ง.ด.53',wa(R.p53),[11,15,30,16,40,30,13,8,11]);
+  add('ถูกหัก ณ ที่จ่าย',[['วันที่','เลขที่','ผู้หัก (ลูกค้า)','เลขผู้เสียภาษี','เงินได้','อัตรา %','ภาษี','อ้างอิง','ไฟล์แนบ']].concat(R.rw.map(d=>{const c=rwCalc(d);return [dTH(d.date),d.extNo||'',d.party.name||'',d.party.tax||'',c.base,num(d.wht),c.wht,d.ref||'',(d.files||[]).length];})),[11,15,32,16,13,8,11,15,8]);
+  return wb;
+}
+async function rpExcel(){const m=$('rpM').value;try{await loadLib(XLSX_URL,()=>window.XLSX);}catch(e){toast(e.message,4000);return;}XLSX.writeFile(rpWorkbook(m),'สรุปส่งบัญชี '+m+'.xlsx');}
+async function rpZip(btn){
+  const m=$('rpM').value,R=rpData(m);
+  try{await Promise.all([loadLib(XLSX_URL,()=>window.XLSX),loadLib(ZIP_URL,()=>window.JSZip)]);}catch(e){toast(e.message,4000);return;}
+  if(typeof html2canvas==='undefined'){toast('ตัวทำรูปยังโหลดไม่เสร็จ ลองอีกครั้ง');return;}
+  const z=new JSZip(),root=z.folder('ส่งบัญชี '+m),safe=s=>String(s||'').replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').trim().slice(0,60);
+  const jobs=[];R.ivVat.concat(R.ivNo).forEach(d=>jobs.push(['1 ใบกำกับขาย',d]));R.wt.forEach(d=>jobs.push(['3 หัก ณ ที่จ่าย ('+((d.party||{}).kind==='บุคคลธรรมดา'?'ภงด3':'ภงด53')+')',d]));
+  const files=[];R.pi.forEach(d=>(d.files||[]).forEach((f,i)=>files.push(['2 ใบกำกับซื้อ',d,f,i])));R.rw.forEach(d=>(d.files||[]).forEach((f,i)=>files.push(['4 ถูกหัก ณ ที่จ่าย',d,f,i])));
+  const total=jobs.length+files.length;let n=0,bad=0;const prog=()=>{btn.textContent='กำลังรวม '+n+'/'+total+' …';};
+  btn.disabled=true;prog();
+  try{
+    for(const [dir,d] of jobs){const u=await toImage(d);root.folder(dir).file(safe(d.no+' '+(d.party.name||''))+'.png',u.split(',')[1],{base64:true});n++;prog();}
+    for(const [dir,d,f,i] of files){const r=await fetchFile(f.id);n++;prog();if(!r.ok){bad++;continue;}const ext=(f.name.match(/\.\w+$/)||[/pdf/.test(r.mime)?'.pdf':'.jpg'])[0];
+      root.folder(dir).file(safe(dTH(d.date).replace(/\//g,'-')+' '+(d.party.name||'')+' '+(d.extNo||d.no))+(i?'-'+(i+1):'')+ext,r.data,{base64:true});}
+    root.file('สรุปส่งบัญชี '+m+'.xlsx',XLSX.write(rpWorkbook(m),{type:'array',bookType:'xlsx'}));
+    const blob=await z.generateAsync({type:'blob'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ส่งบัญชี '+m+'.zip';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+    toast('ดาวน์โหลดแล้ว · '+total+' ไฟล์'+(bad?' (โหลดไม่ได้ '+bad+')':''),4000);
+  }catch(e){toast('รวมไฟล์ไม่สำเร็จ: '+e.message,5000);}
+  btn.disabled=false;btn.textContent='ดาวน์โหลดเอกสารทั้งหมด (ZIP)';
+}
+$('rpXlsx').addEventListener('click',rpExcel);$('rpZip').addEventListener('click',e=>rpZip(e.currentTarget));
+
+/* ---------- ใบกำกับซื้อจากหน้าจ่ายเงินซัพ ---------- */
+function piFromPay(po,pay,info){
+  if(!info||!(info.no||info.files.length))return Promise.resolve(null);
+  const doc={id:newId(),type:'PI',no:'',date:info.date||pay.date,status:'sent',party:Object.assign({},po.party,{name:(po.party||{}).name||supOf(po)}),extNo:info.no,items:[{name:po.job||'ค่าจ้างทำของ',qty:1,unit:'',price:pay.net,disc:0}],vat:pay.vat>0?'ex':'none',vatAmt:pay.vat>0?pay.vat:'',taxMonth:ymOf(info.date||pay.date),src:po.id,ref:po.no,files:info.files,note:pay.note||''};
+  return post({action:'docSave',doc}).then(r=>{if(r.ok){S.docs.push(r.doc);return r.doc;}toast('บันทึกใบกำกับซื้อไม่สำเร็จ: '+(r.error||''),4000);return null;});
+}
 }
 </script>
+
 </body>
 </html>
