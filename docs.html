@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NTR เอกสาร</title>
+<title>เอกสาร</title>
 <meta name="claude:search" content="ระบบออกเอกสารของร้านป้าย ใช้แทนโปรแกรมบัญชีออนไลน์: ใบเสนอราคา ใบวางบิล ใบกำกับภาษี/ใบเสร็จ ใบสั่งซื้อ และหนังสือรับรองหัก ณ ที่จ่าย. กรอกฟอร์มด้านซ้าย เห็นกระดาษ A4 ด้านขวา แปลงเอกสารต่อกันได้ มีสมุดรายชื่อลูกค้าและสินค้ามาตรฐาน. โทนแดงไวน์ ฟอนต์ Prompt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
@@ -42,7 +42,7 @@ main{padding:26px clamp(16px,3vw,40px) 60px}
 </style>
 <div class="app">
 <nav class="side" id="side">
-  <a class="brand" href="./" style="color:inherit;text-decoration:none" title="กลับไปบอร์ดงาน"><div class="mark">NR</div><div><b>NTR เอกสาร</b><small>← กลับบอร์ดงาน</small></div></a>
+  <a class="brand" href="./" style="color:inherit;text-decoration:none" title="กลับไปบอร์ดงาน"><div class="mark">NR</div><div><b>เอกสาร</b><small>← กลับบอร์ดงาน</small></div></a>
   <div class="nh adm">เอกสารขาย</div>
   <button class="nav adm" data-v="QT">ใบเสนอราคา <i id="cQT"></i></button>
   <button class="nav adm" data-v="BL">ใบวางบิล / ใบแจ้งหนี้ <i id="cBL"></i></button>
@@ -245,7 +245,7 @@ body.ro .adm{display:none!important}
 <div class="dlg" id="dlg" hidden><div class="in" id="dlgIn"></div></div>
 <div id="offPaper" style="position:fixed;left:-10000px;top:0;width:794px" aria-hidden="true"></div>
 <div class="toast" id="toast" hidden></div>
-<div class="dlg" id="login" hidden><div class="in" style="max-width:380px;text-align:center"><div class="mark" style="margin:0 auto 10px;background:var(--wine);color:#fff">NR</div><h3>NTR เอกสาร</h3><p class="msg" id="loginMsg">ใส่รหัสส่วนตัวเดียวกับที่ใช้เข้าบอร์ดงาน</p><input id="loginK" type="password" autocomplete="current-password" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;margin:8px 0"><button class="btn p" id="loginGo" style="width:100%">เข้าใช้งาน</button></div></div>
+<div class="dlg" id="login" hidden><div class="in" style="max-width:380px;text-align:center"><div class="mark" style="margin:0 auto 10px;background:var(--wine);color:#fff">NR</div><h3>เอกสาร</h3><p class="msg" id="loginMsg">ใส่รหัสส่วนตัวเดียวกับที่ใช้เข้าบอร์ดงาน</p><input id="loginK" type="password" autocomplete="current-password" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;margin:8px 0"><button class="btn p" id="loginGo" style="width:100%">เข้าใช้งาน</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
