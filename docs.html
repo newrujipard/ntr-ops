@@ -81,7 +81,7 @@ table.list{width:100%;border-collapse:collapse}
 .list .n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 .list .no{font-weight:600;white-space:nowrap}
 .list small{color:var(--mut);display:block}
-.st-draft{background:var(--soft);color:var(--mut)}.st-sent{background:var(--ab);color:var(--amb)}.st-paid{background:var(--gb);color:var(--grn)}.st-void{background:transparent;color:var(--red);text-decoration:line-through}
+.st-draft{background:var(--soft);color:var(--mut)}.st-sent{background:var(--ab);color:var(--amb)}.st-paid{background:var(--gb);color:var(--grn)}.st-invoiced{background:var(--gb);color:var(--grn)}.pill.rw{background:var(--ab);color:var(--amb)}.st-void{background:transparent;color:var(--red);text-decoration:line-through}
 .empty{padding:40px;text-align:center;color:var(--mut)}
 .sample{font-size:12px;color:var(--mut);margin-top:8px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
@@ -91,7 +91,7 @@ table.list{width:100%;border-collapse:collapse}
 <section id="listView">
   <div class="head"><div><h1 id="lTitle">ใบเสนอราคา</h1><p id="lSub"></p></div><button class="btn p adm" id="newBtn">＋ สร้างใหม่</button></div>
   <div class="kpis" id="kpis"></div>
-  <div class="tools"><input id="q" type="search" placeholder="ค้นหาเลขที่ ลูกค้า ชื่องาน"><select id="fSt"><option value="">ทุกสถานะ</option><option value="draft">ร่าง</option><option value="sent">ส่งแล้ว</option><option value="paid">ชำระแล้ว</option><option value="void">ยกเลิก</option></select></div>
+  <div class="tools"><input id="q" type="search" placeholder="ค้นหาเลขที่ ลูกค้า ชื่องาน"><select id="fSt"><option value="">ทุกสถานะ</option><option value="draft">ร่าง</option><option value="sent">ส่งแล้ว</option><option value="paid">ชำระแล้ว</option><option value="invoiced">ออกใบกำกับแล้ว</option><option value="void">ยกเลิก</option></select></div>
   <div class="card" id="listBox"></div>
   <div class="sample" id="sampleNote"></div><div class="sample" id="syncNote"></div>
 </section>
@@ -197,7 +197,7 @@ textarea{resize:vertical}
     <h2 id="edTitle"></h2>
     <button class="btn mtab" id="edToggle">ดูกระดาษ</button>
     <div id="edNext" class="pick adm" hidden></div>
-    <select class="btn adm" id="edStatus"><option value="draft">ร่าง</option><option value="sent">ส่งแล้ว</option><option value="paid">ชำระแล้ว</option><option value="void">ยกเลิก</option></select>
+    <select class="btn adm" id="edStatus"><option value="draft">ร่าง</option><option value="sent">ส่งแล้ว</option><option value="paid">ชำระแล้ว</option><option value="invoiced">ออกใบกำกับแล้ว</option><option value="void">ยกเลิก</option></select>
     <button class="btn" id="edImg">บันทึกเป็นรูป</button>
     <button class="btn" id="edPrint">พิมพ์ / PDF</button>
     <button class="btn adm" id="edSaveClose">บันทึกแล้วปิด</button>
@@ -302,7 +302,7 @@ const T={
  PO:{t:'ใบสั่งซื้อ',en:'PURCHASE ORDER',p:'PO',party:'ผู้จำหน่าย / ช่าง'},
  WT:{t:'หนังสือรับรองการหักภาษี ณ ที่จ่าย',en:'ตามมาตรา 50 ทวิ แห่งประมวลรัษฎากร',p:'WT',party:'ผู้ถูกหักภาษี'}
 };
-const ST={draft:'ร่าง · ยังไม่เสร็จ',sent:'ส่งแล้ว',paid:'ชำระแล้ว',void:'ยกเลิก'};
+const ST={draft:'ร่าง · ยังไม่เสร็จ',sent:'ส่งแล้ว',paid:'ชำระแล้ว',invoiced:'ออกใบกำกับแล้ว',void:'ยกเลิก'};
 const QT_NOTE='มัดจำ 50% ยืนยันการผลิต ชำระยอดปิดส่วนที่เหลือหลังจัดส่งหรือติดตั้ง';
 const SUPS=['P2S','พี่ชอน','Ulike','Do by day','เทคโน แอด','น้องจั๊ม'];
 const INCOME=['5. ค่าจ้างทำของ ค่าบริการ ค่าโฆษณา ค่าเช่า ค่าขนส่ง (มาตรา 3 เตรส)','2. ค่าธรรมเนียม ค่านายหน้า (มาตรา 40 (2))','6. อื่นๆ (ระบุในหมายเหตุ)','1. เงินเดือน ค่าจ้าง เบี้ยเลี้ยง โบนัส (มาตรา 40 (1)) — พนักงาน'];
@@ -340,8 +340,8 @@ const save=()=>{};
 let CONTACTS=[];
 const allContacts=()=>CONTACTS;
 
-function nextNo(type,date){
-  const ym=(date||today()).slice(0,7).replace('-','');const pre=T[type].p+ym;
+function nextNo(type,date,vat){
+  const ym=(date||today()).slice(0,7).replace('-','');const pre=(type==='IV'&&vat==='none'?'RE':T[type].p)+ym;
   let mx=0;S.docs.forEach(d=>{if(d.type===type&&d.no&&d.no.startsWith(pre)){const n=parseInt(d.no.slice(pre.length),10);if(n>mx)mx=n;}});
   return pre+pad(mx+1,4);
 }
@@ -366,7 +366,7 @@ function blank(type,from){
     if(type==='PO'){d.party={};d.items.forEach(i=>i.price=0);d.wht=0;d.pays=[];}
     if(type==='WT'){const c=calc(from);d.supplier=from.supplier||'';d.party=Object.assign({},from.party);d.vat='none';d.items=[{name:INCOME[0],desc:from.job||'',qty:1,unit:'',price:c.net,disc:0}];d.wht=3;d.paidOn=today();}
   }
-  d.no=nextNo(type,date);return d;
+  d.no=nextNo(type,date,d.vat);return d;
 }
 
 
@@ -394,7 +394,7 @@ function drawList(){
     [VIEW==='PO'?'จ่ายแล้ว':'ได้รับแล้ว',sum(d=>d.status==='paid')]
   ].map(k=>'<div class="card kpi"><small>'+k[0]+'</small><b>'+k[1]+'</b></div>').join('');
   $('listBox').innerHTML=L.length?'<table class="list"><thead><tr><th>เลขที่</th><th class="hm">วันที่</th><th>'+t.party+' / ชื่องาน</th><th class="n">'+(VIEW==='WT'?'ภาษีที่หัก':'ยอดรวม')+'</th><th>สถานะ</th></tr></thead><tbody>'+L.map(d=>{const c=calc(d);
-    return '<tr data-id="'+d.id+'"><td class="no">'+esc(d.no)+(d.ref?'<small>อ้างอิง '+esc(d.ref)+'</small>':'')+'</td><td class="hm">'+dTH(d.date)+'</td><td>'+(d.party.name?esc(d.party.name):'<span style="color:var(--mut)">ยังไม่ใส่ชื่อ</span>')+'<small>'+esc(d.job)+(d.auto?' · สร้างจากบอร์ด':'')+'</small></td><td class="n">'+fm(VIEW==='WT'?c.wht:c.total)+'</td><td><span class="pill st-'+d.status+'">'+ST[d.status]+'</span>'+(d._unsaved?' <span class="pill" style="color:var(--red)">⚠ ยังไม่ขึ้นระบบ</span>':d._saving?' <span class="pill">กำลังส่ง…</span>':'')+' <button class="rowb" data-img="'+d.id+'">ดูเป็นภาพ</button>'+(ADMIN&&d.status!=='void'&&d.status!=='draft'?rowActs(d):'')+'</td></tr>'}).join('')+'</tbody></table>'
+    return '<tr data-id="'+d.id+'"><td class="no">'+esc(d.no)+(d.ref?'<small>อ้างอิง '+esc(d.ref)+'</small>':'')+'</td><td class="hm">'+dTH(d.date)+'</td><td>'+(d.party.name?esc(d.party.name):'<span style="color:var(--mut)">ยังไม่ใส่ชื่อ</span>')+'<small>'+esc(d.job)+(d.auto?' · สร้างจากบอร์ด':'')+'</small></td><td class="n">'+fm(VIEW==='WT'?c.wht:c.total)+'</td><td><span class="pill st-'+d.status+'">'+(d.status==='invoiced'&&d.vat==='none'?'ออกใบเสร็จแล้ว':ST[d.status])+'</span>'+(d.type==='IV'&&d.status!=='void'&&num(d.wht)>0&&!S.docs.some(r=>r.type==='RW'&&r.src===d.id)?' <span class="pill rw" title="ลูกค้าหัก ณ ที่จ่าย ยังไม่ได้รับหนังสือ 50 ทวิ">รอ 50 ทวิ</span>':'')+(d._unsaved?' <span class="pill" style="color:var(--red)">⚠ ยังไม่ขึ้นระบบ</span>':d._saving?' <span class="pill">กำลังส่ง…</span>':'')+' <button class="rowb" data-img="'+d.id+'">ดูเป็นภาพ</button>'+(ADMIN&&d.status!=='void'&&d.status!=='draft'?rowActs(d):'')+'</td></tr>'}).join('')+'</tbody></table>'
     :'<div class="empty">'+(all.length?'ไม่พบเอกสารที่ค้นหา':'ยังไม่มี'+t.t+' — กด ＋ สร้างใหม่')+'</div>';
   $('sampleNote').textContent=(VIEW==='QT'||VIEW==='PO')?'ใบที่มีคำว่า "สร้างจากบอร์ด" ระบบสร้างให้ตอนกด ✓ ตกลง บนการ์ดงาน (สถานะร่าง) ตรวจแล้วกดบันทึก':'';
   counts();
@@ -504,6 +504,7 @@ form.addEventListener('input',e=>{const el=e.target;
   if(el.dataset.p==='whtAmt'){ch('whtAmt',el.value);refreshTot();drawPaper();return;}
   if(el.dataset.p){let v=el.value;if(['credit','wht','dep'].includes(el.dataset.p))v=num(v);if(el.dataset.p==='fee'){ch('fee',v);refreshTot();drawPaper();return;}ch(el.dataset.p,v);
     if(el.dataset.p==='party.addr'){CUR.party.zip='';}
+    if(el.dataset.p==='vat'&&CUR.type==='IV'&&ISNEW)CUR.no=nextNo('IV',CUR.date,CUR.vat);
     if(el.dataset.p==='credit')CUR.due=addDays(CUR.date,num(v));
     if(el.dataset.p==='date'){CUR.due=addDays(v,num(CUR.credit));}
     if(['credit','date','wht','dep'].includes(el.dataset.p)||el.tagName==='SELECT')redraw(true);else drawPaper();return;}
@@ -922,7 +923,7 @@ function drawAcc(v){
   let L=L0.filter(d=>(!m||taxM(d)===m)&&(!q||((d.party||{}).name+' '+(d.extNo||'')+' '+(d.ref||'')+' '+((d.party||{}).tax||'')).toLowerCase().includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   let pend='';
   if(!pi){const P=S.docs.filter(d=>d.type==='IV'&&d.status!=='void'&&d.status!=='draft'&&num(d.wht)>0&&!S.docs.some(r=>r.type==='RW'&&r.src===d.id));
-    if(P.length)pend='<div class="card pendbox"><b>รอรับ 50 ทวิ จากลูกค้า ('+P.length+')</b><div class="msg">ใบกำกับที่ลูกค้าหัก ณ ที่จ่าย แต่ยังไม่ได้บันทึกหนังสือรับรอง</div>'+P.map(d=>{const c=calc(d);return '<div class="pend"><span>'+esc(d.no)+' · '+esc(d.party.name||'')+' · '+dTH(d.date)+'<small>หัก '+num(d.wht)+'% = '+fm(c.wht)+'</small></span>'+(ADMIN||ROLE?'<button class="rowb" data-rwfrom="'+d.id+'">บันทึกที่ได้รับ</button>':'')+'</div>';}).join('')+'</div>';}
+    if(P.length)pend='<div class="card pendbox"><b>รอรับ 50 ทวิ จากลูกค้า ('+P.length+')</b><div class="msg">ใบกำกับที่ลูกค้าหัก ณ ที่จ่าย แต่ยังไม่ได้บันทึกหนังสือรับรอง</div>'+P.map(d=>{const c=calc(d);return '<div class="pend"><span>'+esc(d.no)+' · '+esc(d.party.name||'')+' · '+dTH(d.date)+'<small>หัก '+num(d.wht)+'% = '+fm(c.wht)+'</small></span>'+(ADMIN||ROLE?'<button class="rowb" data-rwfrom="'+d.id+'">✓ ได้รับใบแล้ว</button>':'')+'</div>';}).join('')+'</div>';}
   const sumA=L.reduce((a,d)=>{const c=pi?piCalc(d):rwCalc(d);return [a[0]+(pi?c.net:c.base),a[1]+(pi?c.vat:c.wht)];},[0,0]);
   $('acK').innerHTML='<div class="card kpi"><small>จำนวน</small><b>'+L.length+' ใบ</b></div><div class="card kpi"><small>'+(pi?'มูลค่าก่อน VAT':'ยอดเงินได้')+'</small><b>'+fm(sumA[0])+'</b></div><div class="card kpi"><small>'+(pi?'ภาษีซื้อ':'ภาษีที่ถูกหัก')+'</small><b>'+fm(sumA[1])+'</b></div>';
   $('acBox').innerHTML=pend+'<div class="card">'+(L.length?'<table class="list"><thead><tr><th class="hm">วันที่</th><th>'+(pi?'ผู้ขาย':'ผู้หักภาษี (ลูกค้า)')+' / เลขที่</th><th class="n">'+(pi?'ก่อน VAT':'เงินได้')+'</th><th class="n">'+(pi?'VAT':'ภาษีที่ถูกหัก')+'</th><th>ไฟล์</th></tr></thead><tbody>'+L.map(d=>{const c=pi?piCalc(d):rwCalc(d);
@@ -1056,7 +1057,7 @@ function drawReport(){
    +'<h3 class="rph3">ภ.ง.ด.53 — ผู้ถูกหักเป็นนิติบุคคล</h3>'+tbl(wh,R.p53.map(wrow),'<td colspan="5">รวม</td><td class="n">'+fm(R.w53[0])+'</td><td></td><td class="n">'+fm(R.w53[1])+'</td>')
    +'<h2 class="rph">4. ถูกหัก ณ ที่จ่าย <small>50 ทวิ ที่ลูกค้าส่งมาให้</small></h2>'
    +tbl([['วันที่'],['เลขที่'],['ผู้หัก (ลูกค้า)'],['เลขผู้เสียภาษี'],['เงินได้',1],['อัตรา',1],['ภาษี',1],['ไฟล์']],R.rw.map(d=>{const c=rwCalc(d);return '<tr data-open-rw="'+d.id+'"><td>'+dTH(d.date)+'</td><td>'+esc(d.extNo||'-')+'</td><td>'+esc(d.party.name||'')+'</td><td>'+esc(d.party.tax||'')+'</td><td class="n">'+fm(c.base)+'</td><td class="n">'+num(d.wht)+'%</td><td class="n">'+fm(c.wht)+'</td><td>'+fl(d)+'</td></tr>';}),'<td colspan="4">รวม</td><td class="n">'+fm(R.rws[0])+'</td><td></td><td class="n">'+fm(R.rws[1])+'</td><td></td>')
-   +(R.rwMiss.length?'<div class="card pendbox"><b>⚠ ยังไม่ได้รับ 50 ทวิ จากลูกค้า '+R.rwMiss.length+' ใบ</b>'+R.rwMiss.map(d=>'<div class="pend"><span>'+esc(d.no)+' · '+esc(d.party.name||'')+'<small>หัก '+num(d.wht)+'% = '+fm(calc(d).wht)+'</small></span>'+(canEditAcc()?'<button class="rowb" data-rwfrom2="'+d.id+'">บันทึกที่ได้รับ</button>':'')+'</div>').join('')+'</div>':'');
+   +(R.rwMiss.length?'<div class="card pendbox"><b>⚠ ยังไม่ได้รับ 50 ทวิ จากลูกค้า '+R.rwMiss.length+' ใบ</b>'+R.rwMiss.map(d=>'<div class="pend"><span>'+esc(d.no)+' · '+esc(d.party.name||'')+'<small>หัก '+num(d.wht)+'% = '+fm(calc(d).wht)+'</small></span>'+(canEditAcc()?'<button class="rowb" data-rwfrom2="'+d.id+'">✓ ได้รับใบแล้ว</button>':'')+'</div>').join('')+'</div>':'');
   const missF=R.pi.filter(d=>!(d.files||[]).length).length+R.rw.filter(d=>!(d.files||[]).length).length;
   if(missF)h='<div class="msg warn">⚠ มี '+missF+' รายการที่ยังไม่แนบไฟล์ — ตรวจก่อนส่งบัญชี</div>'+h;
   $('rpBox').innerHTML=h;
