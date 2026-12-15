@@ -54,6 +54,7 @@ main{padding:26px clamp(16px,3vw,40px) 60px}
   <div class="nh acc">ส่งบัญชี</div>
   <button class="nav acc" data-v="PI">ใบกำกับซื้อ <i id="cPI"></i></button>
   <button class="nav acc" data-v="RW">50 ทวิ ที่ถูกหัก <i id="cRW"></i></button>
+  <button class="nav acc" data-v="PR">เงินเดือน <i id="cPR"></i></button>
   <button class="nav acc" data-v="REPORT">สรุปส่งบัญชี <i id="cRP"></i></button>
   <div class="nh adm">ข้อมูล</div>
   <button class="nav adm" data-v="contacts">สมุดรายชื่อ <i id="cCT"></i></button>
@@ -116,6 +117,12 @@ table.list{width:100%;border-collapse:collapse}
   <div class="kpis" id="acK"></div>
   <div class="tools"><input id="acQ" type="search" placeholder="ค้นหาชื่อ เลขที่ เลขผู้เสียภาษี"><select id="acM"></select></div>
   <div id="acBox"></div>
+</section>
+<section id="prView" hidden>
+  <div class="head"><div><h1>เงินเดือน</h1><p>บันทึกเงินเดือนพนักงานรายเดือน หักประกันสังคมและภาษี — สรุปทั้งปีและออก 50 ทวิ ประจำปีได้</p></div><div class="hbtn"><button class="btn" id="prCopy" style="display:none">คัดลอกจากเดือนก่อน</button><button class="btn p accb" id="prNew">＋ บันทึกเงินเดือน</button></div></div>
+  <div class="tools rptools"><label class="f">เดือน<input type="month" id="prM"></label><div class="segtabs" id="prTabs"></div><span class="sp"></span><button class="btn" id="prXlsx">ดาวน์โหลด Excel ทั้งปี</button></div>
+  <div class="kpis" id="prK"></div>
+  <div id="prBox"></div>
 </section>
 <section id="rpView" hidden>
   <div class="head"><div><h1>สรุปส่งบัญชี</h1><p>รวมใบกำกับขาย ใบกำกับซื้อ หัก ณ ที่จ่ายทั้ง 2 ฝั่ง ของเดือนที่เลือก — ดาวน์โหลดส่งสำนักงานบัญชีได้</p></div></div>
@@ -256,6 +263,7 @@ body.team .accb{display:none!important}
 .pendbox{padding:12px 14px;margin-bottom:12px;border-color:var(--amb)}.pend{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}.pend small{display:block;color:var(--mut)}
 .fv{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}.fv[hidden]{display:none}.fvin{background:var(--panel);border-radius:14px;width:min(960px,100%);height:min(92vh,1200px);display:flex;flex-direction:column;overflow:hidden}.fvbar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}.fvbar b{margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fvin img{max-width:100%;max-height:100%;object-fit:contain;margin:auto;display:block;flex:1;min-height:0}.fvin iframe{flex:1;border:0;width:100%}.fvin .empty{margin:auto}
 .rptools{align-items:flex-end;flex-wrap:wrap;gap:10px}.rptools .f{min-width:170px}.rptools .sp{flex:1}
+.segtabs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}.segtabs button{border:0;background:transparent;padding:8px 14px;min-height:40px;font-size:14px}.segtabs button.on{background:var(--wine2);color:#fff}.hbtn{display:flex;gap:8px;flex-wrap:wrap}
 .rph{font-size:17px;margin:22px 0 8px;color:var(--wine2)}.rph small{font-size:13px;color:var(--mut);font-weight:400;margin-left:6px}.rph3{font-size:14px;margin:12px 0 6px}
 .rpt{overflow-x:auto}.list.rp{min-width:760px}.list.rp td{white-space:nowrap}.list.rp td,.list.rp th{padding:8px 10px;font-size:13px}.list.rp tfoot td{font-weight:600;border-top:2px solid var(--line)}.list.rp tr.void td{color:var(--mut)}.emptyrow{color:var(--mut);text-align:center}
 .msg.warn{color:var(--red);font-weight:500;margin-bottom:6px}
@@ -367,11 +375,11 @@ function blank(type,from){
 let VIEW='QT',CUR=null;
 function setView(v){
   VIEW=v;document.querySelectorAll('.nav[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  $('listView').hidden=!T[v];$('ctView').hidden=v!=='contacts';$('pdView').hidden=v!=='products';$('apView').hidden=v!=='AP';$('acView').hidden=!(v==='PI'||v==='RW');$('rpView').hidden=v!=='REPORT';
-  if(T[v])drawList();else if(v==='contacts')drawCt();else if(v==='AP')drawAP();else if(v==='PI'||v==='RW')drawAcc(v);else if(v==='REPORT')drawReport();else drawPd();
+  $('listView').hidden=!T[v];$('ctView').hidden=v!=='contacts';$('pdView').hidden=v!=='products';$('apView').hidden=v!=='AP';$('acView').hidden=!(v==='PI'||v==='RW');$('rpView').hidden=v!=='REPORT';$('prView').hidden=v!=='PR';
+  if(T[v])drawList();else if(v==='contacts')drawCt();else if(v==='AP')drawAP();else if(v==='PI'||v==='RW')drawAcc(v);else if(v==='REPORT')drawReport();else if(v==='PR')drawPR();else drawPd();
   try{history.replaceState(null,'',location.pathname+location.search+'#'+v.toLowerCase())}catch(e){}
 }
-function counts(){Object.keys(T).concat(['PI','RW']).forEach(k=>$('c'+k).textContent=S.docs.filter(d=>d.type===k).length||'');if(typeof rpData==='function'){const pm=prevMonth();$('cRP').textContent=MARKS[pm]?'✓':'';}$('cAP').textContent=apList(false).length||'';$('cCT').textContent=allContacts().length||'';$('cPD').textContent=CATALOG.length;}
+function counts(){Object.keys(T).concat(['PI','RW','PR']).forEach(k=>$('c'+k).textContent=S.docs.filter(d=>d.type===k).length||'');if(typeof rpData==='function'){const pm=prevMonth();$('cRP').textContent=MARKS[pm]?'✓':'';}$('cAP').textContent=apList(false).length||'';$('cCT').textContent=allContacts().length||'';$('cPD').textContent=CATALOG.length;}
 function drawList(){
   const t=T[VIEW];$('lTitle').textContent=t.t;
   $('lSub').textContent={QT:'เอกสารจริงที่ส่งลูกค้า — ราคาผ่านแล้วค่อยออกตรงนี้ ดึงรายการจากใบเสนอราคาในชีตได้',BL:'วางบิลจากใบเสนอราคา ติดตามยอดค้างรับ',IV:'ออกเมื่อรับเงิน เลขรันต่อเนื่อง ห้ามลบ ยกเลิกได้อย่างเดียว',PO:'สั่งงานช่าง/ซัพ ใช้ราคาทุน — JUMP จะเห็นเฉพาะใบของตัวเอง',WT:'ออกเมื่อจ่ายเงินช่าง/ซัพที่ต้องหักภาษี'}[VIEW];
@@ -626,6 +634,7 @@ function drawPaper(d,target){
     h+=money(c2.sub,row,468,477)+money(c2.wht,row,538,548);
     h+=money(c2.sub,617,468,477)+money(c2.wht,617,538,548);
     h+=at(164,636,'('+bahtText(c2.wht)+')',{s:10.5});
+    if(num(d.sso)>0)h+=at(377,659,fm(d.sso),{al:'c',s:9});
     h+=chk(106,677);
     if(dd[2])h+=at(286,767,String(+dd[2]),{al:'c',s:8})+at(316,767,String(+dd[1]),{al:'c',s:8})+at(355,767,String(+dd[0]+543),{al:'c',s:8});
     if(d.signedBy&&SIGS[d.signedBy])h+='<img class="wf" src="'+SIGS[d.signedBy]+'" alt="" style="left:'+(300*K).toFixed(1)+'px;top:'+(727*K).toFixed(1)+'px;height:'+(32*K).toFixed(1)+'px;max-width:'+(120*K).toFixed(1)+'px">';
@@ -850,7 +859,7 @@ function load(){
     $('who').textContent=(USER?USER+' · ':'')+(ADMIN?'ดูและแก้ได้ทั้งหมด':ROLE==='acct'?'ฝ่ายบัญชี · รวบรวมเอกสารส่งบัญชี':'เห็นเฉพาะใบสั่งซื้อของ '+TEAM);
     const h=(location.hash||'').slice(1),hu=h.toUpperCase();
     let v=(T[hu]||ACC_VIEWS.includes(hu))?hu:({CONTACTS:'contacts',PRODUCTS:'products',AP:'AP'}[hu]||(ADMIN?'QT':ROLE==='acct'?'REPORT':'AP'));
-    if(ROLE==='acct'&&!['IV','WT','PI','RW','REPORT'].includes(v))v='REPORT';else if(!ADMIN&&!ROLE&&!['PO','WT','AP'].includes(v))v='AP';
+    if(ROLE==='acct'&&!['IV','WT','PI','RW','REPORT','PR'].includes(v))v='REPORT';else if(!ADMIN&&!ROLE&&!['PO','WT','AP'].includes(v))v='AP';
     setView(v);
     const m=h.match(/^d-(\w+)/);if(m){const dd=S.docs.find(x=>x.id===m[1]);if(dd)openEd(dd);}
   }).catch(()=>{$('who').textContent='โหลดไม่สำเร็จ';toast('ต่อระบบไม่ได้ ลองรีเฟรชอีกครั้ง',4000);});
@@ -859,7 +868,7 @@ function load(){
 load();
 window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='s'&&CUR){e.preventDefault();$('edSave').click();}});
 /* ===================== ส่งบัญชี (ใบกำกับซื้อ / 50 ทวิ ที่ถูกหัก / สรุปรายเดือน) ===================== */
-const ACC_VIEWS=['PI','RW','REPORT'];
+const ACC_VIEWS=['PI','RW','REPORT','PR'];
 const ymOf=s=>String(s||'').slice(0,7);
 const thMonth=ym=>{if(!ym)return '';const [y,m]=ym.split('-');return ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][+m-1]+' '+(+y+543);};
 const prevMonth=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+pad(d.getMonth()+1,2);};
@@ -1016,15 +1025,15 @@ function rpData(m){
   const iv=S.docs.filter(d=>d.type==='IV'&&live(d)&&ymOf(d.date)===m).sort((a,b)=>(a.date+a.no).localeCompare(b.date+b.no));
   const ivVat=iv.filter(d=>d.vat!=='none'),ivNo=iv.filter(d=>d.vat==='none');
   const pi=S.docs.filter(d=>d.type==='PI'&&taxM(d)===m).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-  const wt=S.docs.filter(d=>d.type==='WT'&&live(d)&&d.status!=='void'&&ymOf(d.paidOn||d.date)===m).sort((a,b)=>(a.paidOn||a.date).localeCompare(b.paidOn||b.date));
-  const p1=wt.filter(isSal),wo=wt.filter(d=>!isSal(d)),p3=wo.filter(d=>(d.party||{}).kind==='บุคคลธรรมดา'),p53=wo.filter(d=>(d.party||{}).kind!=='บุคคลธรรมดา');
+  const wt=S.docs.filter(d=>d.type==='WT'&&live(d)&&d.status!=='void'&&!d.annual&&!isSal(d)&&ymOf(d.paidOn||d.date)===m).sort((a,b)=>(a.paidOn||a.date).localeCompare(b.paidOn||b.date));
+  const p1=S.docs.filter(d=>d.type==='PR'&&prMonthOf(d)===m),wo=wt,p3=wo.filter(d=>(d.party||{}).kind==='บุคคลธรรมดา'),p53=wo.filter(d=>(d.party||{}).kind!=='บุคคลธรรมดา');
   const rw=S.docs.filter(d=>d.type==='RW'&&taxM(d)===m).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   const rwMiss=iv.filter(d=>d.status!=='void'&&num(d.wht)>0&&!S.docs.some(r=>r.type==='RW'&&r.src===d.id));
   const sv=ivVat.filter(d=>d.status!=='void').reduce((a,d)=>{const c=calc(d);return [a[0]+c.net,a[1]+c.vat];},[0,0]);
   const pv=pi.reduce((a,d)=>{const c=piCalc(d);return [a[0]+c.net,a[1]+c.vat];},[0,0]);
   const wsum=L=>L.reduce((a,d)=>{const c=calc(d);return [a[0]+c.net,a[1]+c.wht];},[0,0]);
   const rws=rw.reduce((a,d)=>{const c=rwCalc(d);return [a[0]+c.base,a[1]+c.wht];},[0,0]);
-  return {iv,ivVat,ivNo,pi,wt,p1,w1:wsum(p1).map(r2),p3,p53,rw,rwMiss,sv:sv.map(r2),pv:pv.map(r2),w3:wsum(p3).map(r2),w53:wsum(p53).map(r2),rws:rws.map(r2)};
+  return {iv,ivVat,ivNo,pi,wt,p1,w1:p1.reduce((a,d)=>{const c=prCalc(d);return [a[0]+c.gross,a[1]+c.tax,a[2]+c.sso];},[0,0,0]).map(r2),p3,p53,rw,rwMiss,sv:sv.map(r2),pv:pv.map(r2),w3:wsum(p3).map(r2),w53:wsum(p53).map(r2),rws:rws.map(r2)};
 }
 function drawReport(){
   if(!$('rpM').value)$('rpM').value=prevMonth();
@@ -1042,7 +1051,7 @@ function drawReport(){
   const wrow=d=>{const c=calc(d);return '<tr data-open-iv="'+d.id+'"><td>'+dTH(d.paidOn||d.date)+'</td><td>'+esc(d.no)+'</td><td>'+esc(d.party.name||'')+'</td><td>'+esc(d.party.tax||'')+'</td><td>'+esc(String((d.items[0]||{}).name||'').replace(/\s*\(.*$/,''))+'</td><td class="n">'+fm(c.net)+'</td><td class="n">'+(isSal(d)?'-':num(d.wht)+'%')+'</td><td class="n">'+fm(c.wht)+'</td></tr>';};
   const wh=[['วันที่จ่าย'],['เลขที่'],['ผู้ถูกหัก'],['เลขผู้เสียภาษี'],['ประเภทเงินได้'],['ยอดจ่าย',1],['อัตรา',1],['ภาษี',1]];
   h+='<h2 class="rph">3. หัก ณ ที่จ่าย ที่เราหักและต้องนำส่ง <small>ยื่นภายในวันที่ 7 ของเดือนถัดไป (ยื่นออนไลน์ได้ถึงวันที่ 15)</small></h2>'
-   +'<h3 class="rph3">ภ.ง.ด.1 — เงินเดือน / ค่าจ้างพนักงาน</h3>'+tbl(wh,R.p1.map(wrow),'<td colspan="5">รวม</td><td class="n">'+fm(R.w1[0])+'</td><td></td><td class="n">'+fm(R.w1[1])+'</td>')
+   +'<h3 class="rph3">ภ.ง.ด.1 — เงินเดือน / ค่าจ้างพนักงาน</h3>'+tbl([['วันที่จ่าย'],['พนักงาน'],['เลขประจำตัว'],['เงินได้',1],['ประกันสังคม',1],['ภาษี',1]],R.p1.map(d=>{const c=prCalc(d);return '<tr><td>'+dTH(d.date)+'</td><td>'+esc((d.party||{}).name||'')+'</td><td>'+esc((d.party||{}).tax||'')+'</td><td class="n">'+fm(c.gross)+'</td><td class="n">'+fm(c.sso)+'</td><td class="n">'+fm(c.tax)+'</td></tr>';}),'<td colspan="3">รวม</td><td class="n">'+fm(R.w1[0])+'</td><td class="n">'+fm(R.w1[2])+'</td><td class="n">'+fm(R.w1[1])+'</td>')
    +'<h3 class="rph3">ภ.ง.ด.3 — ผู้ถูกหักเป็นบุคคลธรรมดา (ฟรีแลนซ์ / ช่าง)</h3>'+tbl(wh,R.p3.map(wrow),'<td colspan="5">รวม</td><td class="n">'+fm(R.w3[0])+'</td><td></td><td class="n">'+fm(R.w3[1])+'</td>')
    +'<h3 class="rph3">ภ.ง.ด.53 — ผู้ถูกหักเป็นนิติบุคคล</h3>'+tbl(wh,R.p53.map(wrow),'<td colspan="5">รวม</td><td class="n">'+fm(R.w53[0])+'</td><td></td><td class="n">'+fm(R.w53[1])+'</td>')
    +'<h2 class="rph">4. ถูกหัก ณ ที่จ่าย <small>50 ทวิ ที่ลูกค้าส่งมาให้</small></h2>'
@@ -1065,11 +1074,11 @@ const XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min
 function rpWorkbook(m){
   const R=rpData(m),wb=XLSX.utils.book_new(),add=(name,aoa,w)=>{const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=(w||[]).map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,name);};
   const vatPay=r2(R.sv[1]-R.pv[1]);
-  add('สรุป',[['สรุปส่งบัญชี บริษัท นิว ทีอาร์ ซัพพลาย จำกัด'],['เดือน',thMonth(m)],[],['ภาษีขาย (มูลค่า)',R.sv[0]],['ภาษีขาย (VAT)',R.sv[1]],['ภาษีซื้อ (มูลค่า)',R.pv[0]],['ภาษีซื้อ (VAT)',R.pv[1]],[vatPay>=0?'VAT ต้องชำระ':'VAT ขอคืน/ยกไป',Math.abs(vatPay)],[],['ภ.ง.ด.1 ยอดจ่าย',R.w1[0]],['ภ.ง.ด.1 ภาษี',R.w1[1]],['ภ.ง.ด.3 ยอดจ่าย',R.w3[0]],['ภ.ง.ด.3 ภาษี',R.w3[1]],['ภ.ง.ด.53 ยอดจ่าย',R.w53[0]],['ภ.ง.ด.53 ภาษี',R.w53[1]],[],['ถูกหัก ณ ที่จ่าย (เงินได้)',R.rws[0]],['ถูกหัก ณ ที่จ่าย (ภาษี)',R.rws[1]],[],['ส่งบัญชีแล้ว',MARKS[m]?MARKS[m].by+' '+MARKS[m].at:'ยัง']],[30,20]);
+  add('สรุป',[['สรุปส่งบัญชี บริษัท นิว ทีอาร์ ซัพพลาย จำกัด'],['เดือน',thMonth(m)],[],['ภาษีขาย (มูลค่า)',R.sv[0]],['ภาษีขาย (VAT)',R.sv[1]],['ภาษีซื้อ (มูลค่า)',R.pv[0]],['ภาษีซื้อ (VAT)',R.pv[1]],[vatPay>=0?'VAT ต้องชำระ':'VAT ขอคืน/ยกไป',Math.abs(vatPay)],[],['ภ.ง.ด.1 ยอดจ่าย',R.w1[0]],['ภ.ง.ด.1 ภาษี',R.w1[1]],['ประกันสังคม (ลูกจ้าง)',R.w1[2]],['ภ.ง.ด.3 ยอดจ่าย',R.w3[0]],['ภ.ง.ด.3 ภาษี',R.w3[1]],['ภ.ง.ด.53 ยอดจ่าย',R.w53[0]],['ภ.ง.ด.53 ภาษี',R.w53[1]],[],['ถูกหัก ณ ที่จ่าย (เงินได้)',R.rws[0]],['ถูกหัก ณ ที่จ่าย (ภาษี)',R.rws[1]],[],['ส่งบัญชีแล้ว',MARKS[m]?MARKS[m].by+' '+MARKS[m].at:'ยัง']],[30,20]);
   add('ภาษีขาย',[['วันที่','เลขที่','ลูกค้า','เลขผู้เสียภาษี','สาขา','มูลค่า','VAT','รวม','สถานะ']].concat(R.ivVat.map(d=>{const c=calc(d),v=d.status==='void';return [dTH(d.date),d.no,d.party.name||'',d.party.tax||'',d.party.branch||'',v?0:c.net,v?0:c.vat,v?0:c.total,v?'ยกเลิก':''];})),[11,15,36,16,14,13,11,13,8]);
   add('ภาษีซื้อ',[['วันที่','เลขที่ใบกำกับ','ผู้ขาย','เลขผู้เสียภาษี','สาขา','รายการ','มูลค่า','VAT','รวม','ไฟล์แนบ']].concat(R.pi.map(d=>{const c=piCalc(d);return [dTH(d.date),d.extNo||'',d.party.name||'',d.party.tax||'',d.party.branch||'',(d.items[0]||{}).name||'',c.net,c.vat,c.total,(d.files||[]).length];})),[11,15,32,16,14,24,13,11,13,8]);
   const wa=L=>[['วันที่จ่าย','เลขที่','ผู้ถูกหัก','เลขผู้เสียภาษี','ที่อยู่','ประเภทเงินได้','ยอดจ่าย','อัตรา %','ภาษี']].concat(L.map(d=>{const c=calc(d);return [dTH(d.paidOn||d.date),d.no,d.party.name||'',d.party.tax||'',[d.party.addr,d.party.zip].filter(Boolean).join(' '),(d.items[0]||{}).name||'',c.net,num(d.wht),c.wht];}));
-  add('ภ.ง.ด.1',wa(R.p1),[11,15,30,16,40,30,13,8,11]);add('ภ.ง.ด.3',wa(R.p3),[11,15,30,16,40,30,13,8,11]);add('ภ.ง.ด.53',wa(R.p53),[11,15,30,16,40,30,13,8,11]);
+  add('ภ.ง.ด.1',[['วันที่จ่าย','พนักงาน','เลขประจำตัว','ที่อยู่','เงินได้','ประกันสังคม','ภาษี']].concat(R.p1.map(d=>{const c=prCalc(d),q=d.party||{};return [dTH(d.date),q.name||'',q.tax||'',[q.addr,q.zip].filter(Boolean).join(' '),c.gross,c.sso,c.tax];})),[11,26,16,40,12,11,10]);add('ภ.ง.ด.3',wa(R.p3),[11,15,30,16,40,30,13,8,11]);add('ภ.ง.ด.53',wa(R.p53),[11,15,30,16,40,30,13,8,11]);
   add('ถูกหัก ณ ที่จ่าย',[['วันที่','เลขที่','ผู้หัก (ลูกค้า)','เลขผู้เสียภาษี','เงินได้','อัตรา %','ภาษี','อ้างอิง','ไฟล์แนบ']].concat(R.rw.map(d=>{const c=rwCalc(d);return [dTH(d.date),d.extNo||'',d.party.name||'',d.party.tax||'',c.base,num(d.wht),c.wht,d.ref||'',(d.files||[]).length];})),[11,15,32,16,13,8,11,15,8]);
   return wb;
 }
@@ -1101,6 +1110,117 @@ function piFromPay(po,pay,info){
   const doc={id:newId(),type:'PI',no:'',date:info.date||pay.date,status:'sent',party:Object.assign({},po.party,{name:(po.party||{}).name||supOf(po)}),extNo:info.no,items:[{name:po.job||'ค่าจ้างทำของ',qty:1,unit:'',price:pay.net,disc:0}],vat:pay.vat>0?'ex':'none',vatAmt:pay.vat>0?pay.vat:'',taxMonth:ymOf(info.date||pay.date),src:po.id,ref:po.no,files:info.files,note:pay.note||''};
   return post({action:'docSave',doc}).then(r=>{if(r.ok){S.docs.push(r.doc);return r.doc;}toast('บันทึกใบกำกับซื้อไม่สำเร็จ: '+(r.error||''),4000);return null;});
 }
+
+/* ===================== เงินเดือน (PR) — 15 ธ.ค. 2569 ===================== */
+/* เพดานค่าจ้างประกันสังคม ม.33: ≤2568 15,000 · 2569–2571 17,500 · 2572–2574 20,000 · 2575+ 23,000 (ขั้นต่ำ 1,650) อัตราลูกจ้าง 5% */
+const ssoCap=y=>y<=2025?15000:y<=2028?17500:y<=2031?20000:23000;
+const ssoOf=(wage,ym)=>{const y=+String(ym||today()).slice(0,4);return r2(Math.min(Math.max(num(wage),1650),ssoCap(y))*.05);};
+const prGross=d=>r2(num(d.salary)+num(d.ot)+num(d.bonus));
+const prCalc=d=>{const g=prGross(d),sso=r2(num(d.sso)),tax=r2(num(d.whtAmt)),ded=r2(num(d.dedOther));return {gross:g,sso,tax,ded,net:r2(g-sso-tax-ded)};};
+/* ภาษีเงินเดือนแบบประมาณ: เงินได้ทั้งปี − ค่าใช้จ่าย 50% (ไม่เกิน 100,000) − ส่วนตัว 60,000 − ประกันสังคมทั้งปี แล้วคิดอัตราก้าวหน้า หาร 12 */
+function prTaxEst(monthly,ssoM){const inc=num(monthly)*12,net=Math.max(0,inc-Math.min(inc*.5,100000)-60000-num(ssoM)*12);
+  const B=[[150000,0],[300000,.05],[500000,.10],[750000,.15],[1000000,.20],[2000000,.25],[5000000,.30],[Infinity,.35]];let t=0,lo=0;
+  for(const [hi,r] of B){if(net>lo)t+=(Math.min(net,hi)-lo)*r;lo=hi;}return r2(t/12);}
+const prMonthOf=d=>d.month||ymOf(d.date);
+const thMonthShort=ym=>{const [y,m]=String(ym).split('-');return ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][+m-1]+' '+String(+y+543).slice(2);};
+let PRTAB='m';
+
+function drawPR(){
+  if(!$('prM').value)$('prM').value=ymOf(today());
+  const m=$('prM').value,y=m.slice(0,4);
+  $('prTabs').innerHTML='<button class="'+(PRTAB==='m'?'on':'')+'" data-prt="m">รายเดือน · '+thMonth(m)+'</button><button class="'+(PRTAB==='y'?'on':'')+'" data-prt="y">สรุปทั้งปี '+(+y+543)+'</button>';
+  if(PRTAB==='y'){drawPRYear(y);return;}
+  const L=S.docs.filter(d=>d.type==='PR'&&prMonthOf(d)===m).sort((a,b)=>((a.party||{}).name||'').localeCompare((b.party||{}).name||'','th'));
+  const T0=L.reduce((a,d)=>{const c=prCalc(d);return [a[0]+c.gross,a[1]+c.sso,a[2]+c.tax,a[3]+c.net];},[0,0,0,0]).map(r2);
+  $('prK').innerHTML=[['พนักงาน',L.length+' คน',1],['รวมเงินได้',T0[0]],['ประกันสังคม (ลูกจ้าง 5%)',T0[1]],['ภาษีหัก ณ ที่จ่าย (ภ.ง.ด.1)',T0[2]],['จ่ายสุทธิ',T0[3]]].map(k=>'<div class="card kpi"><small>'+k[0]+'</small><b>'+(k[2]?k[1]:fm(k[1]))+'</b></div>').join('');
+  const prev=S.docs.filter(d=>d.type==='PR'&&prMonthOf(d)===prevYm(m));
+  $('prCopy').style.display=(canEditAcc()&&prev.length&&prev.some(p=>!L.some(d=>(d.party||{}).name===(p.party||{}).name)))?'':'none';
+  $('prBox').innerHTML='<div class="card rpt">'+(L.length?'<table class="list rp"><thead><tr><th>พนักงาน</th><th class="n">เงินเดือน</th><th class="n">OT / อื่นๆ</th><th class="n">รวมเงินได้</th><th class="n">ประกันสังคม</th><th class="n">ภาษี</th><th class="n">หักอื่น</th><th class="n">จ่ายสุทธิ</th><th>วันที่จ่าย</th></tr></thead><tbody>'
+    +L.map(d=>{const c=prCalc(d);return '<tr data-pr="'+d.id+'"><td>'+esc((d.party||{}).name||'')+'</td><td class="n">'+fm(d.salary)+'</td><td class="n">'+fm(num(d.ot)+num(d.bonus))+'</td><td class="n">'+fm(c.gross)+'</td><td class="n">'+fm(c.sso)+'</td><td class="n">'+fm(c.tax)+'</td><td class="n">'+fm(c.ded)+'</td><td class="n"><b>'+fm(c.net)+'</b></td><td>'+dTH(d.date)+'</td></tr>';}).join('')
+    +'</tbody><tfoot><tr><td>รวม</td><td></td><td></td><td class="n">'+fm(T0[0])+'</td><td class="n">'+fm(T0[1])+'</td><td class="n">'+fm(T0[2])+'</td><td></td><td class="n">'+fm(T0[3])+'</td><td></td></tr></tfoot></table>'
+    :'<div class="empty">ยังไม่มีเงินเดือนเดือน '+thMonth(m)+(prev.length&&canEditAcc()?' — กด "คัดลอกจากเดือนก่อน" ได้':'')+'</div>')+'</div>'
+    +(L.length?'<div class="msg">นายจ้างสมทบประกันสังคมอีก '+fm(T0[1])+' (เท่ากับส่วนลูกจ้าง) · ยื่น สปส.1-10 และ ภ.ง.ด.1 ภายในวันที่ 15 ของเดือนถัดไป (ภ.ง.ด.1 ยื่นกระดาษภายในวันที่ 7)</div>':'');
+  counts();
+}
+const prevYm=m=>{const [y,mo]=m.split('-').map(Number);const d=new Date(y,mo-2,1);return d.getFullYear()+'-'+pad(d.getMonth()+1,2);};
+function prYearRows(y){
+  const G={};S.docs.filter(d=>d.type==='PR'&&prMonthOf(d).slice(0,4)===y).forEach(d=>{const k=(d.party||{}).name||'-';const c=prCalc(d);
+    const g=G[k]=G[k]||{party:d.party,months:[],gross:0,sso:0,tax:0,net:0};g.months.push(prMonthOf(d));g.gross+=c.gross;g.sso+=c.sso;g.tax+=c.tax;g.net+=c.net;if(d.party&&d.party.tax)g.party=d.party;});
+  return Object.keys(G).sort((a,b)=>a.localeCompare(b,'th')).map(k=>Object.assign(G[k],{name:k,gross:r2(G[k].gross),sso:r2(G[k].sso),tax:r2(G[k].tax),net:r2(G[k].net)}));
+}
+const prCertOf=(y,name)=>S.docs.find(d=>d.type==='WT'&&d.annual===y&&(d.party||{}).name===name&&d.status!=='void');
+function drawPRYear(y){
+  const R=prYearRows(y),T0=R.reduce((a,g)=>[a[0]+g.gross,a[1]+g.sso,a[2]+g.tax],[0,0,0]).map(r2);
+  $('prCopy').style.display='none';
+  $('prK').innerHTML=[['พนักงาน',R.length+' คน',1],['รวมเงินได้ทั้งปี',T0[0]],['ประกันสังคมทั้งปี',T0[1]],['ภาษีหักทั้งปี',T0[2]]].map(k=>'<div class="card kpi"><small>'+k[0]+'</small><b>'+(k[2]?k[1]:fm(k[1]))+'</b></div>').join('');
+  $('prBox').innerHTML='<div class="card rpt">'+(R.length?'<table class="list rp"><thead><tr><th>พนักงาน</th><th>เลขประจำตัว</th><th>เดือนที่จ่าย</th><th class="n">เงินได้ทั้งปี</th><th class="n">ประกันสังคม</th><th class="n">ภาษีหัก</th><th>50 ทวิ ประจำปี</th></tr></thead><tbody>'
+    +R.map(g=>{const c=prCertOf(y,g.name);return '<tr><td>'+esc(g.name)+'</td><td>'+esc((g.party||{}).tax||'')+((g.party||{}).tax?'':'<span class="miss">ยังไม่มี</span>')+'</td><td>'+g.months.length+' เดือน<small>'+[...new Set(g.months)].sort().map(thMonthShort).join(', ')+'</small></td><td class="n">'+fm(g.gross)+'</td><td class="n">'+fm(g.sso)+'</td><td class="n">'+fm(g.tax)+'</td><td>'+(c?'<button class="rowb" data-prcert-open="'+c.id+'">'+esc(c.no)+'</button>':canEditAcc()&&ADMIN?'<button class="rowb" data-prcert="'+esc(g.name)+'">ออก 50 ทวิ</button>':'<span class="msg">ยังไม่ออก</span>')+'</td></tr>';}).join('')
+    +'</tbody><tfoot><tr><td colspan="3">รวม</td><td class="n">'+fm(T0[0])+'</td><td class="n">'+fm(T0[1])+'</td><td class="n">'+fm(T0[2])+'</td><td></td></tr></tfoot></table>':'<div class="empty">ยังไม่มีเงินเดือนในปี '+(+y+543)+'</div>')+'</div>'
+    +'<div class="msg">50 ทวิ ของพนักงานออกปีละครั้ง (ภายในสิ้นเดือน ก.พ. ปีถัดไป) ใช้ยอดรวมทั้งปีจากตารางนี้ · นายจ้างยื่น ภ.ง.ด.1ก สรุปทั้งปีพร้อมกัน — ดาวน์โหลด Excel ส่งบัญชีได้</div>';
+}
+$('prM').addEventListener('change',drawPR);
+$('prView').addEventListener('click',e=>{
+  const tb=e.target.closest('[data-prt]');if(tb){PRTAB=tb.dataset.prt;drawPR();return;}
+  const tr=e.target.closest('tr[data-pr]');if(tr){prDlg(S.docs.find(x=>x.id===tr.dataset.pr));return;}
+  const co=e.target.closest('[data-prcert-open]');if(co){openEd(S.docs.find(x=>x.id===co.dataset.prcertOpen));return;}
+  const ce=e.target.closest('[data-prcert]');if(ce){prCert($('prM').value.slice(0,4),ce.dataset.prcert,ce);return;}
+});
+$('prNew').addEventListener('click',()=>prDlg(null));
+$('prCopy').addEventListener('click',e=>{const m=$('prM').value,pm=prevYm(m),have=S.docs.filter(d=>d.type==='PR'&&prMonthOf(d)===m).map(d=>(d.party||{}).name);
+  const src=S.docs.filter(d=>d.type==='PR'&&prMonthOf(d)===pm&&!have.includes((d.party||{}).name));
+  ask('คัดลอกเงินเดือน','สร้างเงินเดือน '+thMonth(m)+' ให้ '+src.length+' คน จากเดือน '+thMonth(pm)+' (เงินเดือนเท่าเดิม ไม่รวม OT/โบนัส) แล้วค่อยแก้รายคนได้',[['คัดลอก',async()=>{
+    const b=$('prCopy');b.disabled=true;let n=0;
+    for(const p of src){const d=Object.assign({},p,{id:newId(),no:'',month:m,date:m+'-'+(String(p.date||'').slice(8,10)||'25'),ot:0,bonus:0,dedOther:0,note:''});
+      d.sso=ssoOf(num(d.salary),m);d.items=[{name:'เงินเดือน '+thMonth(m),qty:1,unit:'',price:prGross(d),disc:0}];
+      const r=await post({action:'docSave',doc:d});if(r.ok){S.docs.push(r.doc);n++;}else toast('คัดลอก '+((p.party||{}).name)+' ไม่สำเร็จ: '+(r.error||''),4000);b.textContent='กำลังคัดลอก '+n+'/'+src.length+' …';}
+    b.disabled=false;b.textContent='คัดลอกจากเดือนก่อน';drawPR();toast('คัดลอกแล้ว '+n+' คน');}]]);});
+
+function prDlg(d){
+  const isNew=!d,m=$('prM').value||ymOf(today());
+  d=d||{id:newId(),type:'PR',no:'',month:m,date:m+'-25',status:'sent',party:{},salary:'',ot:0,bonus:0,dedOther:0,sso:'',whtAmt:'',vat:'none',items:[],note:''};
+  accFrame(isNew?'บันทึกเงินเดือน':'เงินเดือน · '+esc((d.party||{}).name||'')+' · '+thMonth(prMonthOf(d)),
+    partyFields(d.party||{},'พนักงาน')
+    +'<div class="g2" style="margin-top:8px"><label class="f">เดือน<input id="pr_m" type="month" value="'+esc(prMonthOf(d))+'"></label><label class="f">วันที่จ่าย<input id="pr_date" type="date" value="'+esc(d.date)+'"></label></div>'
+    +'<div class="g2" style="margin-top:8px"><label class="f">เงินเดือน<input id="pr_sal" inputmode="decimal" value="'+esc(d.salary)+'"></label><label class="f">OT / ค่าล่วงเวลา<input id="pr_ot" inputmode="decimal" value="'+esc(d.ot||'')+'"></label></div>'
+    +'<div class="g2" style="margin-top:8px"><label class="f">โบนัส / เงินได้อื่น<input id="pr_bonus" inputmode="decimal" value="'+esc(d.bonus||'')+'"></label><label class="f">หักอื่นๆ (เบิกล่วงหน้า ฯลฯ)<input id="pr_ded" inputmode="decimal" value="'+esc(d.dedOther||'')+'"></label></div>'
+    +'<div class="g2" style="margin-top:8px"><label class="f">ประกันสังคม (5%)<input id="pr_sso" inputmode="decimal" value="'+esc(d.sso)+'"></label><label class="f">ภาษีหัก ณ ที่จ่าย<span style="display:flex;gap:6px"><input id="pr_tax" inputmode="decimal" value="'+esc(d.whtAmt)+'" style="flex:1"><button type="button" class="btn" id="pr_est" title="ประมาณจากเงินเดือน หักค่าใช้จ่าย 50% (ไม่เกินแสน) ส่วนตัว 6 หมื่น และประกันสังคม">คำนวณ</button></span></label></div>'
+    +'<div class="tot" id="pr_tot" style="margin-top:8px"></div>'
+    +'<label class="f" style="margin-top:8px">หมายเหตุ<input id="pr_note" value="'+esc(d.note||'')+'"></label>',isNew);
+  $('acFiles').closest('.f').style.display='none';
+  if(!canEditAcc())$('dlgIn').querySelectorAll('input,button#pr_est').forEach(x=>x.disabled=true);
+  bindParty();
+  let ssoT=!isNew&&d.sso!=='';
+  const tot=()=>{const o={salary:$('pr_sal').value,ot:$('pr_ot').value,bonus:$('pr_bonus').value,dedOther:$('pr_ded').value};
+    if(!ssoT)$('pr_sso').value=num(o.salary)?ssoOf(num(o.salary)+num(o.ot),$('pr_m').value):'';
+    o.sso=$('pr_sso').value;o.whtAmt=$('pr_tax').value;const c=prCalc(o);
+    $('pr_tot').innerHTML='<div><span>รวมเงินได้</span><span>'+fm(c.gross)+'</span></div><div><span>หักประกันสังคม · ภาษี · อื่นๆ</span><span>'+fm(c.sso+c.tax+c.ded)+'</span></div><div class="big"><span>จ่ายสุทธิ</span><span>'+fm(c.net)+'</span></div>';return Object.assign(o,{c});};
+  tot();['pr_sal','pr_ot','pr_bonus','pr_ded','pr_tax'].forEach(id=>$(id).oninput=tot);$('pr_sso').oninput=()=>{ssoT=true;tot();};$('pr_m').onchange=tot;
+  $('pr_est').onclick=()=>{const s=num($('pr_sal').value)+num($('pr_ot').value);$('pr_tax').value=prTaxEst(s,num($('pr_sso').value));tot();toast('ประมาณภาษีจากเงินเดือนเดือนนี้ × 12 — ตรวจกับบัญชีอีกครั้ง',3500);};
+  $('dlgIn').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='x'){$('dlg').hidden=true;return;}if(a==='del'){accDel(d);return;}
+    const o=tot(),party=readParty(isNew?null:d.party),mm=$('pr_m').value;
+    if(!party.name){toast('เลือกพนักงานก่อน');return;}if(num(o.salary)<=0&&o.c.gross<=0){toast('ใส่เงินเดือน');return;}
+    if(isNew&&S.docs.some(x=>x.type==='PR'&&prMonthOf(x)===mm&&(x.party||{}).name===party.name)){toast(party.name+' มีเงินเดือนเดือนนี้แล้ว');return;}
+    const doc=Object.assign({},d,{party,month:mm,date:$('pr_date').value||mm+'-25',salary:num(o.salary),ot:num(o.ot),bonus:num(o.bonus),dedOther:num(o.dedOther),sso:num(o.sso),whtAmt:num(o.whtAmt),vat:'none',
+      items:[{name:'เงินเดือน '+thMonth(mm),qty:1,unit:'',price:o.c.gross,disc:0}],note:$('pr_note').value.trim(),status:'sent'});
+    accSave(doc,b,isNew);};
+}
+function prCert(y,name,btn){
+  const g=prYearRows(y).find(x=>x.name===name);if(!g)return;
+  if(!(g.party||{}).tax){toast('ใส่เลขประจำตัวผู้เสียภาษีของ '+name+' ในสมุดรายชื่อก่อน',4000);return;}
+  ask('ออก 50 ทวิ ประจำปี','ออกหนังสือรับรองหัก ณ ที่จ่ายปี '+(+y+543)+' ให้ '+name+' เงินได้ '+fm(g.gross)+' ภาษี '+fm(g.tax)+' ประกันสังคม '+fm(g.sso),[['ออก',()=>{
+    const date=today(),d={id:newId(),type:'WT',no:'',date,paidOn:y+'-12-31',status:'sent',annual:y,party:Object.assign({},g.party,{kind:'บุคคลธรรมดา'}),job:'',items:[{name:INCOME[3],desc:'ประจำปี '+(+y+543),qty:1,unit:'',price:g.gross,disc:0}],vat:'none',wht:0,whtAmt:g.tax,sso:g.sso,note:'เงินสมทบกองทุนประกันสังคม '+fm(g.sso)+' บาท',dep:0,fee:0};
+    btn.disabled=true;post({action:'docSave',doc:d}).then(r=>{btn.disabled=false;if(!r.ok){toast('ออกไม่สำเร็จ: '+(r.error||''),4000);return;}S.docs.push(r.doc);drawPR();openEd(r.doc);toast('ออก 50 ทวิ '+r.doc.no+' แล้ว');});}]]);
+}
+async function prExcel(){
+  const y=$('prM').value.slice(0,4);try{await loadLib(XLSX_URL,()=>window.XLSX);}catch(e){toast(e.message,4000);return;}
+  const wb=XLSX.utils.book_new(),add=(n,a,w)=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,n);};
+  const P=S.docs.filter(d=>d.type==='PR'&&prMonthOf(d).slice(0,4)===y).sort((a,b)=>(prMonthOf(a)+((a.party||{}).name||'')).localeCompare(prMonthOf(b)+((b.party||{}).name||''),'th'));
+  add('รายเดือน',[['เดือน','วันที่จ่าย','พนักงาน','เลขประจำตัว','เงินเดือน','OT','โบนัส/อื่น','รวมเงินได้','ประกันสังคม','ภาษี','หักอื่น','จ่ายสุทธิ']].concat(P.map(d=>{const c=prCalc(d);return [thMonth(prMonthOf(d)),dTH(d.date),(d.party||{}).name||'',(d.party||{}).tax||'',num(d.salary),num(d.ot),num(d.bonus),c.gross,c.sso,c.tax,c.ded,c.net];})),[16,11,26,16,11,9,11,12,11,10,10,12]);
+  add('สรุปทั้งปี (ภ.ง.ด.1ก)',[['พนักงาน','เลขประจำตัว','ที่อยู่','จำนวนเดือน','เงินได้ทั้งปี','ประกันสังคม','ภาษีหักทั้งปี']].concat(prYearRows(y).map(g=>[g.name,(g.party||{}).tax||'',[(g.party||{}).addr,(g.party||{}).zip].filter(Boolean).join(' '),g.months.length,g.gross,g.sso,g.tax])),[26,16,40,10,13,12,13]);
+  XLSX.writeFile(wb,'เงินเดือน '+(+y+543)+'.xlsx');
+}
+$('prXlsx').addEventListener('click',prExcel);
 }
 </script>
 
