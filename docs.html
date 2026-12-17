@@ -27,21 +27,32 @@ button{cursor:pointer}
 
 <style>
 .app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
-.side{background:var(--wine);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.side{background:var(--wine);color:#fff;padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+#navTog{display:none}
 .brand{display:flex;gap:10px;align-items:center;padding:0 8px 18px}
 .brand b{font-size:17px;line-height:1.15;display:block}.brand small{opacity:.7;font-size:12px}
 .mark{width:38px;height:38px;border-radius:10px;background:#fff;color:var(--wine);display:grid;place-items:center;font-weight:700;letter-spacing:-1px}
-.nh{font-size:12px;opacity:.6;padding:14px 10px 4px}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;background:transparent;color:#fff;text-align:start;padding:10px 12px;border-radius:10px;min-height:42px;opacity:.85}
+.nh{font-size:12px;opacity:.6;padding:12px 10px 3px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;background:transparent;color:#fff;text-align:start;padding:8px 12px;border-radius:10px;min-height:38px;opacity:.85}
 .nav:hover{background:rgba(255,255,255,.08);opacity:1}
 .nav.on{background:#fff;color:var(--wine);opacity:1;font-weight:600}
 .nav i{font-style:normal;font-size:12px;opacity:.7}
 .side .foot{margin-top:auto;font-size:12px;opacity:.65;padding:10px}
 main{padding:26px clamp(16px,3vw,40px) 60px}
-@media(max-width:860px){.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:10px;gap:4px}.brand,.nh,.side .foot{display:none}.nav{flex:none;min-height:38px;padding:8px 12px}.side{align-items:center;align-self:start;position:sticky;top:0;z-index:20;scrollbar-width:none}.side::-webkit-scrollbar{display:none}#sigBtn{margin-top:0!important}}
+@media(max-width:860px){.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+.side{position:sticky;top:0;z-index:30;height:auto;align-self:start;padding:8px 12px;gap:2px;overflow:visible}
+.side>:not(.tog){display:none}
+#navTog{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#fff;font:inherit;font-weight:600;font-size:16px;padding:6px 4px;min-height:42px;text-align:start}
+#navTog .mark{width:30px;height:30px;font-size:12px;flex:none}#navTog span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#navTog b{font-size:13px;opacity:.75;font-weight:500}
+body.navOpen .side{max-height:100vh;max-height:100dvh;overflow-y:auto;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+body.navOpen .side>.nav,body.navOpen .side>.nh,body.navOpen .side>.brand,body.navOpen .side>.foot{display:flex}
+body.navOpen .side>.nh{display:block}body.navOpen .side>.foot{display:block;margin-top:6px}
+body.navOpen .side>.brand .mark{display:none}body.navOpen .side>.brand{padding:2px 4px 6px;opacity:.9}body.navOpen .side>.brand b{display:none}
+#navShade{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:25}#sigBtn{margin-top:4px!important}}
 </style>
 <div class="app">
 <nav class="side" id="side">
+  <button id="navTog" class="tog" type="button" aria-expanded="false"><div class="mark">NR</div><span id="navCur">เอกสาร</span><b>เมนู ▾</b></button>
   <a class="brand" href="./" style="color:inherit;text-decoration:none" title="กลับไปบอร์ดงาน"><div class="mark">NR</div><div><b>เอกสาร</b><small>← กลับบอร์ดงาน</small></div></a>
   <div class="nh adm accv">เอกสารขาย</div>
   <button class="nav adm" data-v="QT">ใบเสนอราคา <i id="cQT"></i></button>
@@ -379,11 +390,13 @@ function blank(type,from){
 
 /* ---------- list views ---------- */
 let VIEW='QT',CUR=null;
+function navOpen(o){document.body.classList.toggle('navOpen',o);$('navTog').querySelector('b').textContent=o?'ปิด ✕':'เมนู ▾';$('navTog').setAttribute('aria-expanded',o);let sh=$('navShade');if(o&&!sh){sh=document.createElement('div');sh.id='navShade';sh.onclick=()=>navOpen(false);document.body.appendChild(sh);}if(!o&&sh)sh.remove();if(o)$('side').scrollTop=0;}
+$('navTog').addEventListener('click',()=>navOpen(!document.body.classList.contains('navOpen')));
+$('side').addEventListener('click',e=>{if(e.target.closest('.nav'))navOpen(false);});
 function setView(v){
-  VIEW=v;document.querySelectorAll('.nav[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  VIEW=v;{const nb=document.querySelector('.nav[data-v="'+v+'"]');if(nb)$('navCur').textContent=nb.childNodes[0].textContent.trim();}document.querySelectorAll('.nav[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   $('listView').hidden=!T[v];$('ctView').hidden=v!=='contacts';$('pdView').hidden=v!=='products';$('apView').hidden=v!=='AP';$('acView').hidden=!(v==='PI'||v==='RW');$('rpView').hidden=v!=='REPORT';$('prView').hidden=v!=='PR';$('emView').hidden=v!=='EMP';
   if(T[v])drawList();else if(v==='contacts')drawCt();else if(v==='AP')drawAP();else if(v==='PI'||v==='RW')drawAcc(v);else if(v==='REPORT')drawReport();else if(v==='PR')drawPR();else if(v==='EMP')drawEm();else drawPd();
-  try{const nb=document.querySelector('.nav.on');if(nb&&matchMedia('(max-width:860px)').matches)nb.scrollIntoView({inline:'center',block:'nearest'});}catch(e){}
   try{history.replaceState(null,'',location.pathname+location.search+'#'+v.toLowerCase())}catch(e){}
 }
 function counts(){Object.keys(T).concat(['PI','RW','PR']).forEach(k=>$('c'+k).textContent=S.docs.filter(d=>d.type===k).length||'');if(typeof rpData==='function'){const pm=prevMonth();$('cRP').textContent=MARKS[pm]?'✓':'';}$('cAP').textContent=apList(false).length||'';$('cCT').textContent=allContacts().length||'';$('cPD').textContent=CATALOG.length;$('cEMP').textContent=EMPS.filter(e=>e.active).length||'';}
