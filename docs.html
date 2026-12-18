@@ -793,12 +793,19 @@ $('apBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 function payDlg(po){
   if(!po)return;const c=calc(po),left=r2(c.net-poPaid(po));
   const vr=po.vat==='ex'?.07:0;
+  // งวดจ่ายซัพ = % เดียวกับงวดลูกค้าในใบเสนอราคา (19 ธ.ค. 2569)
+  const qtOf=S.docs.find(d=>d.type==='QT'&&d.status!=='void'&&((po.src&&d.id===po.src)||(po.jobId&&d.jobId===po.jobId)));
+  const tms=(po.terms&&po.terms.length?po.terms:(qtOf&&qtOf.terms&&qtOf.terms.length?qtOf.terms:null));
+  const npaid=(po.pays||[]).length,tIdx=tms?Math.min(npaid,tms.length-1):-1;
+  const tAmt=k=>k>=tms.length-1||k>=tms.length?left:Math.min(left,r2(c.net*num(tms[k].pct)/100));
+  const defAmt=tms&&npaid<tms.length?tAmt(tIdx):left;
   $('dlgIn').innerHTML='<h3>จ่ายเงิน · '+esc(po.no)+'</h3><div class="msg" style="margin-bottom:10px">'+esc(supOf(po))+(po.job?' · '+esc(po.job):'')+'</div>'
    +'<div class="tot" style="margin-bottom:12px"><div><span>ยอดสั่ง (ก่อน VAT)</span><span>'+fm(c.net)+'</span></div><div><span>จ่ายแล้ว</span><span>'+fm(poPaid(po))+'</span></div><div class="big"><span>คงค้าง</span><span>'+fm(left)+'</span></div></div>'
-   +'<div class="chips" style="margin-bottom:8px"><button class="chip" data-pp="100">ทั้งหมด</button><button class="chip" data-pp="50">50%</button><button class="chip" data-pp="30">30%</button></div>'
-   +'<div class="g2"><label class="f">ยอดงวดนี้ (ก่อน VAT)<input id="pyAmt" inputmode="decimal" value="'+left+'"></label><label class="f">วันที่จ่าย<input id="pyDate" type="date" value="'+today()+'"></label>'
+   +(tms?'<div class="msg" style="margin-bottom:6px">แบ่งจ่ายตามงวดลูกค้า: '+tms.map((t,k)=>'งวด '+(k+1)+' '+t.pct+'%'+(k<npaid?' ✓':'')).join(' · ')+'</div>':'')
+   +'<div class="chips" style="margin-bottom:8px">'+(tms?tms.map((t,k)=>k<npaid?'':'<button class="chip'+(k===tIdx?' on':'')+'" data-tk="'+k+'">งวด '+(k+1)+' · '+t.pct+'%</button>').join(''):'')+'<button class="chip" data-pp="100">'+(tms?'จ่ายที่เหลือทั้งหมด':'ทั้งหมด')+'</button>'+(tms?'':'<button class="chip" data-pp="50">50%</button><button class="chip" data-pp="30">30%</button>')+'</div>'
+   +'<div class="g2"><label class="f">ยอดงวดนี้ (ก่อน VAT)<input id="pyAmt" inputmode="decimal" value="'+defAmt+'"></label><label class="f">วันที่จ่าย<input id="pyDate" type="date" value="'+today()+'"></label>'
    +'<label class="f">หัก ณ ที่จ่าย<select id="pyWht">'+[0,1,2,3,5].map(x=>'<option value="'+x+'"'+(num(po.wht)===x?' selected':'')+'>'+(x?x+'%':'ไม่หัก')+'</option>').join('')+'</select></label><label class="f">จ่ายจากบัญชี<select id="pyAcct">'+ACCTS.map(a=>'<option>'+esc(a)+'</option>').join('')+'</select></label></div>'
-   +'<label class="f" style="margin-top:8px">หมายเหตุ<input id="pyNote" placeholder="เช่น มัดจำ 50% / ยอดปิด"></label>'
+   +'<label class="f" style="margin-top:8px">หมายเหตุ<input id="pyNote" placeholder="เช่น มัดจำ 50% / ยอดปิด" value="'+(tms&&npaid<tms.length?esc('งวด '+(tIdx+1)+' ('+tms[tIdx].pct+'%)'):'')+'"></label>'
    +'<fieldset class="fs" style="margin-top:10px"><b>ใบกำกับภาษีจากซัพ (ถ้าได้แล้ว)</b><div class="g2"><label class="f">เลขที่ใบกำกับ<input id="pyPiNo" placeholder="เว้นว่างถ้ายังไม่ได้"></label><label class="f">วันที่ในใบกำกับ<input id="pyPiDate" type="date" value="'+today()+'"></label></div><div class="fchips" id="pyFiles"></div><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer;margin-top:6px">＋ แนบรูปใบกำกับ<input type="file" id="pyFile" accept="image/*,application/pdf" multiple hidden></label><span class="msg" id="pyUp"></span><div class="msg">ใส่เลขหรือแนบรูป ระบบจะบันทึกเป็น "ใบกำกับซื้อ" ให้ฝ่ายบัญชีอัตโนมัติ</div></fieldset>'
    +'<div class="tot" id="pySum" style="margin-top:12px"></div>'
    +'<div class="msg">ยอดนี้ไม่ลงชีต statement ซ้ำ เพราะสลิปในกลุ่ม "รายจ่าย" ระบบลงให้อยู่แล้ว</div>'
@@ -811,6 +818,7 @@ function payDlg(po){
   $('pyFile').onchange=async()=>{const fi=$('pyFile'),list=[...fi.files];fi.value='';pyBusy=true;const up=await uploadFiles(list,ymOf($('pyPiDate').value||today()),$('pyUp'));pyBusy=false;pyF.push(...up);pyDraw();};
   $('dlgIn').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.pp){$('pyAmt').value=r2(left*num(b.dataset.pp)/100);sum();return;}
+    if(b.dataset.tk){const k=+b.dataset.tk;$('pyAmt').value=tAmt(k);$('pyNote').value='งวด '+(k+1)+' ('+tms[k].pct+'%)';$('dlgIn').querySelectorAll('[data-tk]').forEach(x=>x.classList.toggle('on',x===b));sum();return;}
     if(b.dataset.a==='x'){$('dlg').hidden=true;return;}
     if(b.dataset.a!=='ok')return;
     if(pyBusy){toast('รออัปโหลดรูปใบกำกับให้เสร็จก่อน');return;}const piInfo={no:$('pyPiNo').value.trim(),date:$('pyPiDate').value,files:pyF.slice()};
