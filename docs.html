@@ -110,7 +110,7 @@ table.list{width:100%;border-collapse:collapse}
 
 <section id="ctView" hidden>
   <div class="head"><div><h1>สมุดรายชื่อ</h1><p id="ctSub"></p></div><button class="btn p" id="ctNew">＋ เพิ่มรายชื่อ</button></div>
-  <div class="tools"><input id="ctQ" type="search" placeholder="ค้นหาชื่อ เลขผู้เสียภาษี เบอร์"><select id="ctT"><option value="">ทั้งหมด</option><option>ลูกค้า</option><option>ผู้จำหน่าย</option></select></div>
+  <div class="tools"><input id="ctQ" type="search" placeholder="ค้นหาชื่อ เลขผู้เสียภาษี เบอร์"><select id="ctT"><option value="">ทั้งหมด</option><option>ลูกค้า</option><option>ผู้จำหน่าย</option><option>พนักงาน</option><option>ฟรีแลนซ์</option></select></div>
   <div class="card" id="ctBox"></div>
 </section>
 
@@ -571,8 +571,8 @@ new MutationObserver(grow).observe(form,{childList:true});
 document.addEventListener('click',e=>{if(!e.target.closest('.pick'))document.querySelectorAll('.dd').forEach(x=>x.hidden=true);});
 
 function partyDD(q){const dd=$('pDD');q=q.trim().toLowerCase();if(q.length<1){dd.hidden=true;return;}
-  const want=T[CUR.type].sale?'ลูกค้า':'ผู้จำหน่าย';const A=allContacts();
-  const L=A.map((c,i)=>[c,i]).filter(([c])=>(c.name+' '+c.tax+' '+(c.tel||'')).toLowerCase().includes(q)).sort((a,b)=>(b[0].type.includes(want)-a[0].type.includes(want))).slice(0,12);
+  const want=T[CUR.type].sale?'ลูกค้า':CUR.type==='PR'?'พนักงาน':'ผู้จำหน่าย';const A=allContacts();const fit=c=>c.type.includes(want)||(!T[CUR.type].sale&&CUR.type!=='PR'&&c.type.includes('ฟรีแลนซ์'));
+  const L=A.map((c,i)=>[c,i]).filter(([c])=>(c.name+' '+c.tax+' '+(c.tel||'')).toLowerCase().includes(q)).sort((a,b)=>(fit(b[0])-fit(a[0]))).slice(0,12);
   dd.innerHTML=L.length?L.map(([c,i])=>'<button data-pick="'+i+'">'+esc(c.name)+'<small>'+esc([c.type,c.tax,c.branch,(c.addr||'').slice(0,50)].filter(Boolean).join(' · '))+'</small></button>').join(''):'<button disabled>ไม่พบในสมุดรายชื่อ — กรอกเองได้เลย แล้วกดบันทึก</button>';dd.hidden=false;}
 function catDD(i,q){const dd=$('cDD'+i);if(!dd)return;q=q.trim().toLowerCase();
   const sc=c=>!q?0:(c[2].toLowerCase().startsWith(q)||c[2].toLowerCase().includes(' '+q)||c[0].toLowerCase()===q)?3:c[2].toLowerCase().includes(q)?2:(c[0]+' '+c[1]).toLowerCase().includes(q)?1:(c[4]||'').toLowerCase().includes(q)?0.5:-1;
@@ -714,7 +714,7 @@ function ask(title,body,acts){$('dlgIn').innerHTML='<h3>'+esc(title)+'</h3><div>
 function drawCt(){
   const A=allContacts(),q=$('ctQ').value.trim().toLowerCase(),tp=$('ctT').value;
   const L=A.map((c,i)=>[c,i]).filter(([c])=>(!tp||c.type.includes(tp))&&(!q||(c.name+' '+c.tax+' '+c.tel+' '+c.contact).toLowerCase().includes(q)));
-  $('ctSub').textContent=A.length+' รายชื่อ (ไฟล์ ฐานข้อมูล แท็บ ลูกค้า) · ลูกค้า '+A.filter(c=>c.type.includes('ลูกค้า')).length+' · ผู้จำหน่าย/ช่าง '+A.filter(c=>c.type.includes('ผู้จำหน่าย')).length;
+  $('ctSub').textContent=A.length+' รายชื่อ (ไฟล์ ฐานข้อมูล แท็บ ลูกค้า) · ลูกค้า '+A.filter(c=>c.type.includes('ลูกค้า')).length+' · ผู้จำหน่าย/ช่าง '+A.filter(c=>c.type.includes('ผู้จำหน่าย')).length+' · พนักงาน '+A.filter(c=>c.type.includes('พนักงาน')).length+' · ฟรีแลนซ์ '+A.filter(c=>c.type.includes('ฟรีแลนซ์')).length;
   const show=L.slice(0,200);
   $('ctBox').innerHTML='<table class="list"><thead><tr><th>ชื่อ</th><th class="hm">เลขผู้เสียภาษี</th><th class="hm">ติดต่อ</th><th>ประเภท</th></tr></thead><tbody>'+show.map(([c,i])=>'<tr data-ci="'+i+'"><td>'+esc(c.name)+'<small>'+esc([c.branch,(c.addr||'').slice(0,60)].filter(Boolean).join(' · '))+'</small></td><td class="hm">'+esc(c.tax)+'</td><td class="hm">'+esc([c.contact,c.tel].filter(Boolean).join(' · '))+'</td><td><span class="pill">'+esc(c.type)+'</span></td></tr>').join('')+'</tbody></table>'+(L.length>200?'<div class="empty">แสดง 200 จาก '+L.length+' — พิมพ์ค้นหาเพื่อหาคนที่ต้องการ</div>':'');
   counts();
@@ -724,7 +724,7 @@ $('ctBox').addEventListener('click',e=>{const tr=e.target.closest('tr[data-ci]')
 $('ctNew').addEventListener('click',()=>ctEdit({id:'',type:'ลูกค้า',name:'',tax:'',kind:'นิติบุคคล',branch:'สำนักงานใหญ่',addr:'',zip:'',contact:'',tel:'',email:'',credit:0,isNew:1}));
 function ctEdit(c){
   const F=[['name','ชื่อ'],['tax','เลขผู้เสียภาษี / บัตรประชาชน'],['branch','สาขา'],['addr','ที่อยู่'],['zip','รหัสไปรษณีย์'],['contact','ผู้ติดต่อ'],['tel','โทร'],['email','อีเมล'],['credit','เครดิต (วัน)']];
-  $('dlgIn').innerHTML='<h3>'+(c.isNew?'เพิ่มรายชื่อ':'แก้รายชื่อ')+'</h3><div class="g2"><label class="f">ประเภท<select id="ct_type">'+['ลูกค้า','ผู้จำหน่าย','ลูกค้า/ผู้จำหน่าย'].map(x=>'<option'+(x===c.type?' selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="f">บุคคล/นิติบุคคล<select id="ct_kind">'+['นิติบุคคล','บุคคลธรรมดา'].map(x=>'<option'+(x===c.kind?' selected':'')+'>'+x+'</option>').join('')+'</select></label></div>'
+  $('dlgIn').innerHTML='<h3>'+(c.isNew?'เพิ่มรายชื่อ':'แก้รายชื่อ')+'</h3><div class="g2"><label class="f">ประเภท<select id="ct_type">'+['ลูกค้า','ผู้จำหน่าย','ลูกค้า/ผู้จำหน่าย','พนักงาน','ฟรีแลนซ์'].map(x=>'<option'+(x===c.type?' selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="f">บุคคล/นิติบุคคล<select id="ct_kind">'+['นิติบุคคล','บุคคลธรรมดา'].map(x=>'<option'+(x===c.kind?' selected':'')+'>'+x+'</option>').join('')+'</select></label></div>'
    +F.map(f=>'<label class="f" style="margin-top:8px">'+f[1]+(f[0]==='addr'?'<textarea id="ct_addr" rows="2">'+esc(c.addr)+'</textarea>':'<input id="ct_'+f[0]+'" value="'+esc(c[f[0]])+'">')+'</label>').join('')
    +'<div class="acts">'+(c.isNew?'':'<button class="btn g" data-a="del" style="color:var(--red);margin-right:auto">ลบ</button>')+'<button class="btn" data-a="x">ยกเลิก</button><button class="btn p" data-a="ok">บันทึก</button></div>';
   $('dlg').hidden=false;
