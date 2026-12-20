@@ -572,7 +572,7 @@ var TABS=[
   {n:5,hide:1,t:'ค่าใช้จ่าย AI',s:'เงินที่ระบบใช้กับ Gemini (สรุปแชท อ่านสลิป จับคู่รูป) และยอดเงินคงเหลือโดยประมาณ',adm:1,i:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5"/><path d="M12 6.5v11"/>'},
   {n:6,hide:1,t:'การตลาดเว็บไซต์',s:'คนเข้าเว็บ newtrsign.com มาจากไหน ดูหน้าไหน และทัก LINE เท่าไหร่',adm:1,i:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>'}
 ];
-var BUILD='2612201550';
+var BUILD='2612201553';
 /* เช็กเวอร์ชันใหม่: ถ้าเว็บมีการอัปเดต จะโหลดหน้าใหม่ให้เอง (กันเครื่องที่ยังจำหน้าเก่าไว้) */
 function checkBuild(){try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var BUILD='(\d+)'/);
   var tr=0;try{tr=+sessionStorage.getItem('ntr_up_'+(m&&m[1]))||0;}catch(x){}
@@ -672,6 +672,8 @@ function drawReq(){var l=SUPPLIERS.filter(function(x){return x.indexOf('ทำ�
 function openQuote(id,then){var j=byId(id);if(!j)return;QD.id=id;QD.res=null;QD.then=then||'';
   var W=QD.then==='win',L=!W&&j.status&&j.status!=='ขอราคา';QD.link=L;$('dQuoteH').textContent=W?'ลูกค้าตกลงแล้ว · ใส่เลขใบเสนอราคาก่อน':L?(j.quote?'เปลี่ยนใบเสนอราคา':'ผูกใบเสนอราคา')+' · งานอยู่ขั้น '+j.status:'เสนอราคาแล้ว';$('dQuoteNo').hidden=W||j.status!=='ขอราคา';$('dQuoteOk').textContent=W?'ยืนยันใบนี้ · ไปต่อ':L?'ยืนยัน · ผูกใบนี้ (งานอยู่ขั้นเดิม)':'ยืนยัน · ย้ายไปขั้นเสนอราคา';$('dQuoteT').textContent=j.customer+' · '+j.title;$('dQuoteS').textContent='-'+monthCode();
   var cur=j.quote||'';$('dQuoteN').value=cur&&cur.indexOf('-'+monthCode())>0?cur.split('-')[0]:cur;$('dQuoteP').innerHTML='';$('dQuoteOk').disabled=true;$('dQuote').showModal();$('dQuoteN').focus();if($('dQuoteN').value)lookupQuote();}
+function qkey(s){var m=/(\d{1,3})\s*-\s*(\d{4})/.exec(String(s||''));return m?(+m[1])+'-'+m[2]:'';}
+function quoteDupJob(id,q){var k=qkey(q);if(!k||!DATA)return null;for(var i=0;i<DATA.jobs.length;i++){var x=DATA.jobs[i];if(x.jobId!==id&&x.status!=='ยกเลิก'&&qkey(x.quote)===k)return x;}return null;}
 function quoteKey(){var v=$('dQuoteN').value.trim().replace(/\s/g,'');if(!v)return '';if(/^\d{1,3}$/.test(v))return v+'-'+monthCode();return v;}
 function lookupQuote(){var q=quoteKey();$('dQuoteS').hidden=/-/.test($('dQuoteN').value);$('dQuoteOk').disabled=true;QD.res=null;
   if(!q){$('dQuoteP').innerHTML='';return;}
@@ -685,6 +687,8 @@ function lookupQuote(){var q=quoteKey();$('dQuoteS').hidden=/-/.test($('dQuoteN'
     $('dQuoteP').innerHTML='<div class="qprev"><div class="qt">'+esc(r.quote+(r.title?' · '+r.title:''))+'</div><div class="qm">'+esc([r.customer,r.date].filter(Boolean).join(' · '))+'</div>'
       +'<div class="qnums"><div><small>ยอดก่อน VAT</small><b>'+(baht(r.net)||'-')+'</b></div>'+(DATA.admin?'<div><small>กำไร</small><b>'+(baht(r.profit)||'-')+(r.net&&r.profit?' <small style="display:inline">('+Math.round(r.profit/r.net*100)+'%)</small>':'')+'</b></div>':'')+'<div><small>ซัพที่ใช้ราคา</small><b>'+esc(r.supplier||'-')+'</b></div></div>'
       +(sh.length?'<ol>'+sh.map(function(x){return '<li>'+esc(String(x.name).replace(/\s*\n\s*/g,' '))+' × '+esc(x.qty+' '+x.unit)+'<b>'+(baht(x.amount)||'')+'</b></li>';}).join('')+'</ol>'+(it.length>6?'<div class="qm">…และอีก '+(it.length-6)+' รายการ</div>':''):'')+'</div>';
+    var dj=quoteDupJob(QD.id,r.quote);if(dj){QD.res=null;QD.dup=dj.jobId;$('dQuoteOk').disabled=true;
+      $('dQuoteP').insertAdjacentHTML('afterbegin','<div class="qprev err" style="margin-bottom:10px"><b>ใบ '+esc(qkey(r.quote))+' ผูกกับงานอื่นอยู่แล้ว</b><div class="qm" style="margin:4px 0 10px">'+esc(dj.customer+' · '+dj.title+' · ขั้น '+dj.status+' ('+dj.jobId+')')+'</div>ใบเดียวผูกได้กับงานเดียว ถ้าเป็นงานเดียวกัน ให้ปิดงานนี้เป็นงานซ้ำ<div style="margin-top:10px"><button type="button" class="btn" data-act="dQuoteDup">✕ ปิดงานนี้เป็นงานซ้ำ</button></div></div>');}
   }).catch(function(){$('dQuoteP').innerHTML='<div class="qprev err">ต่อระบบไม่ได้ ลองใหม่อีกครั้ง</div>';});}
 (function(){var tm=null;
   document.addEventListener('mouseover',function(ev){var c=ev.target.closest&&ev.target.closest('#board .col');if(!c||FIL.pin||window.innerWidth<860)return;
@@ -929,6 +933,7 @@ function card(j){
   var qa=qaHtml(j,false);
   var ph=PH[j.jobId],cov=ph&&ph.th?'<div class="cov"><img src="'+ph.th+'" alt="" loading="lazy"><span>📷 '+ph.n+'</span></div>':'';
   if(ph&&!ph.th)tg+='<span class="pill">📷 '+ph.n+'</span>';
+  if(!DATA.scoped&&j.quote&&j.status!=='ยกเลิก'){var dq=quoteDupJob(j.jobId,j.quote);if(dq)tg+='<span class="pill w" title="ใบเดียวกับ '+esc(dq.customer+' · '+dq.status+' ('+dq.jobId+')')+' · เปิดงานแล้วกด ✕ ปิดงานที่ซ้ำ">⚠ ใบซ้ำกับงานอื่น</span>';}
   if(!DATA.scoped&&j.terms&&j.terms.length>1&&WON_ST.indexOf(j.status)>=0){var tpd=j.terms.filter(function(x){return x.paid;}).length;tg+='<span class="pill'+(tpd===j.terms.length?' g':'')+'" title="'+esc(j.terms.map(function(x,k){return 'งวด '+(k+1)+' '+x.pct+'% '+(x.paid?'✓ '+x.paid:'ยังไม่รับ');}).join(' · '))+'">💰 รับ '+tpd+'/'+j.terms.length+' งวด</span>';}
   if(!DATA.scoped&&!j.quote&&!isLead(j)&&['กำลังผลิต','รอติดตั้ง','วางบิล/รอเงิน'].indexOf(j.status)>=0)tg+='<span class="pill w" title="กดเปิดงาน แล้วกด ผูกใบเสนอราคา">ยังไม่ผูกใบ</span>';
   if(j.status==='เสนอราคา'&&!j.quote&&!DATA.scoped)tg+='<span class="pill w" title="เสนอในไลน์ไปก่อน · ใส่เลขใบตอนลูกค้าตกลง">ยังไม่มีใบ</span>';
@@ -1299,6 +1304,8 @@ document.addEventListener('click',function(ev){
     post({action:'quoteSet',jobId:QD.id,quote:qq.quote},function(){jj2.quote=qq.quote;if(jj2.status==='ขอราคา'||!jj2.status)jj2.status='เสนอราคา';if(qq.net)jj2.amount=qq.net;if(qq.profit)jj2.profit=qq.profit;if(qq.supplier)jj2.team=qq.supplier;});
     if(QD.then==='win'){openWin(QD.id);return;}
     show(QD.link?'ผูกใบ '+qq.quote+' กับ '+jj2.customer+' แล้ว · งานยังอยู่ขั้น '+jj2.status:'ย้าย '+jj2.customer+' ไปขั้นเสนอราคาแล้ว (ใบ '+qq.quote+')',true);setTimeout(function(){show('');},3000);}
+  else if(a==='dQuoteDup'){var jd=byId(QD.id),dd=byId(QD.dup);$('dQuote').close();if(!jd||!dd)return;var nd='ซ้ำกับ '+dd.jobId+' ('+dd.customer+') · ใบ '+qkey(dd.quote);jd.reason='งานซ้ำ';jd.closeNote=nd;
+    moveTo(QD.id,'ยกเลิก',null,[{action:'update',jobId:QD.id,field:'reason',value:'งานซ้ำ'},{action:'update',jobId:QD.id,field:'closeNote',value:nd}]);}
   else if(a==='dQuoteNone'){$('dQuote').close();moveTo(QD.id,'เสนอราคา');}
   else if(a==='fmore'){var fm=$('fmore');fm.hidden=!fm.hidden;t.setAttribute('aria-expanded',String(!fm.hidden));}
   else if(a==='sclr'){SFIL.dr=SFIL.d1=SFIL.d2=SFIL.src=SFIL.team=SFIL.sg=SFIL.ct=SFIL.own=SFIL.st='';SFIL.dk='opened';summary();}
