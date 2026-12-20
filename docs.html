@@ -103,7 +103,7 @@ table.list{width:100%;border-collapse:collapse}
 <section id="listView">
   <div class="head"><div><h1 id="lTitle">ใบเสนอราคา</h1><p id="lSub"></p></div><button class="btn p adm" id="newBtn">＋ สร้างใหม่</button></div>
   <div class="kpis" id="kpis"></div>
-  <div class="tools"><input id="q" type="search" placeholder="ค้นหาเลขที่ ลูกค้า ชื่องาน"><select id="fSt"><option value="">ทุกสถานะ</option><option value="draft">ร่าง</option><option value="sent">ส่งแล้ว</option><option value="paid">ชำระแล้ว</option><option value="invoiced">ออกใบกำกับแล้ว</option><option value="void">ยกเลิก</option></select></div>
+  <div class="tools"><input id="q" type="search" placeholder="ค้นหาเลขที่ ลูกค้า ชื่องาน โปรเจกต์"><select id="fPj" hidden><option value="">ทุกโปรเจกต์</option></select><select id="fSt"><option value="">ทุกสถานะ</option><option value="draft">ร่าง</option><option value="sent">ส่งแล้ว</option><option value="paid">ชำระแล้ว</option><option value="invoiced">ออกใบกำกับแล้ว</option><option value="void">ยกเลิก</option></select></div>
   <div class="card" id="listBox"></div>
   <div class="sample" id="sampleNote"></div><div class="sample" id="syncNote"></div>
 </section>
@@ -400,13 +400,17 @@ function setView(v){
   try{history.replaceState(null,'',location.pathname+location.search+'#'+v.toLowerCase())}catch(e){}
 }
 function counts(){Object.keys(T).concat(['PI','RW','PR']).forEach(k=>$('c'+k).textContent=S.docs.filter(d=>d.type===k).length||'');if(typeof rpData==='function'){const pm=prevMonth();$('cRP').textContent=MARKS[pm]?'✓':'';}$('cAP').textContent=apList(false).length||'';$('cCT').textContent=allContacts().length||'';$('cPD').textContent=CATALOG.length;$('cEMP').textContent=EMPS.filter(e=>e.active).length||'';}
+let JOBPROJ={};
+function projOf(d){let x=d,g=0;while(x&&g++<6){if(x.jobId&&JOBPROJ[x.jobId])return JOBPROJ[x.jobId];x=x.src?S.docs.find(y=>y.id===x.src):null;}return '';}
 function drawList(){
   const t=T[VIEW];$('lTitle').textContent=t.t;
   $('lSub').textContent={QT:'เอกสารจริงที่ส่งลูกค้า — ราคาผ่านแล้วค่อยออกตรงนี้ ดึงรายการจากใบเสนอราคาในชีตได้',BL:'วางบิลจากใบเสนอราคา ติดตามยอดค้างรับ',IV:'ออกเมื่อรับเงิน เลขรันต่อเนื่อง ห้ามลบ ยกเลิกได้อย่างเดียว',PO:'สั่งงานช่าง/ซัพ ใช้ราคาทุน — JUMP จะเห็นเฉพาะใบของตัวเอง',WT:'ออกเมื่อจ่ายเงินช่าง/ซัพที่ต้องหักภาษี'}[VIEW];
   const qv=$('q').value.trim().toLowerCase(),sv=$('fSt').value;
+  {const ps=[...new Set(Object.values(JOBPROJ))].sort((a,b)=>a.localeCompare(b,'th')),fp=$('fPj'),cur=fp.value;fp.hidden=!ps.length;fp.innerHTML='<option value="">ทุกโปรเจกต์</option>'+ps.map(x=>'<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>').join('');}
+  const pv=$('fPj').value;
   let L=S.docs.filter(d=>d.type===VIEW).sort((a,b)=>(b.date+b.no).localeCompare(a.date+a.no));
   const all=L;
-  L=L.filter(d=>(!sv||d.status===sv)&&(!qv||(d.no+' '+(d.party.name||'')+' '+d.job+' '+d.ref).toLowerCase().includes(qv)));
+  L=L.filter(d=>(!sv||d.status===sv)&&(!pv||projOf(d)===pv)&&(!qv||(d.no+' '+(d.party.name||'')+' '+d.job+' '+d.ref+' '+projOf(d)).toLowerCase().includes(qv)));
   const sum=f=>fm(all.filter(f).reduce((s,d)=>s+calc(d).total,0));
   $('kpis').innerHTML=VIEW==='WT'?'':[
     ['เอกสารทั้งหมด',all.length+' ใบ'],
@@ -414,7 +418,7 @@ function drawList(){
     [VIEW==='PO'?'จ่ายแล้ว':'ได้รับแล้ว',sum(d=>d.status==='paid')]
   ].map(k=>'<div class="card kpi"><small>'+k[0]+'</small><b>'+k[1]+'</b></div>').join('');
   $('listBox').innerHTML=L.length?'<table class="list"><thead><tr><th>เลขที่</th><th class="hm">วันที่</th><th>'+t.party+' / ชื่องาน</th><th class="n">'+(VIEW==='WT'?'ภาษีที่หัก':'ยอดรวม')+'</th><th>สถานะ</th></tr></thead><tbody>'+L.map(d=>{const c=calc(d);
-    return '<tr data-id="'+d.id+'"><td class="no">'+esc(d.no)+(d.ref?'<small>อ้างอิง '+esc(d.ref)+'</small>':'')+'</td><td class="hm">'+dTH(d.date)+'</td><td>'+(d.party.name?esc(d.party.name):'<span style="color:var(--mut)">ยังไม่ใส่ชื่อ</span>')+'<small>'+esc(d.job)+(d.auto?' · สร้างจากบอร์ด':'')+'</small></td><td class="n">'+fm(VIEW==='WT'?c.wht:c.total)+'</td><td><span class="pill st-'+d.status+'">'+(d.status==='invoiced'&&d.vat==='none'?'ออกใบเสร็จแล้ว':ST[d.status])+'</span>'+(d.type==='IV'&&d.status!=='void'&&num(d.wht)>0&&!S.docs.some(r=>r.type==='RW'&&r.src===d.id)?' <span class="pill rw" title="ลูกค้าหัก ณ ที่จ่าย ยังไม่ได้รับหนังสือ 50 ทวิ">รอ 50 ทวิ</span>':'')+(d._unsaved?' <span class="pill" style="color:var(--red)">⚠ ยังไม่ขึ้นระบบ</span>':d._saving?' <span class="pill">กำลังส่ง…</span>':'')+' <button class="rowb" data-img="'+d.id+'">ดูเป็นภาพ</button>'+(ADMIN&&d.status!=='void'&&d.status!=='draft'?rowActs(d):'')+'</td></tr>'}).join('')+'</tbody></table>'
+    return '<tr data-id="'+d.id+'"><td class="no">'+esc(d.no)+(d.ref?'<small>อ้างอิง '+esc(d.ref)+'</small>':'')+'</td><td class="hm">'+dTH(d.date)+'</td><td>'+(d.party.name?esc(d.party.name):'<span style="color:var(--mut)">ยังไม่ใส่ชื่อ</span>')+'<small>'+(projOf(d)?'📁 '+esc(projOf(d))+' · ':'')+esc(d.job)+(d.auto?' · สร้างจากบอร์ด':'')+'</small></td><td class="n">'+fm(VIEW==='WT'?c.wht:c.total)+'</td><td><span class="pill st-'+d.status+'">'+(d.status==='invoiced'&&d.vat==='none'?'ออกใบเสร็จแล้ว':ST[d.status])+'</span>'+(d.type==='IV'&&d.status!=='void'&&num(d.wht)>0&&!S.docs.some(r=>r.type==='RW'&&r.src===d.id)?' <span class="pill rw" title="ลูกค้าหัก ณ ที่จ่าย ยังไม่ได้รับหนังสือ 50 ทวิ">รอ 50 ทวิ</span>':'')+(d._unsaved?' <span class="pill" style="color:var(--red)">⚠ ยังไม่ขึ้นระบบ</span>':d._saving?' <span class="pill">กำลังส่ง…</span>':'')+' <button class="rowb" data-img="'+d.id+'">ดูเป็นภาพ</button>'+(ADMIN&&d.status!=='void'&&d.status!=='draft'?rowActs(d):'')+'</td></tr>'}).join('')+'</tbody></table>'
     :'<div class="empty">'+(all.length?'ไม่พบเอกสารที่ค้นหา':'ยังไม่มี'+t.t+' — กด ＋ สร้างใหม่')+'</div>';
   $('sampleNote').textContent=(VIEW==='QT'||VIEW==='PO')?'ใบที่มีคำว่า "สร้างจากบอร์ด" ระบบสร้างให้ตอนกด ✓ ตกลง บนการ์ดงาน (สถานะร่าง) ตรวจแล้วกดบันทึก':'';
   counts();
@@ -423,7 +427,7 @@ function rowActs(d){let nx=(NEXT[d.type]||[]).slice();if(d.type==='PO'&&d.status
 $('listBox').addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){const dd=rm.nextElementSibling,was=dd.hidden;document.querySelectorAll('.dd').forEach(x=>x.hidden=true);dd.hidden=!was;return;}
   if(e.target.closest('.rowmenu .dd')&&!e.target.closest('[data-rc]'))return;
   const rc=e.target.closest('[data-rc]');if(rc){rc.closest('.dd').hidden=true;const [id,ty]=rc.dataset.rc.split(':');const d=S.docs.find(x=>x.id===id);if(ty==='PAY')payDlg(d);else convFrom(d,ty);return;}const ib=e.target.closest('[data-img]');if(ib){showImage(S.docs.find(d=>d.id===ib.dataset.img));return;}const tr=e.target.closest('tr[data-id]');if(tr)openEd(S.docs.find(d=>d.id===tr.dataset.id));});
-$('q').addEventListener('input',drawList);$('fSt').addEventListener('change',drawList);
+$('q').addEventListener('input',drawList);$('fSt').addEventListener('change',drawList);$('fPj').addEventListener('change',drawList);
 $('newBtn').addEventListener('click',()=>openEd(blank(VIEW),true));
 document.querySelectorAll('.nav[data-v]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
 
@@ -883,7 +887,7 @@ function load(){
   $('who').textContent='กำลังโหลด…';
   fetch(url()+'&docs=1').then(r=>r.json()).then(d=>{
     if(!d||!d.ok){showLogin(d&&d.error==='forbidden'?'รหัสนี้ไม่มีสิทธิ์ดูเอกสาร':'รหัสไม่ถูกต้อง ลองใหม่');return;}
-    S.docs=d.docs||[];CONTACTS=d.contacts||[];EMPS=d.emps||[];SIGS=d.sigs||{};$('sigState').textContent=SIGS[d.user]?'✓':'ยังไม่มี';if(d.products&&d.products.length)CATALOG=d.products;ADMIN=!!d.admin;USER=d.user||'';TEAM=d.team||'';ROLE=d.role||'';MARKS=d.marks||{};LOADED=true;
+    S.docs=d.docs||[];CONTACTS=d.contacts||[];EMPS=d.emps||[];JOBPROJ=d.jobProj||{};SIGS=d.sigs||{};$('sigState').textContent=SIGS[d.user]?'✓':'ยังไม่มี';if(d.products&&d.products.length)CATALOG=d.products;ADMIN=!!d.admin;USER=d.user||'';TEAM=d.team||'';ROLE=d.role||'';MARKS=d.marks||{};LOADED=true;
     document.body.classList.toggle('ro',!ADMIN);document.body.classList.toggle('acct',ROLE==='acct');document.body.classList.toggle('team',!!TEAM);
     $('who').textContent=(USER?USER+' · ':'')+(ADMIN?'ดูและแก้ได้ทั้งหมด':ROLE==='acct'?'ฝ่ายบัญชี · รวบรวมเอกสารส่งบัญชี':'เห็นเฉพาะใบสั่งซื้อของ '+TEAM);
     const h=(location.hash||'').slice(1),hu=h.toUpperCase();

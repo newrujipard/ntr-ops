@@ -210,6 +210,7 @@ dialog.qd{width:min(560px,94vw);padding:0;overflow:hidden}
 .opt b{display:block;font-size:15px;color:var(--ink)}.opt small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px;line-height:1.4}
 .opt.on{border-color:var(--wine);background:color-mix(in srgb,var(--wine) 6%,#fff)}
 .qsum{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+button.pill.pj{border:0;cursor:pointer;font:inherit;font-size:11.5px;background:rgba(110,30,50,.1);color:var(--wine,#6e1e32)}
 .tchk{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px;cursor:pointer}.tchk input{width:20px;height:20px;flex:none}
 .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:520px){.tgrid{grid-template-columns:1fr}}
 .tsum{margin-top:14px;border-radius:12px;background:var(--soft);padding:10px 14px;font-size:14px}.tsum div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.tsum .tot{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;font-weight:700;font-size:16px}
@@ -468,6 +469,7 @@ td.late{color:var(--red);font-weight:600}
           <span class="fmore" id="fmore" hidden>
           <select class="fld" id="fs" aria-label="ที่มา"></select>
           <select class="fld" id="ft" aria-label="Supplier"></select>
+          <select class="fld" id="fpj" aria-label="โปรเจกต์"></select>
           <select class="fld" id="fct" aria-label="ประเภทลูกค้า"></select>
           <select class="fld" id="fsq" aria-label="ราคาจาก Supplier"><option value="">ราคาจาก Supplier: ทั้งหมด</option><option value="none">ยังไม่ได้ขอราคาซัพ</option><option value="wait">รอ Supplier ทำราคา</option><option value="done">Supplier เสนอราคาแล้ว</option></select>
           </span>
@@ -572,7 +574,7 @@ var TABS=[
   {n:5,hide:1,t:'ค่าใช้จ่าย AI',s:'เงินที่ระบบใช้กับ Gemini (สรุปแชท อ่านสลิป จับคู่รูป) และยอดเงินคงเหลือโดยประมาณ',adm:1,i:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5"/><path d="M12 6.5v11"/>'},
   {n:6,hide:1,t:'การตลาดเว็บไซต์',s:'คนเข้าเว็บ newtrsign.com มาจากไหน ดูหน้าไหน และทัก LINE เท่าไหร่',adm:1,i:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>'}
 ];
-var BUILD='2612201553';
+var BUILD='2612201750';
 /* เช็กเวอร์ชันใหม่: ถ้าเว็บมีการอัปเดต จะโหลดหน้าใหม่ให้เอง (กันเครื่องที่ยังจำหน้าเก่าไว้) */
 function checkBuild(){try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var BUILD='(\d+)'/);
   var tr=0;try{tr=+sessionStorage.getItem('ntr_up_'+(m&&m[1]))||0;}catch(x){}
@@ -672,6 +674,8 @@ function drawReq(){var l=SUPPLIERS.filter(function(x){return x.indexOf('ทำ�
 function openQuote(id,then){var j=byId(id);if(!j)return;QD.id=id;QD.res=null;QD.then=then||'';
   var W=QD.then==='win',L=!W&&j.status&&j.status!=='ขอราคา';QD.link=L;$('dQuoteH').textContent=W?'ลูกค้าตกลงแล้ว · ใส่เลขใบเสนอราคาก่อน':L?(j.quote?'เปลี่ยนใบเสนอราคา':'ผูกใบเสนอราคา')+' · งานอยู่ขั้น '+j.status:'เสนอราคาแล้ว';$('dQuoteNo').hidden=W||j.status!=='ขอราคา';$('dQuoteOk').textContent=W?'ยืนยันใบนี้ · ไปต่อ':L?'ยืนยัน · ผูกใบนี้ (งานอยู่ขั้นเดิม)':'ยืนยัน · ย้ายไปขั้นเสนอราคา';$('dQuoteT').textContent=j.customer+' · '+j.title;$('dQuoteS').textContent='-'+monthCode();
   var cur=j.quote||'';$('dQuoteN').value=cur&&cur.indexOf('-'+monthCode())>0?cur.split('-')[0]:cur;$('dQuoteP').innerHTML='';$('dQuoteOk').disabled=true;$('dQuote').showModal();$('dQuoteN').focus();if($('dQuoteN').value)lookupQuote();}
+function projList(){if(!DATA)return [];var o=[];DATA.jobs.forEach(function(j){if(j.project&&o.indexOf(j.project)<0)o.push(j.project);});return o.sort(function(a,b){return a.localeCompare(b,'th');});}
+function projPaid(j){if(j.status==='เสร็จ')return j.amount||0;if(!j.terms)return 0;var p=0;j.terms.forEach(function(t){if(t.paid)p+=Number(t.pct)||0;});return Math.round((j.amount||0)*p)/100;}
 function qkey(s){var m=/(\d{1,3})\s*-\s*(\d{4})/.exec(String(s||''));return m?(+m[1])+'-'+m[2]:'';}
 function quoteDupJob(id,q){var k=qkey(q);if(!k||!DATA)return null;for(var i=0;i<DATA.jobs.length;i++){var x=DATA.jobs[i];if(x.jobId!==id&&x.status!=='ยกเลิก'&&qkey(x.quote)===k)return x;}return null;}
 function quoteKey(){var v=$('dQuoteN').value.trim().replace(/\s/g,'');if(!v)return '';if(/^\d{1,3}$/.test(v))return v+'-'+monthCode();return v;}
@@ -770,6 +774,7 @@ function board(){
   opts($('fo'),'<option value="">ทุกผู้ดูแล</option>',uniq(function(j){return j.owner;}),FIL.own);
   opts($('ft'),'<option value="">ทุก Supplier</option><option value="-"'+(FIL.team==='-'?' selected':'')+'>ยังไม่ระบุ Supplier</option>',SUPPLIERS.concat(uniq(function(j){return j.team;}),[].concat.apply([],DATA.jobs.map(reqList))).filter(function(v,i,a){return v&&a.indexOf(v)===i;}),FIL.team);
   $('ft').hidden=!!DATA.scoped;
+  opts($('fpj'),'<option value="">ทุกโปรเจกต์</option>',projList(),FIL.pj||'');$('fpj').hidden=!projList().length;
   opts($('fsg'),'<option value="">ทุกชนิดป้าย</option><option value="-"'+(FIL.sg==='-'?' selected':'')+'>ยังไม่ระบุชนิดป้าย</option>',SIGN_TYPES.concat(uniq(function(j){return SIGN_TYPES.indexOf(j.signType)<0?j.signType:'';})),FIL.sg);
   opts($('fct'),'<option value="">ลูกค้าทุกประเภท</option><option value="-"'+(FIL.ct==='-'?' selected':'')+'>ยังไม่ระบุประเภทลูกค้า</option>',CUST_TYPES.concat(uniq(function(j){return CUST_TYPES.indexOf(j.custType)<0?j.custType:'';})),FIL.ct);
   $('fd').value=FIL.dr;$('fdk').value=FIL.dk;$('fdk').hidden=!FIL.dr;$('fdc').hidden=FIL.dr!=='custom';$('fd1').value=FIL.d1;$('fd2').value=FIL.d2;
@@ -781,6 +786,7 @@ function board(){
     if(FIL.own&&FIL.own!=='-'&&j.owner!==FIL.own)return false;
     if(FIL.team==='-'&&j.team)return false;
     if(FIL.team&&FIL.team!=='-'&&j.team!==FIL.team&&!(isLead(j)&&reqList(j).indexOf(FIL.team)>=0))return false;
+    if(FIL.pj&&j.project!==FIL.pj)return false;
     if(FIL.sg==='-'?!!j.signType:(FIL.sg&&j.signType!==FIL.sg))return false;
     if(FIL.ct==='-'?!!j.custType:(FIL.ct&&j.custType!==FIL.ct))return false;
     if(FIL.sq==='none'?(!isLead(j)||reqList(j).length):(FIL.sq&&(!isLead(j)||(FIL.sq==='done')!==!!j.supAt)))return false;
@@ -788,9 +794,9 @@ function board(){
     if(q&&(j.customer+' '+j.title+' '+j.needs+' '+j.quote).toLowerCase().indexOf(q)<0)return false;
     return true;});
   $('fsq').value=FIL.sq;
-  var active=FIL.q||FIL.src||FIL.own||FIL.team||FIL.sq||FIL.sg||FIL.ct||FIL.dr;
+  var active=FIL.q||FIL.src||FIL.own||FIL.team||FIL.sq||FIL.sg||FIL.ct||FIL.dr||FIL.pj;
   $('fsort').innerHTML=sortSel().replace(/^<select[^>]*>|<\/select>$/g,'');
-  $('fmoreN').textContent=[FIL.src,FIL.team,FIL.ct,FIL.sq].filter(Boolean).length||'';
+  $('fmoreN').textContent=[FIL.src,FIL.team,FIL.ct,FIL.sq,FIL.pj].filter(Boolean).length||'';
   $('fclr').hidden=!active;$('fcount').textContent=active?'พบ '+jobs.length+' งาน':'';
   var cols=DATA.statuses.filter(function(s){return !(FIL.hide&&(s==='เสร็จ'||s==='ยกเลิก'));});
   var by={};cols.forEach(function(s){by[s]=sortJobs(jobs.filter(function(j){return j.status===s;}));});
@@ -933,6 +939,7 @@ function card(j){
   var qa=qaHtml(j,false);
   var ph=PH[j.jobId],cov=ph&&ph.th?'<div class="cov"><img src="'+ph.th+'" alt="" loading="lazy"><span>📷 '+ph.n+'</span></div>':'';
   if(ph&&!ph.th)tg+='<span class="pill">📷 '+ph.n+'</span>';
+  if(j.project)tg+='<button type="button" class="pill pj" data-act="pjPick" data-v="'+esc(j.project)+'" title="ดูทุกงานในโปรเจกต์นี้">📁 '+esc(j.project)+'</button>';
   if(!DATA.scoped&&j.quote&&j.status!=='ยกเลิก'){var dq=quoteDupJob(j.jobId,j.quote);if(dq)tg+='<span class="pill w" title="ใบเดียวกับ '+esc(dq.customer+' · '+dq.status+' ('+dq.jobId+')')+' · เปิดงานแล้วกด ✕ ปิดงานที่ซ้ำ">⚠ ใบซ้ำกับงานอื่น</span>';}
   if(!DATA.scoped&&j.terms&&j.terms.length>1&&WON_ST.indexOf(j.status)>=0){var tpd=j.terms.filter(function(x){return x.paid;}).length;tg+='<span class="pill'+(tpd===j.terms.length?' g':'')+'" title="'+esc(j.terms.map(function(x,k){return 'งวด '+(k+1)+' '+x.pct+'% '+(x.paid?'✓ '+x.paid:'ยังไม่รับ');}).join(' · '))+'">💰 รับ '+tpd+'/'+j.terms.length+' งวด</span>';}
   if(!DATA.scoped&&!j.quote&&!isLead(j)&&['กำลังผลิต','รอติดตั้ง','วางบิล/รอเงิน'].indexOf(j.status)>=0)tg+='<span class="pill w" title="กดเปิดงาน แล้วกด ผูกใบเสนอราคา">ยังไม่ผูกใบ</span>';
@@ -1010,7 +1017,7 @@ function hbars(rows,fmt,key){
   return '<div class="hb">'+rows.map(function(r){return '<div class="hbr'+(key?' click'+(SFIL[key]===r.k?' on':''):'')+'"'+(key?' data-sfset="'+key+'" data-v="'+esc(r.k)+'" role="button" tabindex="0"':'')+' title="'+esc((key?(SFIL[key]===r.k?'แตะอีกครั้งเพื่อยกเลิกตัวกรอง · ':'แตะเพื่อกรองเฉพาะ ')+r.k+' · ':'')+r.k+': '+fmt(r.v)+(r.sub?' · '+r.sub:''))+'"><span class="hbk">'+esc(r.k)+'</span><span class="hbt"><i style="width:'+Math.max(r.v?2:0,r.v/mx*100)+'%"></i></span><b>'+fmt(r.v)+'</b>'+(r.sub?'<em>'+esc(r.sub)+'</em>':'<em></em>')+'</div>';}).join('')+'</div>';
 }
 var SFIL={tab:'ov',dr:'',dk:'opened',d1:'',d2:'',src:'',team:'',sg:'',ct:'',own:'',st:''};
-var STABS=[['ov','ภาพรวม'],['type','ชนิดงาน'],['cust','ลูกค้า'],['sup','Supplier'],['time','ระยะเวลา']];
+var STABS=[['ov','ภาพรวม'],['proj','โปรเจกต์'],['type','ชนิดงาน'],['cust','ลูกค้า'],['sup','Supplier'],['time','ระยะเวลา']];
 function sRange(){
   var now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),day=864e5;
   switch(SFIL.dr){
@@ -1047,7 +1054,7 @@ function sBar(){
    +sSel('src','ทุกที่มา',u('source','ไม่ระบุ'))+(S?'':sSel('team','ทุก Supplier',u('team','ยังไม่ระบุ')))+sSel('own','ทุกผู้ดูแล',OWNERS)+sSel('st','ทุกขั้นตอน',DATA.statuses);
   var on=SFIL.dr||SFIL.sg||SFIL.ct||SFIL.src||SFIL.team||SFIL.own||SFIL.st;
   h+=(on?'<button class="btn sm" data-act="sclr">ล้างตัวกรอง</button>':'')+'</div>';
-  h+='<div class="chips stabs">'+STABS.filter(function(t){return !(S&&t[0]==='sup');}).map(function(t){return '<button class="chip'+(SFIL.tab===t[0]?' on':'')+'" data-stab="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div></div>';
+  h+='<div class="chips stabs">'+STABS.filter(function(t){return !(S&&(t[0]==='sup'||t[0]==='proj'));}).map(function(t){return '<button class="chip'+(SFIL.tab===t[0]?' on':'')+'" data-stab="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div></div>';
   return h;
 }
 function grp(F,f,d){var g={};F.forEach(function(j){var k=j[f]||d;(g[k]=g[k]||[]).push(j);});return g;}
@@ -1154,6 +1161,15 @@ function summary(){
     h+='<section class="dcard"><div class="dhead"><h2>งานที่กำลังทำ</h2><span>'+st.open.length+' งาน · แตะเพื่อดูรายละเอียด</span></div>'+jobTable(st.open.slice().sort(function(a,b){return (days(b.wonAt)||0)-(days(a.wonAt)||0);}),'ไม่มีงานที่กำลังทำตามตัวกรองนี้')+'</section>';
     if(!S)h+='<section class="dcard"><h2>สรุปประจำวันจาก AI</h2><div class="digest">'+esc(DATA.digest&&DATA.digest.text?DATA.digest.text.replace(/\*\*/g,''):'ยังไม่มีสรุปของวันนี้')+'</div></section>';
   }
+  else if(SFIL.tab==='proj'&&!S){
+    var pjs={};DATA.jobs.forEach(function(j){if(j.project&&!isJunk(j))(pjs[j.project]=pjs[j.project]||[]).push(j);});var names=Object.keys(pjs).sort(function(a,b){return a.localeCompare(b,'th');});
+    if(!names.length)h+='<section class="dcard"><h2>ยังไม่มีโปรเจกต์</h2><p class="dsub">เปิดงาน แล้วพิมพ์ชื่อในช่อง "โปรเจกต์" ให้ทุกใบเสนอราคาของงานเดียวกันใช้ชื่อเดียวกัน</p></section>';
+    names.forEach(function(n){var a=pjs[n].filter(function(j){return j.status!=='ยกเลิก';}),sale=0,prof=0,got=0;a.forEach(function(j){if(WON.indexOf(j.status)>=0){sale+=j.amount||0;prof+=j.profit||0;got+=projPaid(j);}});
+      h+='<section class="dcard"><div class="dhead"><h2>📁 '+esc(n)+'</h2><span><button class="chip" data-act="pjPick" data-v="'+esc(n)+'">ดูบนบอร์ด</button></span></div>'
+        +'<div class="tiles"><div><b>'+a.length+'</b><span>ใบ/งาน</span></div><div><b>'+(baht(sale)||'0')+'</b><span>ยอดขายที่ได้งาน (ก่อน VAT)</span></div>'+(DATA.admin?'<div><b>'+(baht(prof)||'0')+'</b><span>กำไร</span><small>'+(sale?Math.round(prof/sale*100)+'%':'')+'</small></div>':'')+'<div><b>'+(baht(got)||'0')+'</b><span>รับเงินแล้ว (ประมาณ)</span></div><div><b>'+(baht(Math.max(0,sale-got))||'0')+'</b><span>ยังค้างรับ</span></div></div>'
+        +'<div class="wrap"><table class="dt"><tr><th>ใบ / งาน</th><th>ขั้น</th><th class="num">ยอด</th><th>งวดเงิน</th></tr>'+pjs[n].map(function(j){var tp=j.terms?j.terms.filter(function(x){return x.paid;}).length+'/'+j.terms.length+' งวด':(j.status==='เสร็จ'?'ครบ':'-');return '<tr class="click" data-open="'+esc(j.jobId)+'"'+(j.status==='ยกเลิก'?' style="opacity:.5"':'')+'><td><b>'+esc(j.quote||'ยังไม่มีใบ')+'</b><br><span class="mut">'+esc(j.customer+' · '+j.title)+'</span></td><td>'+esc(j.status)+'</td><td class="num">'+(baht(j.amount)||'-')+'</td><td>'+esc(tp)+'</td></tr>';}).join('')+'</table></div>'
+        +'<p class="dnote">ยอดรับเงินประมาณจากงวดที่กดรับบนบอร์ด (ก่อน VAT) · งานยกเลิกไม่นับ</p></section>';});
+  }
   else if(SFIL.tab==='type'){
     h+='<section class="dcard"><div class="dhead"><h2>แยกตามชนิดงาน</h2><span>แตะแถวเพื่อกรองเฉพาะชนิดนั้น</span></div>'+bTable(F,'signType','ยังไม่ระบุ','ชนิดป้าย','sg')+note+'</section>';
     h+='<div class="dgrid"><section class="dcard"><h2>มูลค่างานที่ได้</h2><p class="dsub">แยกตามชนิดป้าย</p>'+topBars(F,'signType','ยังไม่ระบุ')+'</section>'
@@ -1207,6 +1223,7 @@ function drawer(){
    +'<label>ขั้นต่อไป<input class="fld" data-f="nextAction" data-id="'+id+'" value="'+esc(j.nextAction)+'" placeholder="ต้องทำอะไรต่อ"></label>'
    +'<div class="two"><label>ชนิดป้าย'+typeSel('signType',id,SIGN_TYPES,j.signType)+'</label><label>ประเภทลูกค้า'+typeSel('custType',id,CUST_TYPES,j.custType)+'</label></div>'
    +(DATA.scoped?'':'<label>ผู้ดูแล'+ownerSel(j)+'</label>')
+   +(DATA.scoped?'':'<label>โปรเจกต์ <small style="color:var(--mut)">· ใช้รวมหลายใบเสนอราคาของงานเดียวกัน</small><input class="fld" data-f="project" data-id="'+id+'" list="projDl" value="'+esc(j.project||'')+'" placeholder="เช่น Atomy สำนักงาน"><datalist id="projDl">'+projList().map(function(x){return '<option value="'+esc(x)+'">';}).join('')+'</datalist></label>')
    +'<label>'+(j.status==='เสร็จ'?'หมายเหตุการปิดงาน':j.status==='ยกเลิก'?'หมายเหตุ ทำไมไม่ได้งาน':'หมายเหตุ')+'<textarea class="fld" rows="2" data-f="closeNote" data-id="'+id+'" placeholder="'+(j.status==='ยกเลิก'?'เช่น ลูกค้าได้ราคาร้านอื่นถูกกว่า 15%':'เช่น มัดจำแล้ว 50% / ติดตั้งก่อน 20 ธ.ค.')+'">'+esc(j.closeNote||'')+'</textarea></label>'
    +'<details class="more"'+(drawer.more?' open':'')+'><summary>แก้ไขข้อมูลอื่น</summary>'
    +(DATA.scoped?'':'<div class="two"><label>ชื่อลูกค้า<input class="fld" data-f="customer" data-id="'+id+'" value="'+esc(j.customer)+'"></label><label>ชื่องาน<input class="fld" data-f="title" data-id="'+id+'" value="'+esc(j.title)+'"></label></div>'
@@ -1304,12 +1321,13 @@ document.addEventListener('click',function(ev){
     post({action:'quoteSet',jobId:QD.id,quote:qq.quote},function(){jj2.quote=qq.quote;if(jj2.status==='ขอราคา'||!jj2.status)jj2.status='เสนอราคา';if(qq.net)jj2.amount=qq.net;if(qq.profit)jj2.profit=qq.profit;if(qq.supplier)jj2.team=qq.supplier;});
     if(QD.then==='win'){openWin(QD.id);return;}
     show(QD.link?'ผูกใบ '+qq.quote+' กับ '+jj2.customer+' แล้ว · งานยังอยู่ขั้น '+jj2.status:'ย้าย '+jj2.customer+' ไปขั้นเสนอราคาแล้ว (ใบ '+qq.quote+')',true);setTimeout(function(){show('');},3000);}
+  else if(a==='pjPick'){ev.stopPropagation();FIL.pj=t.getAttribute('data-v');FIL.hide=false;CUR=null;if(TAB!==1){TAB=1;}render();window.scrollTo(0,0);}
   else if(a==='dQuoteDup'){var jd=byId(QD.id),dd=byId(QD.dup);$('dQuote').close();if(!jd||!dd)return;var nd='ซ้ำกับ '+dd.jobId+' ('+dd.customer+') · ใบ '+qkey(dd.quote);jd.reason='งานซ้ำ';jd.closeNote=nd;
     moveTo(QD.id,'ยกเลิก',null,[{action:'update',jobId:QD.id,field:'reason',value:'งานซ้ำ'},{action:'update',jobId:QD.id,field:'closeNote',value:nd}]);}
   else if(a==='dQuoteNone'){$('dQuote').close();moveTo(QD.id,'เสนอราคา');}
   else if(a==='fmore'){var fm=$('fmore');fm.hidden=!fm.hidden;t.setAttribute('aria-expanded',String(!fm.hidden));}
   else if(a==='sclr'){SFIL.dr=SFIL.d1=SFIL.d2=SFIL.src=SFIL.team=SFIL.sg=SFIL.ct=SFIL.own=SFIL.st='';SFIL.dk='opened';summary();}
-  else if(a==='clearFil'){FIL.q=FIL.src=FIL.own=FIL.team=FIL.sq=FIL.sg=FIL.ct=FIL.dr=FIL.d1=FIL.d2='';FIL.dk='opened';$('fq').value='';board();}
+  else if(a==='clearFil'){FIL.q=FIL.src=FIL.own=FIL.team=FIL.sq=FIL.sg=FIL.ct=FIL.dr=FIL.d1=FIL.d2=FIL.pj='';FIL.dk='opened';$('fq').value='';board();}
 });
 document.addEventListener('toggle',function(ev){if(ev.target&&ev.target.matches&&ev.target.matches('details.more'))drawer.more=ev.target.open;},true);
 document.addEventListener('change',function(ev){
@@ -1326,6 +1344,7 @@ document.addEventListener('change',function(ev){
   else if(t.id==='fo'){FIL.own=t.value;board();}
   else if(t.id==='fh'){FIL.hide=t.checked;board();}
   else if(t.id==='ft'){FIL.team=t.value;board();}
+  else if(t.id==='fpj'){FIL.pj=t.value;board();}
   else if(t.id==='fsq'){FIL.sq=t.value;board();}
   else if(t.id==='fsg'){FIL.sg=t.value;board();}
   else if(t.classList&&t.classList.contains('sortsel')){SORT=t.value;try{localStorage.setItem('ntr_sort',SORT);}catch(x){}render();}
