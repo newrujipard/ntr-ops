@@ -371,7 +371,7 @@ function calc(d){
   return {items,fee,sub,net,vat,total,wht,pay:r2(total-wht),dep:r2(total*num(d.dep)/100)};
 }
 const NEXT={QT:[['BL','ใบวางบิล','วางบิล (เต็ม / แบ่งงวด)'],['IV','ใบกำกับ/ใบเสร็จ','ออกใบกำกับ/ใบเสร็จ (เต็ม / แบ่งงวด)'],['PO','ใบสั่งซื้อช่าง','สร้างใบสั่งซื้อช่าง']],BL:[['IV','ใบกำกับ/ใบเสร็จ','ออกใบกำกับ/ใบเสร็จ']],IV:[],PO:[['WT','50 ทวิ','ออกหนังสือหัก ณ ที่จ่าย']],WT:[]};
-function convFrom(src,ty){if(ty==='BL'||ty==='IV'){instDlg(src,ty);return;}const nd=blank(ty,src);openEd(nd,true);toast('สร้าง'+T[nd.type].t+'จาก '+nd.ref+(nd.type==='PO'?' — เลือกช่างและใส่ราคาทุน':''));}
+function convFrom(src,ty){if(ty==='BL'||ty==='IV'){instDlg(src,ty);return;}if(ty==='PO'&&src.type==='QT'&&src.poSplit&&src.poSplit.need&&!src.poSplit.done){poSplit(src);return;}const nd=blank(ty,src);openEd(nd,true);toast('สร้าง'+T[nd.type].t+'จาก '+nd.ref+(nd.type==='PO'?' — เลือกช่างและใส่ราคาทุน':''));}
 function drawNext(){const w=$('edNext');if(!w)return;const nx=(CUR&&!ISNEW&&ADMIN)?NEXT[CUR.type]||[]:[];w.hidden=!nx.length;
   w.innerHTML='<button class="btn" id="edNextBtn">สร้างเอกสารต่อ ▾</button><div class="dd" hidden>'+nx.map(x=>'<button data-conv="'+x[0]+'">'+x[2]+'</button>').join('')+'</div>';}
 function blank(type,from){
@@ -418,7 +418,7 @@ function drawList(){
     [VIEW==='PO'?'จ่ายแล้ว':'ได้รับแล้ว',sum(d=>d.status==='paid')]
   ].map(k=>'<div class="card kpi"><small>'+k[0]+'</small><b>'+k[1]+'</b></div>').join('');
   $('listBox').innerHTML=L.length?'<table class="list"><thead><tr><th>เลขที่</th><th class="hm">วันที่</th><th>'+t.party+' / ชื่องาน</th><th class="n">'+(VIEW==='WT'?'ภาษีที่หัก':'ยอดรวม')+'</th><th>สถานะ</th></tr></thead><tbody>'+L.map(d=>{const c=calc(d);
-    return '<tr data-id="'+d.id+'"><td class="no">'+esc(d.no)+(d.ref?'<small>อ้างอิง '+esc(d.ref)+'</small>':'')+'</td><td class="hm">'+dTH(d.date)+'</td><td>'+(d.party.name?esc(d.party.name):'<span style="color:var(--mut)">ยังไม่ใส่ชื่อ</span>')+'<small>'+(projOf(d)?'📁 '+esc(projOf(d))+' · ':'')+esc(d.job)+(d.auto?' · สร้างจากบอร์ด':'')+'</small></td><td class="n">'+fm(VIEW==='WT'?c.wht:c.total)+'</td><td><span class="pill st-'+d.status+'">'+(d.status==='invoiced'&&d.vat==='none'?'ออกใบเสร็จแล้ว':ST[d.status])+'</span>'+(d.type==='IV'&&d.status!=='void'&&num(d.wht)>0&&!S.docs.some(r=>r.type==='RW'&&r.src===d.id)?' <span class="pill rw" title="ลูกค้าหัก ณ ที่จ่าย ยังไม่ได้รับหนังสือ 50 ทวิ">รอ 50 ทวิ</span>':'')+(d._unsaved?' <span class="pill" style="color:var(--red)">⚠ ยังไม่ขึ้นระบบ</span>':d._saving?' <span class="pill">กำลังส่ง…</span>':'')+' <button class="rowb" data-img="'+d.id+'">ดูเป็นภาพ</button>'+(ADMIN&&d.status!=='void'&&d.status!=='draft'?rowActs(d):'')+'</td></tr>'}).join('')+'</tbody></table>'
+    return '<tr data-id="'+d.id+'"><td class="no">'+esc(d.no)+(d.ref?'<small>อ้างอิง '+esc(d.ref)+'</small>':'')+'</td><td class="hm">'+dTH(d.date)+'</td><td>'+(d.party.name?esc(d.party.name):'<span style="color:var(--mut)">ยังไม่ใส่ชื่อ</span>')+'<small>'+(projOf(d)?'📁 '+esc(projOf(d))+' · ':'')+esc(d.job)+(d.auto?' · สร้างจากบอร์ด':'')+(d.type==='QT'&&d.poSplit&&d.poSplit.need&&!d.poSplit.done?' · <b style="color:#b26a00">⚠ รอเลือกซัพก่อนออกใบสั่งซื้อ</b>':'')+'</small></td><td class="n">'+fm(VIEW==='WT'?c.wht:c.total)+'</td><td><span class="pill st-'+d.status+'">'+(d.status==='invoiced'&&d.vat==='none'?'ออกใบเสร็จแล้ว':ST[d.status])+'</span>'+(d.type==='IV'&&d.status!=='void'&&num(d.wht)>0&&!S.docs.some(r=>r.type==='RW'&&r.src===d.id)?' <span class="pill rw" title="ลูกค้าหัก ณ ที่จ่าย ยังไม่ได้รับหนังสือ 50 ทวิ">รอ 50 ทวิ</span>':'')+(d._unsaved?' <span class="pill" style="color:var(--red)">⚠ ยังไม่ขึ้นระบบ</span>':d._saving?' <span class="pill">กำลังส่ง…</span>':'')+' <button class="rowb" data-img="'+d.id+'">ดูเป็นภาพ</button>'+(ADMIN&&d.status!=='void'&&d.status!=='draft'?rowActs(d):'')+'</td></tr>'}).join('')+'</tbody></table>'
     :'<div class="empty">'+(all.length?'ไม่พบเอกสารที่ค้นหา':'ยังไม่มี'+t.t+' — กด ＋ สร้างใหม่')+'</div>';
   $('sampleNote').textContent=(VIEW==='QT'||VIEW==='PO')?'ใบที่มีคำว่า "สร้างจากบอร์ด" ระบบสร้างให้ตอนกด ✓ ตกลง บนการ์ดงาน (สถานะร่าง) ตรวจแล้วกดบันทึก':'';
   counts();
@@ -512,7 +512,9 @@ function drawForm(){setTimeout(()=>{if(!ADMIN)$('form').querySelectorAll('input,
   if(!ISNEW&&d.type!=='WT'){const nx=(NEXT[d.type]||[]).map(x=>[x[0],x[2]]);
     const kids=S.docs.filter(x=>x.src===d.id||(d.type==='QT'&&x.id!==d.id&&rootOf(x).id===d.id));
     const prog=(d.type==='QT'||d.type==='BL')?['BL','IV'].filter(ty=>!(d.type==='BL'&&ty==='BL')).map(ty=>{const net=c.net,g=r2(billedFor(d,ty).reduce((a,x)=>a+calc(x).net,0)),p=net?Math.min(100,g/net*100):0;return '<div class="inst">'+(ty==='BL'?'วางบิลแล้ว':'ออกใบกำกับ/ใบเสร็จแล้ว')+' '+fm(g)+' / '+fm(net)+' ('+Math.round(p)+'%)</div><div class="bar"><i style="width:'+p+'%"></i></div>';}).join(''):'';
-    h+='<fieldset class="fs adm" style="margin-top:18px"><b>ทำต่อ</b>'+prog+'<div class="flow">'+nx.map(x=>'<button class="btn" data-conv="'+x[0]+'">'+x[1]+' →</button>').join('')+'</div>'+(kids.length?'<div class="msg">ออกต่อแล้ว: '+kids.map(k=>'<a href="#" data-open="'+k.id+'">'+esc(k.no)+'</a>').join(' · ')+'</div>':'')+'</fieldset>';}
+    const ps=d.type==='QT'&&d.poSplit,psNeed=ps&&ps.need&&!ps.done;
+    const psH=d.type!=='QT'?'':psNeed?'<div class="msg" style="background:#fff4e0;border:1px solid #f0c27a;border-radius:10px;padding:10px 12px;margin:8px 0">⚠ ใบนี้มีซัพหลายเจ้า ('+esc((ps.sups||[]).join(' + '))+') · เลือกก่อนว่ารายการไหนสั่งเจ้าไหน แล้วระบบจะออกใบสั่งซื้อแยกให้ทีละเจ้า<div style="margin-top:8px"><button class="btn p" data-posplit="1">🧩 เลือกซัพให้แต่ละรายการ</button></div></div>':'<div class="flow" style="margin:6px 0"><button class="btn" data-posplit="1">🧩 แยกใบสั่งซื้อตามซัพ</button>'+(ps&&ps.done?'<span class="msg" style="align-self:center">แยกแล้ว '+esc((ps.pos||[]).join(', '))+'</span>':'')+'</div>';
+    h+='<fieldset class="fs adm" style="margin-top:18px"><b>ทำต่อ</b>'+prog+psH+'<div class="flow">'+nx.map(x=>'<button class="btn" data-conv="'+x[0]+'">'+x[1]+' →</button>').join('')+'</div>'+(kids.length?'<div class="msg">ออกต่อแล้ว: '+kids.map(k=>'<a href="#" data-open="'+k.id+'">'+esc(k.no)+'</a>').join(' · ')+'</div>':'')+'</fieldset>';}
   if(!ISNEW&&d.type==='PO'){const pd=poPaid(d),left=r2(c.net-pd);h+='<fieldset class="fs"><b>การจ่ายเงินซัพ</b><div class="inst">จ่ายแล้ว '+fm(pd)+' / '+fm(c.net)+' (ก่อน VAT) · คงค้าง '+fm(left)+'</div><div class="bar"><i style="width:'+(c.net?Math.min(100,pd/c.net*100):0)+'%"></i></div>'+((d.pays||[]).length?'<div class="pays">'+d.pays.map(p=>'<div><span>'+dTH(p.date)+' · '+esc(p.acct||'')+(p.wt?' · 50ทวิ '+esc(p.wt):'')+'</span><span>'+fm(p.net)+' (โอน '+fm(p.cash)+')</span></div>').join('')+'</div>':'')+(left>0.01?'<button class="btn p adm" data-pay="'+d.id+'" style="margin-top:8px">จ่ายเงิน</button>':'')+'</fieldset>';}
   if(!ISNEW&&d.type!=='IV')h+='<button class="btn g adm" id="delDoc" style="color:var(--red);margin-top:10px">ลบเอกสารนี้</button>';
   if(!ISNEW&&d.type==='IV')h+='<div class="msg">ใบกำกับภาษีลบไม่ได้ ถ้าออกผิดให้เปลี่ยนสถานะเป็น "ยกเลิก" แล้วออกใบใหม่</div>';
@@ -553,6 +555,7 @@ form.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)ret
   if(b.dataset.wr!==undefined){CUR.warranty=b.dataset.wr==='1'?WARRANTY:'';if(b.dataset.wr==='0')CUR.wper='';DIRTY=true;redraw();return;}
   if(b.dataset.pick!==undefined){const c=allContacts()[+b.dataset.pick];CUR.party={name:c.name,tax:c.tax,branch:c.branch,addr:c.addr,zip:c.zip,kind:c.kind,contact:c.contact,tel:c.tel,id:c.id};if(c.credit&&CUR.type!=='WT'){CUR.credit=c.credit;CUR.due=addDays(CUR.date,c.credit);}DIRTY=true;redraw();return;}
   if(b.dataset.cp!==undefined){const [i,k]=b.dataset.cp.split(':');const c=CATALOG[+k];Object.assign(CUR.items[+i],{code:c[0],name:c[2],unit:c[3],hint:c[4]});DIRTY=true;redraw();const ta=document.querySelector('[data-i="'+i+'.desc"]');if(ta)ta.focus();return;}
+  if(b.dataset.posplit){if(DIRTY){toast('บันทึกใบนี้ก่อน แล้วค่อยทำต่อ');return;}poSplit(CUR);return;}
   if(b.dataset.conv){if(DIRTY){toast('บันทึกใบนี้ก่อน แล้วค่อยทำต่อ');return;}const ty=b.dataset.conv;
     document.querySelectorAll('.dd').forEach(x=>x.hidden=true);convFrom(CUR,ty);return;}
   if(b.dataset.open){e.preventDefault();openEd(S.docs.find(d=>d.id===b.dataset.open));return;}
@@ -705,6 +708,32 @@ function showImage(d){
    .catch(()=>{$('imgv').innerHTML='<div class="empty">ทำรูปไม่สำเร็จ</div>';});
 }
 $('edImg').addEventListener('click',()=>showImage(CUR));
+
+/* ---------- แยกใบสั่งซื้อตามซัพ (ใบเสนอราคามีซัพหลายเจ้า) — 22 ธ.ค. 2569 ---------- */
+const SUP_KNOWN=['น้องจั๊ม','P2S','พี่ชอน','Ulike','Do by day','เทคโน แอด'];
+function poSplit(qt){toast('กำลังอ่านรายการจากใบเสนอราคา '+(qt.ref||'')+'…');
+  post({action:'docPoSplit',qtId:qt.id,prep:true}).then(r=>{
+    if(!r.ok){toast('อ่านไม่ได้: '+(r.error||''));return;}
+    const sups=[...new Set([...(r.sups||[]),...SUP_KNOWN])],first=(r.sups&&r.sups[0])||sups[0];
+    const A=r.items.map(it=>it.cost>0?first:''),C=r.items.map(it=>it.cost),V={};sups.forEach(s=>V[s]=!!r.supVat);
+    const paid=(r.olds||[]).filter(o=>o.paid);
+    const draw=()=>{const G={};A.forEach((s,k)=>{if(s&&num(C[k])>0)G[s]=r2((G[s]||0)+num(C[k]));});const used=Object.keys(G);
+      $('dlgIn').innerHTML='<h3>แยกใบสั่งซื้อตามซัพ · '+esc(r.ref||'')+'</h3>'
+       +'<div class="msg">ในชีตเขียนซัพไว้: <b>'+esc((r.sups||[]).join(' + ')||'-')+'</b> · เลือกว่าแต่ละรายการสั่งเจ้าไหน ระบบจะออกใบสั่งซื้อ 1 ใบต่อ 1 เจ้า</div>'
+       +'<table class="list" style="margin-top:10px"><thead><tr><th>รายการ</th><th class="n">ต้นทุน</th><th>สั่งกับ</th></tr></thead><tbody>'
+       +r.items.map((it,k)=>'<tr><td>'+esc(it.name)+'<small>'+esc(it.qty+' '+it.unit)+'</small></td><td class="n"><input data-pc="'+k+'" value="'+esc(C[k])+'" inputmode="decimal" style="width:96px;text-align:right"></td><td><select data-ps="'+k+'"><option value="">— ไม่ต้องสั่ง —</option>'+sups.map(s=>'<option'+(s===A[k]?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></td></tr>').join('')
+       +'</tbody></table>'
+       +(used.length?'<div style="margin-top:12px"><b>จะออกใบสั่งซื้อ '+used.length+' ใบ</b>'+used.map(s=>'<div class="inst" style="display:flex;gap:10px;align-items:center;margin-top:6px"><span style="flex:1">'+esc(s)+' · '+fm(G[s])+' บาท</span><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-pv="'+esc(s)+'"'+(V[s]?' checked':'')+'> มี VAT</label></div>').join('')+'</div>':'<div class="msg" style="margin-top:10px">ยังไม่ได้เลือกซัพให้รายการไหน</div>')
+       +((r.olds||[]).length?'<div class="msg" style="margin-top:10px">'+(paid.length?'⚠ ใบสั่งซื้อ '+esc(paid.map(o=>o.no).join(', '))+' จ่ายเงินไปแล้ว แยกใหม่ไม่ได้':'ใบสั่งซื้อเดิม '+esc(r.olds.map(o=>o.no+' ('+o.sup+')').join(', '))+' จะถูกลบแล้วออกใหม่ตามที่เลือก')+'</div>':'')
+       +'<div class="acts"><button class="btn" data-a="x">ยกเลิก</button><button class="btn p" data-a="ok"'+(used.length&&!paid.length?'':' disabled')+'>สร้างใบสั่งซื้อ '+used.length+' ใบ</button></div>';};
+    draw();$('dlg').hidden=false;
+    $('dlgIn').onchange=e=>{const t=e.target;if(t.dataset.ps!==undefined)A[+t.dataset.ps]=t.value;else if(t.dataset.pc!==undefined)C[+t.dataset.pc]=num(t.value);else if(t.dataset.pv!==undefined)V[t.dataset.pv]=t.checked;draw();};
+    $('dlgIn').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='x'){$('dlg').hidden=true;return;}
+      b.disabled=true;b.textContent='กำลังสร้าง…';const vat={};Object.keys(V).forEach(s=>vat[s]=V[s]?'ex':'none');
+      post({action:'docPoSplit',qtId:qt.id,assign:A,cost:C,vat}).then(x=>{if(!x.ok){b.disabled=false;b.textContent='ลองใหม่';toast('สร้างไม่สำเร็จ: '+(x.error||''));return;}
+        $('dlg').hidden=true;toast('ออกใบสั่งซื้อแล้ว: '+x.made.map(m=>m.no+' '+m.sup).join(' · ')+(x.removed&&x.removed.length?' (ลบใบเดิม '+x.removed.join(', ')+')':''));
+        if(CUR)closeEd();load();});};
+  });}
 
 /* ---------- dialogs ---------- */
 function ask(title,body,acts){$('dlgIn').innerHTML='<h3>'+esc(title)+'</h3><div>'+esc(body)+'</div><div class="acts"><button class="btn" data-a="-1">ยกเลิก</button>'+acts.map((a,i)=>'<button class="btn p" data-a="'+i+'">'+esc(a[0])+'</button>').join('')+'</div>';$('dlg').hidden=false;
