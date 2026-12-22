@@ -574,7 +574,7 @@ var TABS=[
   {n:5,hide:1,t:'ค่าใช้จ่าย AI',s:'เงินที่ระบบใช้กับ Gemini (สรุปแชท อ่านสลิป จับคู่รูป) และยอดเงินคงเหลือโดยประมาณ',adm:1,i:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5"/><path d="M12 6.5v11"/>'},
   {n:6,hide:1,t:'การตลาดเว็บไซต์',s:'คนเข้าเว็บ newtrsign.com มาจากไหน ดูหน้าไหน และทัก LINE เท่าไหร่',adm:1,i:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>'}
 ];
-var BUILD='2612201750';
+var BUILD='2612221607';
 /* เช็กเวอร์ชันใหม่: ถ้าเว็บมีการอัปเดต จะโหลดหน้าใหม่ให้เอง (กันเครื่องที่ยังจำหน้าเก่าไว้) */
 function checkBuild(){try{fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var BUILD='(\d+)'/);
   var tr=0;try{tr=+sessionStorage.getItem('ntr_up_'+(m&&m[1]))||0;}catch(x){}
@@ -601,13 +601,13 @@ function followWhy(j){
   if(!isOpen(j)||j.ro)return '';
   var s=silent(j);
   if(isLead(j)&&s!==null&&s>=FOLLOW_DAYS)return j.lastReply==='ลูกค้า'||j.lastReply==='ตอบอัตโนมัติเท่านั้น'?'ลูกค้ารอคำตอบ':(j.status==='เสนอราคา'?'ตามผลหลังเสนอราคา':'ตามให้ส่งข้อมูล');
-  if(j.status==='วางบิล/รอเงิน')return 'ตามเงิน';
+  if(j.status==='วางบิล/รอเงิน')return j.paidAt?'ได้เงินแล้ว · รอส่งใบกำกับ':'ตามเงิน';
   if(j.payment==='เปิด PO'&&(j.status==='กำลังผลิต'||j.status==='รอติดตั้ง'))return 'เปิด PO ยังไม่ได้เงิน';
   if(j.urgent)return 'ต้องรีบดู';
   if(j.blockers)return 'ติดปัญหา';
   return '';
 }
-function whyCls(w){return w==='ลูกค้ารอคำตอบ'||w==='ต้องรีบดู'?'r':w==='ตามเงิน'||w==='เปิด PO ยังไม่ได้เงิน'?'g':'w';}
+function whyCls(w){return w==='ลูกค้ารอคำตอบ'||w==='ต้องรีบดู'?'r':w==='ตามเงิน'||w==='ได้เงินแล้ว · รอส่งใบกำกับ'||w==='เปิด PO ยังไม่ได้เงิน'?'g':'w';}
 function leadKind(j){
   if(j.status==='ยกเลิก')return 'ยกเลิก';
   if(j.lastReply==='ตอบอัตโนมัติเท่านั้น'||j.lastReply==='ลูกค้า')return 'ไม่มีคนตอบ';
@@ -866,7 +866,7 @@ function qaHtml(j,inD){
   }else if(!isLead(j)){
     if(st==='กำลังผลิต')h=b('qGo','🔧 ผลิตเสร็จ','🔧 ผลิตเสร็จ · รอติดตั้ง','go','รอติดตั้ง')+(S?'':b('qGo','📦 ส่งแล้ว','📦 ส่งของแล้ว (ไม่ต้องติดตั้ง) · วางบิล','','วางบิล/รอเงิน'))+(depT&&!inD?b('qTerm','💰 มัดจำ','💰 รับมัดจำแล้ว',''):'');
     else if(st==='รอติดตั้ง')h=b('qGo','✓ ติดตั้งเสร็จ','✓ ติดตั้งเสร็จ'+(S?'':' · วางบิล'),'go solo','วางบิล/รอเงิน');
-    else if(st==='วางบิล/รอเงิน'&&!S)h=(TU&&TU.length>1?b('qTerm','💰 รับเงินงวด','💰 รับเงินงวด '+TU[0].n+' (เหลือ '+TU.length+' งวด)','go solo'):b('qGo','💰 ได้เงินแล้ว','💰 ได้เงินแล้ว · ปิดงาน'+(TU&&TU.length===1&&j.terms.length>1?' (งวดสุดท้าย)':''),'go solo','เสร็จ'));
+    else if(st==='วางบิล/รอเงิน'&&!S)h=j.paidAt?b('qGo','📨 ส่งใบกำกับแล้ว','📨 ส่งใบกำกับภาษีให้ลูกค้าแล้ว · ปิดงาน','go solo','เสร็จ')+(inD?b('qUnpaid','','↺ ยังไม่ได้เงิน (กดผิด)',''):''):(TU&&TU.length>1?b('qTerm','💰 รับเงินงวด','💰 รับเงินงวด '+TU[0].n+' (เหลือ '+TU.length+' งวด)','go solo'):(TU&&TU.length===1&&j.terms.length>1?b('qTerm','💰 ได้เงินแล้ว','💰 ได้เงินงวดสุดท้ายแล้ว · ออกใบกำกับ','go solo'):b('qPaid','💰 ได้เงินแล้ว','💰 ได้เงินแล้ว · ออกใบกำกับ','go solo')));
     else if(st==='ยกเลิก'&&!S&&inD)h=b('qGo','','↺ เปิดงานนี้กลับมา (ขอราคา)','solo','ขอราคา');
     if(inD&&!S&&st!=='ยกเลิก')h+=b('qQuote','',j.quote?'📄 เปลี่ยนใบ '+esc(j.quote):'📄 ผูกใบเสนอราคา','')+b('qLose','','✕ ยกเลิกงาน (ซ้ำ/ผิด/ลูกค้ายกเลิก)','no');
   }
@@ -912,15 +912,22 @@ function drawTerm(){var ts=TD.terms,q=TD.qt,j=byId(TD.id);if(!ts||!q||!j)return;
   var a=termAmt(TD.idx),v=TD.vat==='ex'?Math.round(a*7)/100:0,w=TD.wht?Math.round(a*TD.wht)/100:0,f=function(n){return Number(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});};
   $('dTermS').innerHTML='<div><span>ยอดงวด '+(TD.idx+1)+' (ก่อน VAT)</span><span>'+f(a)+'</span></div>'+(v?'<div><span>VAT 7%</span><span>+'+f(v)+'</span></div>':'')+(w?'<div><span>หัก ณ ที่จ่าย 3%</span><span>−'+f(w)+'</span></div>':'')+'<div class="tot"><span>ลูกค้าโอน</span><span>'+f(a+v-w)+' บาท</span></div>';
   var last=ts.filter(function(t){return !t.paid;}).length===1,close=last&&j.status==='วางบิล/รอเงิน';
-  $('dTermOk').disabled=false;$('dTermOk').textContent='บันทึกรับเงิน · ออก'+(TD.vat==='ex'?'ใบกำกับภาษี':'ใบเสร็จ')+(close?' · ปิดงาน':'');}
+  $('dTermOk').disabled=false;$('dTermOk').textContent='บันทึกรับเงิน · ออก'+(TD.vat==='ex'?'ใบกำกับภาษี':'ใบเสร็จ')+(close?' · รอส่งใบกำกับ':'');}
 function saveTerm(){var j=byId(TD.id),k=TD.idx;if(!j||k<0)return;var b=$('dTermOk');b.disabled=true;$('busy').hidden=false;
   var body={action:'docTermPay',jobId:TD.id,idx:k,vat:TD.vat,wht:TD.wht,date:$('dTermD').value};
   fetch(url(),{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.json();}).then(function(d){$('busy').hidden=true;b.disabled=false;
     if(!d||!d.ok){show('บันทึกงวดไม่สำเร็จ: '+((d&&d.error)||'ลองใหม่อีกครั้ง'));return;}
     j.terms[k].paid=body.date;j.terms[k].iv=d.iv;$('dTerm').close();
     TMSG='รับเงินงวด '+(k+1)+' แล้ว · ออก'+(body.vat==='ex'?'ใบกำกับภาษี':'ใบเสร็จ')+' '+d.iv+' · ยอดโอน '+Number(d.receive).toLocaleString('th-TH')+' บาท';show(TMSG,true);
-    if(d.last&&j.status==='วางบิล/รอเงิน')moveTo(TD.id,'เสร็จ');else{render();load();}
+    if(d.last&&j.status==='วางบิล/รอเงิน')gotPaid(TD.id,TMSG);else{render();load();}
   }).catch(function(){$('busy').hidden=true;b.disabled=false;show('ต่อระบบไม่ได้ ลองใหม่อีกครั้ง');});}
+/* ได้เงินแล้ว → ออกใบกำกับ แต่ยังไม่ปิดงาน รอกด "ส่งใบกำกับแล้ว" */
+function gotPaid(id,pre){var j=byId(id);if(!j)return;$('busy').hidden=false;
+  fetch(url(),{method:'POST',body:JSON.stringify({action:'gotPaid',jobId:id,by:who()})}).then(function(r){return r.json();}).then(function(d){$('busy').hidden=true;
+    if(!d||!d.ok){show('บันทึกไม่สำเร็จ: '+((d&&d.error)||'ลองใหม่อีกครั้ง'));return;}
+    j.paidAt=new Date().toISOString();
+    TMSG=(pre?pre+' · ':'ได้เงินแล้ว · ')+(d.iv&&!d.existed?'ออกใบ '+d.iv+' แล้ว · ':'')+(d.invErr?'ออกใบอัตโนมัติไม่ได้ ('+d.invErr+') · ':'')+'ส่งใบกำกับให้ลูกค้าแล้วกด 📨 เพื่อปิดงาน';show(TMSG,true);render();load();
+  }).catch(function(){$('busy').hidden=true;show('ต่อระบบไม่ได้ ลองใหม่อีกครั้ง');});}
 function openWin(id){var j=byId(id);if(!j)return;WD.id=id;WD.to='รอแบบ';$('dWinT').textContent=j.customer+' · '+j.title;
   $('dWinS').innerHTML=(j.quote?'<span>ใบ '+esc(j.quote)+'</span>':'')+(j.amount?'<span>'+baht(j.amount)+'</span>':'')+(DATA.admin&&j.profit?'<span>กำไร '+baht(j.profit)+'</span>':'');
   var l=SUPPLIERS.concat(j.team&&SUPPLIERS.indexOf(j.team)<0?[j.team]:[]);$('dWinTeam').innerHTML='<option value="">ยังไม่ระบุ</option>'+l.map(function(t){return '<option'+(t===j.team?' selected':'')+'>'+esc(t)+'</option>';}).join('');
@@ -1309,6 +1316,8 @@ document.addEventListener('click',function(ev){
     if(nl){jl.closeNote=nl;pr.push({action:'update',jobId:LD.id,field:'closeNote',value:nl});}
     moveTo(LD.id,'ยกเลิก',null,pr);}
   else if(a==='qTerm'){ev.stopPropagation();openTerm(id);}
+  else if(a==='qPaid'){ev.stopPropagation();gotPaid(id,'');}
+  else if(a==='qUnpaid'){ev.stopPropagation();var ju=byId(id);if(!ju)return;ju.paidAt='';render();post({action:'update',jobId:id,field:'paidAt',value:''});}
   else if(a==='dTermPick'){TD.idx=+t.getAttribute('data-v');drawTerm();}
   else if(a==='dTermVat'){TD.vat=t.getAttribute('data-v');drawTerm();}
   else if(a==='dTermWht'){TD.wht=+t.getAttribute('data-v');drawTerm();}
